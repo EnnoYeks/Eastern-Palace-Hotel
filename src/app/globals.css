@@ -38,7 +38,11 @@ a {
 .page-shell {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 80% 0%, rgb(200 168 121 / 11%), transparent 34rem),
+    radial-gradient(
+      ellipse at 80% 0%,
+      rgb(200 168 121 / 11%),
+      transparent 34rem
+    ),
     var(--background);
 }
 
@@ -52,6 +56,10 @@ a {
 
 .surface {
   border: 1px solid var(--line);
-  background: linear-gradient(145deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 5%),
+    rgb(255 255 255 / 2%)
+  );
   backdrop-filter: blur(18px);
 }
