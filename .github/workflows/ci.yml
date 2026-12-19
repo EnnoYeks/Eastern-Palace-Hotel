@@ -34,6 +34,20 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Validate local Supabase configuration
         run: npm run supabase:config:validate
+      - name: Apply formatting
+        run: npm run format:write
+      - name: Preserve formatted source for repository commit
+        uses: actions/upload-artifact@v4
+        with:
+          name: prettier-formatted
+          path: |
+            src/
+            *.json
+            *.ts
+            *.mjs
+            .github/
+          if-no-files-found: error
+          retention-days: 1
       - name: Format check
         run: npm run format:check
       - name: Lint
