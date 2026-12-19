@@ -4,19 +4,19 @@ Last updated: 2026-12-19
 
 ## Project status
 
-**Current stage:** Stage 1 — Technical foundation (implementation in review). Stage 0 management approvals remain open; this work is limited to a no-cost, synthetic-data development scaffold and does not authorize production services or launch.
+**Current stage:** Stage 2 — Design system foundations (PR #7 in review). Stage 0 management approvals remain open; implementation remains a no-cost development prototype using synthetic data only.
 
 | Area | Status | Evidence / next step |
 |---|---|---|
 | Documentation baseline | MERGED | PRs #1–#4 merged to main. |
 | Stage 0 exit gate | NOT PASSED | Management approvals and production readiness items remain open. |
-| Next.js application shell | IMPLEMENTED BUT UNTESTED | Mobile-first prototype homepage; no booking or enquiry submission. |
-| Environment validation | IMPLEMENTED; CI VERIFICATION PENDING | Zod validation runs from the root layout and has unit tests. |
-| Code quality tooling | IMPLEMENTED; CI VERIFICATION PENDING | ESLint, Prettier, TypeScript, Vitest and Playwright configured. |
-| Local Supabase workflow | IMPLEMENTED BUT UNTESTED | CLI config and commands are local-only; no hosted project linked. |
-| Sentry integration | IMPLEMENTED BUT UNTESTED | Optional SDK hooks; disabled unless DSNs are supplied. |
-| CI verification | IN PROGRESS | Earlier run found and fixed a Next.js internal-link lint issue; latest run pending. |
-| Dependency lockfile | BLOCKED | Generate from the successful CI install, then commit the resulting package-lock.json before merge. |
+| Stage 1 application foundation | MERGED | PR #5 and TypeScript CI correction PR #6 merged to main. |
+| Stage 2 design system foundations | IN REVIEW | PR #7 adds design tokens, reusable UI primitives and design-system guidance. Visual and accessibility QA remain outstanding. |
+| CI verification for PR #7 | IN PROGRESS | Earlier runs exposed formatting issues; latest fixes were pushed. Awaiting a fresh full workflow run. |
+| Dependency lockfile | BLOCKED | CI currently generates a temporary lockfile; commit a reviewed package-lock.json and switch to reproducible npm ci before relying on dependency resolution. |
+| Accessibility | NOT YET AUDITED | Run keyboard, screen-reader, contrast and automated WCAG 2.2 AA checks after public UI adoption. |
+| Performance | NOT YET AUDITED | Measure Core Web Vitals, image weight and JavaScript bundle after page implementation. |
+| SEO | PARTIALLY IMPLEMENTED | Base metadata exists; page-specific metadata, sitemap, robots and structured data remain future work. |
 | Cloudflare compatibility | PARTIALLY VERIFIED | Cloudflare recommends vinext; verify app-specific compatibility and Worker build before deployment. |
 | Supabase / R2 hosted services | NOT PROVISIONED | Synthetic data only; no hosted services or credentials. |
 | Hotel operational facts | BLOCKED | Developer does not have management access; keep unknowns as DEV_PLACEHOLDER. |
@@ -28,16 +28,21 @@ Last updated: 2026-12-19
 - Development target remains US$0 recurring spend; free tiers are prototype candidates, not production guarantees.
 - All changes use feature branches and PRs; never push directly to main.
 - No paid plan, domain, production service or real guest data is authorized.
+- Do not describe the prototype as a production booking platform or claim management-dependent facts are verified.
 
 ## Next actions
 
-1. Complete CI, formatting, typecheck, unit, Playwright and production-build checks.
-2. Commit the generated npm lockfile and rerun CI with `npm ci`.
-3. Run the Supabase CLI configuration validation; start the full local stack only where Docker and adequate resources are available.
-4. Run vinext compatibility checks and validate the actual Worker build without deploying.
-5. Keep management-dependent Stage 0 approvals open for production readiness.
+1. Complete PR #7 CI: formatting, lint, typecheck, unit tests, Playwright and production build.
+2. Commit a reviewed npm lockfile and update CI to use reproducible npm ci.
+3. Complete visual review of the design primitives and run WCAG 2.2 AA checks.
+4. Apply the design system to the public pages without inventing hotel facts.
+5. Run performance and technical SEO audits as the public pages are implemented.
+6. Verify vinext / Cloudflare Worker compatibility without deploying.
+7. Keep management-dependent Stage 0 approvals open for production readiness.
 
 ## Pull request history
 
 - PRs #1–#4: merged.
-- PR #5: Stage 1 application foundation — in progress.
+- PR #5: Stage 1 application foundation — merged.
+- PR #6: post-merge TypeScript CI corrections — merged.
+- PR #7: Stage 2 design system foundations — open, CI verification in progress.

@@ -2,7 +2,7 @@
 
 A mobile-first hotel website and operations platform for Eastern Palace Hotel in Bududa, Uganda.
 
-> **Project status:** Planning and documentation. Application implementation has not started.
+> **Project status:** Application foundation merged; Stage 2 design-system work is in progress on a feature branch. This remains a development prototype, not a live hotel service.
 
 ## Project principles
 
