@@ -6,7 +6,6 @@ export async function register() {
   const Sentry = await import("@sentry/nextjs");
   Sentry.init({
     dsn: process.env.SENTRY_DSN,
-    sendDefaultPii: false,
     tracesSampleRate: 0,
   });
 }
