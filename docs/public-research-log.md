@@ -18,6 +18,7 @@ This log records public-source discovery only. Third-party travel listings, map 
 | Contact and ratings | A current map/business result returns a phone number and a 4.6/5 rating from 18 reviews. Tripadvisor's listing still shows no reviews in its retrieved snapshot, while EABD marks its business entry unclaimed and without reviews. | Conflicting third-party platform data. The phone ownership, review authenticity, freshness and relationship between listings are not verified. | Do not publish the phone number or rating, and do not import reviews, until management confirms the official contact channel and approves any review integration. |
 | Amenities and policies | Trip.com displays amenity and check-in/check-out claims. | Third-party, potentially stale or syndicated information. | Do not use as confirmed website content. |
 | Photos and reviews | Tripadvisor page showed no property photos and no reviews in the retrieved result. Other listings may show different data. | Snapshot of a third-party page; listings may change or conflict. | Obtain hotel-owned, approved images and consent before publication. |
+| UTB licensing register | The official Uganda Tourism Board licensed-accommodation register was checked. Its retrieved public listing snapshot did not surface an Eastern Palace Hotel - Bududa record. | Official source, but the page is dynamically filtered/paginated and the retrieved snapshot is not proof of a complete negative result. | Licence status remains UNVERIFIED. Do not claim the hotel is licensed or unlicensed. Verify directly with UTB or an authorized hotel representative. |
 
 ## Sources
 
@@ -28,21 +29,22 @@ This log records public-source discovery only. Third-party travel listings, map 
 - Trip.com, “Eastern Palace Hotel -Bududa”: https://www.trip.com/hotels/manjiya-hotel-detail-28863749/eastern-palace-hotel-bududa/ (checked 2026-12-19).
 - Google Maps/business listing surfaced for Eastern Palace Hotel -Bududa, 286J+VJ2, Tsutsu Rd, Bududa. Its returned contact number and 4.6/5 rating from 18 reviews conflict with other listing snapshots and remain unverified; do not treat contact, rating, reviews or description as hotel-approved information.
 - Eastern Africa Business Directory, Bududa directory: https://eabd.co.ke/countries/ug/ug-eastern/ug-bududa/ (checked 2026-12-19). This is a directory mention only, not hotel verification.
-- Uganda Tourism Board, licensed accommodation register: https://qasystem.utb.go.ug/display-licenced/accommodation (official register includes district filtering and licence numbers; individual Bududa property result not confirmed in this research pass).
-- Ministry of Tourism, Wildlife and Antiquities, Tourism E-Directory: https://www.tourism.go.ug/services/tourism-e-directory/ (announces searchable catalogue of licensed/registered tourism businesses).
+- Uganda Tourism Board, licensed accommodation register: https://qasystem.utb.go.ug/display-licenced/accommodation (official register; checked 2026-12-19. The retrieved page snapshot did not establish the property's licence status).
+- Uganda Tourism Board, licensed accommodation facilities: https://utb.go.ug/licensed-facilities/ (official public listing; checked 2026-12-19. The retrieved listing snapshot did not surface the property, but it is not treated as a conclusive negative result).
+- Ministry of Tourism, Wildlife and Antiquities, Tourism E-Directory: https://www.tourism.go.ug/services/tourism-e-directory/ (describes a searchable catalogue of licensed/registered tourism businesses).
 - Name-collision exclusion: https://easternpalacehotels.com/contact.php identifies its Eastern Palace Hotel as located in Mandalay, Myanmar. It is not the Bududa property and is explicitly excluded from project research assets.
 
-## New discovery lead: Uganda Tourism E-Directory
+## Licensing verification note
 
-The Ministry of Tourism, Wildlife and Antiquities announced a Tourism E-Directory intended to catalogue licensed and registered tourism businesses, searchable by region, category and district, with contact and licence information. The Uganda Tourism Board also exposes a public licensed-accommodation register with a district filter and licence numbers. The register is paginated and its page content is dynamically filtered; the available public page snapshot did not establish whether Eastern Palace Hotel - Bududa has a current licence record. This is an unresolved verification task, not evidence that the hotel is unlicensed. Do not infer registration from the directory announcement or from an incomplete page snapshot.
+The Uganda Tourism Board's public licensed-accommodation register and its licensed-facilities page are official verification routes. The Ministry's Tourism E-Directory describes a searchable catalogue of licensed and registered tourism businesses. The available public page snapshots did not confirm an individual Eastern Palace Hotel - Bududa record. This is an unresolved verification task, not evidence that the hotel is unlicensed. Confirm directly with UTB or hotel management before making any public licensing claim.
 
 ## Next verification steps
 
-1. Search the Ministry Tourism E-Directory for the exact Bududa property and verify any returned record/licence details directly with the Ministry or hotel management.
+1. Ask UTB or an authorized hotel representative to confirm the exact property name and current accommodation licence status.
 2. Ask an authorized hotel representative to confirm the exact address, correct map pin and official contact channels.
-2. Request an approved fact sheet for room categories, facilities, restaurant services, policies and rates.
-3. Request original hotel-owned photos and written confirmation of usage rights.
-4. Record the representative, verification date and approval for each fact before changing any DEV_PLACEHOLDER.
-5. Confirm whether the hotel currently accepts meetings/events and what services, if any, it wants represented online.
+3. Request an approved fact sheet for room categories, facilities, restaurant services, policies and rates.
+4. Request original hotel-owned photos and written confirmation of usage rights.
+5. Record the representative, verification date and approval for each fact before changing any DEV_PLACEHOLDER.
+6. Confirm whether the hotel currently accepts meetings/events and what services, if any, it wants represented online.
 
 **Publication decision:** No hotel operational facts are approved for publication by this research pass.

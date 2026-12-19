@@ -10,14 +10,14 @@ Last updated: 2026-12-19
 |---|---|---|
 | Repository created | VERIFIED | Public repository exists. |
 | Initial project overview | IMPLEMENTED AND TESTED | Documentation-only README commit on main. |
-| Documentation baseline | IMPLEMENTED BUT UNTESTED | Baseline, requirements, roadmap, learning path, contribution rules and ADRs are on docs/project-baseline. Review via PR #1. |
-| Guest/staff journeys | IMPLEMENTED BUT UNTESTED | Draft journeys documented in docs/user-journeys.md. |
-| Acceptance criteria | IMPLEMENTED BUT UNTESTED | Observable criteria documented in docs/acceptance-criteria.md; automated tests are still future work. |
-| Requirements traceability | IMPLEMENTED BUT UNTESTED | docs/requirements-traceability.md maps requirements to journeys, acceptance evidence and planned verification. |
-| Stage 0 exit gate | DOCUMENTED; NOT PASSED | docs/stage-0-exit-checklist.md records required evidence. Several management-dependent items remain open. |
-| Public research | EXPANDED; STILL UNVERIFIED | Added the official Uganda Tourism Board licensed-accommodation register and Ministry Tourism E-Directory as verification routes. The individual hotel's licence record remains unconfirmed; conflicting map/travel contact and review data remain excluded from publication. |
-| Hotel operational facts | BLOCKED | Developer does not currently have access to hotel management. Keep facts as DEV_PLACEHOLDER. |
-| Application scaffold | NOT IMPLEMENTED | Wait until Stage 0 exit gate and PR review. |
+| Documentation baseline | MERGED; REVIEWED | PR #1 merged to main as merge commit `1660818035332c0a4a9dff0bfc5a2a2420c6e0d0`. |
+| Guest/staff journeys | DOCUMENTED; REVIEWED | Draft journeys cover discovery, accommodation requests, staff processing, content publishing and shared failure/recovery behaviour. |
+| Acceptance criteria | DOCUMENTED; NOT TESTED | Observable criteria are documented; automated tests are future implementation work. |
+| Requirements traceability | DOCUMENTED; COVERAGE MAPPED | Functional and non-functional requirements now map to acceptance criteria and planned verification; automated evidence remains future implementation work. |
+| Stage 0 exit gate | NOT PASSED | See `docs/stage-0-exit-checklist.md`; management approvals and technical readiness items remain open. |
+| Public research | EXPANDED; HOTEL FACTS UNVERIFIED | Official UTB register and Ministry Tourism E-Directory were checked. The available register snapshot does not establish a current licence record for this property; this is not evidence that it is unlicensed. |
+| Hotel operational facts | BLOCKED | Developer does not currently have access to hotel management. Keep facts as `DEV_PLACEHOLDER`. |
+| Application scaffold | NOT IMPLEMENTED | Do not start until Stage 0 exit conditions are met or explicitly deferred by the project owner. |
 
 ## Learning progress
 
@@ -32,21 +32,21 @@ Last updated: 2026-12-19
 - Repository visibility: public (ADR 0001).
 - Phase 1 reservation behaviour: manual request, staff confirmation; pending requests do not block inventory by default (ADR 0002).
 - Unknown operational facts remain placeholders until verified by hotel management.
-- No application code before the Stage 0 exit gate and baseline PR review.
+- After the initial repository setup, changes go through feature branches and pull requests; no direct pushes to `main`.
+- No application code has been started and no deployment exists.
 
 ## Next actions
 
-1. Review PR #1 and merge only after the repository owner is satisfied.
+1. Continue official technical verification for hosting, service regions, pricing/limits, environment separation, migrations, backups and CI.
 2. Resolve or formally defer management-dependent questions; do not invent hotel facts.
-3. Obtain management verification for address, official contacts, room inventory, rates, facilities, policies and approved photos.
-4. Review journeys, acceptance criteria and traceability for consistency.
-5. Verify current official service/framework documentation before Stage 1 choices are pinned.
-6. Complete the Stage 0 exit checklist before scaffolding the application.
+3. Obtain management verification for address, official contacts, room inventory, rates, facilities, policies, staff roles and approved photos.
+4. Identify owners for data retention, guest-data access, incident handling, content approval and launch approval.
+5. Reassess the Stage 0 exit checklist before creating the application scaffold.
 
-## Pull request and branch review (2026-12-19)
+## Pull request history
 
-- PR #1 remains open and unmerged: https://github.com/EnnoYeks/Eastern-Palace-Hotel/pull/1.
-- Synced `main` into `docs/project-baseline` with merge commit `090ea4e5141a2455aa975a75746aa867e15abd42`; the merge commit preserves both histories and combines the existing `.grok/skills/` and `docs/` trees.
-- Latest post-sync comparison reports the documentation branch 29 commits ahead of `main` and 0 behind. The compare endpoint lists 14 changed files, all under `docs/`.
-- `main` was not changed. PR #1 remains open and unmerged.
-- Pull-request mergeability is currently reported as unknown by the latest API read; an earlier read briefly reported clean. Recheck the PR page and required checks before merging. No successful CI checks were reported in this review.
+- PR #1: [Documentation baseline](https://github.com/EnnoYeks/Eastern-Palace-Hotel/pull/1) — **merged** on 2026-12-19.
+- Merge commit: `1660818035332c0a4a9dff0bfc5a2a2420c6e0d0`.
+- The merge brought the documentation baseline onto `main` while preserving the existing `.grok/skills/` files.
+- PR #2: [Stage 0 readiness and requirements](https://github.com/EnnoYeks/Eastern-Palace-Hotel/pull/2) is open on `docs/stage-0-review`; its latest changes complete the requirements-to-acceptance-criteria mapping and address the outstanding review thread.
+- PR #2 does not change `main` until reviewed and merged.

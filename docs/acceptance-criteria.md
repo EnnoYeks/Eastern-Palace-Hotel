@@ -9,16 +9,33 @@ These criteria define observable behaviour. They are technology-independent unle
 - Draft and archived content are not exposed through public routes or public data queries.
 - Unverified hotel facts and placeholder media are not represented as real content.
 
-### PUB-02: Responsive and accessible navigation
-- Public navigation works using touch, keyboard and screen readers.
+### PUB-02: Responsive and accessible experience
+- Public navigation and interactive controls work using touch, keyboard and screen readers.
 - Layout remains usable on narrow Android screens without horizontal page overflow.
-- Focus indicators, semantic headings, labels and sufficient contrast are present.
+- Semantic HTML, heading order, labels, visible focus indicators and sufficient contrast support the WCAG 2.2 AA target.
+- Date picker and lightbox are keyboard-accessible.
 - Reduced-motion preferences are respected.
 
 ### PUB-03: Contact actions
 - A phone or WhatsApp action is displayed only when an approved hotel-owned contact value is configured.
 - Phone links use a valid international number format.
 - Missing contact configuration does not produce a broken or fabricated link.
+
+### SEO-01: Search and social metadata
+- Public pages have unique, accurate titles and descriptions plus appropriate Open Graph metadata.
+- Sitemap and robots rules are generated and checked.
+- Hotel/LodgingBusiness structured data contains verified facts only.
+- Admin pages and temporary preview/status URLs are excluded from search indexing as specified.
+
+## Enquiries
+
+### ENQ-01: Contact, dining and event enquiries
+- Given valid required fields, when a visitor submits an enquiry, then the server validates it and creates one enquiry record with a non-sequential reference.
+- The visitor receives an acknowledgement that the enquiry was received, not a promise that a service, table or event is confirmed.
+- Invalid input is rejected with field-level guidance and creates no enquiry.
+- Duplicate retries with the same idempotency key do not create duplicate enquiries.
+- Staff can locate and process the enquiry through an authorized inbox.
+- If the notification provider is unavailable, the enquiry remains saved and the delivery failure is visible to authorized staff.
 
 ## Accommodation request flow
 
@@ -45,6 +62,13 @@ These criteria define observable behaviour. They are technology-independent unle
 - A guest status link uses a high-entropy token stored only as a hash.
 - The link is rate-limited, expires according to configured policy and is excluded from search indexing.
 - It displays only the minimum information needed to communicate that request's status.
+
+### RES-06: Request lifecycle states
+- A newly submitted request is shown as **Request received** and then **Under review** while staff are reviewing it.
+- Only an authorized staff action can move a request to **Confirmed**, **Declined** or **Cancelled**.
+- A cancellation request from a guest does not itself change the saved status; staff must record the outcome.
+- Status changes are recorded in the reservation event history and audit trail.
+- No cancellation fee, refund or deadline is implied unless management approves a policy.
 
 ## Staff request processing
 
@@ -79,18 +103,27 @@ These criteria define observable behaviour. They are technology-independent unle
 - The production launch check fails if published content contains `DEV_PLACEHOLDER`, seed data or placeholder media.
 - The launch readiness view identifies the affected items and their approval status.
 
-## Reliability and privacy
+## Reliability, privacy and performance
 
 ### REL-01: Weak connectivity
 - If a save fails due to connectivity, the interface shows a failure/retry state and does not claim the save succeeded.
 - Where safe, the user's entered form values remain available for retry.
 - Duplicate mutations are prevented through idempotency controls.
+- Public pages use lightweight fallbacks: static map artwork with an external maps link, and configured telephone/WhatsApp links instead of requiring heavy embeds.
+- The experience degrades gracefully on constrained browsers and connections.
 
-### PRIV-01: Data minimization
+### PRIV-01: Data minimization and lifecycle
 - Phase 1 does not collect identity-document numbers or payment-card details.
 - Public pages and analytics events do not expose guest personal information.
 - Guest data access is restricted by role and purpose.
+- Before launch, an approved privacy notice, consent approach, retention/anonymisation schedule and owner-led data export/delete workflow are documented.
+
+### PERF-01: Public performance budgets
+- On the agreed slow-4G and mid-range-Android test profile, public-page LCP is below 2.5 seconds, CLS below 0.1 and INP below 200 milliseconds.
+- Initial public JavaScript is below 150 KB gzipped.
+- Mobile hero imagery is below 150 KB.
+- Performance is measured and recorded in the release evidence; an unmeasured target is not marked passed.
 
 ## Test evidence required
 
-A criterion is not complete merely because the interface appears to work. Evidence must include the relevant unit, database, end-to-end, accessibility or security test. Record test names and results in the pull request and `docs/PROGRESS.md`.
+A criterion is not complete merely because the interface appears to work. Evidence must include the relevant unit, database, end-to-end, accessibility, performance or security test. Record test names and results in the pull request and `docs/PROGRESS.md`.
