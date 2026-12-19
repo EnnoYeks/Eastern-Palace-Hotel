@@ -7,6 +7,9 @@ This register separates known system requirements from facts that cannot current
 | ID | Requirement | Status |
 |---|---|---|
 | PUB-01 | Public pages for Home, About, Accommodation, Facilities, Restaurant, Events, Gallery, Contact and service/status information. | PLANNED |
+| PUB-02 | Responsive, keyboard-accessible public experience targeting WCAG 2.2 AA. | PLANNED |
+| PUB-03 | Contact actions appear only for approved hotel-owned contact details. | PLANNED |
+| SEO-01 | Search and social metadata, sitemap, robots rules and structured data using verified facts only. | PLANNED |
 | ENQ-01 | Public contact, event, dining and table enquiries. | PLANNED |
 | RES-01 | Phase 1 manual accommodation request flow with request reference and quote snapshot. | PLANNED |
 | RES-02 | Guest-facing wording must say “Request received”, never “Booked” before staff confirmation. | PLANNED |
@@ -14,6 +17,9 @@ This register separates known system requirements from facts that cannot current
 | ADM-01 | Invite-only staff admin with role-based permissions and mandatory TOTP 2FA for owner and manager. | PLANNED |
 | ADM-02 | Request inbox, enquiry inbox, content management, media library and basic availability view. | PLANNED |
 | SEC-01 | Server-side authorization, default-deny RLS, rate limiting, CSRF protection and audit logs. | PLANNED |
+| PRIV-01 | Data minimization, privacy notice and consent, retention/anonymisation schedule, and owner-led guest data export/delete workflow. | PLANNED |
+| REL-01 | Weak-connectivity resilience, safe form draft retention, idempotent mutations and clear failure/retry states. | PLANNED |
+| PERF-01 | Meet measured public-page performance budgets on slow 4G and mid-range Android devices. | PLANNED |
 | QA-01 | Automated unit, database, end-to-end, accessibility and production-readiness checks. | PLANNED |
 
 ## Hotel facts requiring confirmation
