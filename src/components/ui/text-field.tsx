@@ -23,7 +23,9 @@ export function TextField({
 
   return (
     <div className="ui-field">
-      <label className="ui-label" htmlFor={inputId}>{label}</label>
+      <label className="ui-label" htmlFor={inputId}>
+        {label}
+      </label>
       <input
         className={`ui-input ${error ? "ui-input-error" : ""} ${className}`.trim()}
         id={inputId}
@@ -31,8 +33,16 @@ export function TextField({
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
         {...props}
       />
-      {hint ? <p className="ui-field-hint" id={hintId}>{hint}</p> : null}
-      {error ? <p className="ui-field-error" id={errorId}>{error}</p> : null}
+      {hint ? (
+        <p className="ui-field-hint" id={hintId}>
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="ui-field-error" id={errorId}>
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
