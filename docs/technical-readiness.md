@@ -12,7 +12,7 @@ This document records official-documentation checks and implementation gates. It
 | Styling | Tailwind CSS | CONFIRMED IN BRIEF | Establish tokens and accessible components before page implementation. |
 | Database and auth | Supabase PostgreSQL and Auth with RLS | CONFIRMED IN BRIEF; PROJECT NOT CREATED | Hotel-controlled organization, budget, region and account approval required. |
 | Object storage | Cloudflare R2 | CONFIRMED IN BRIEF; BUCKET NOT CREATED | Hotel-controlled Cloudflare account, bucket ownership, location and access model required. |
-| Hosting | Vercel remains the candidate from the brief | NOT YET APPROVED/PROVISIONED | Confirm hotel account ownership, plan, build limits, region support and domain ownership. |
+| Hosting | Vercel remains the candidate from the brief | NOT YET APPROVED/PROVISIONED | Hobby is restricted to personal/non-commercial use and is not suitable for the hotel's commercial production site. Pro starts at US$20/month with included usage credit; additional usage and taxes may apply. Obtain hotel-owner approval for a paid plan or evaluate another host before production. |
 | Validation | Zod | PLANNED | Validate every server action/API boundary. |
 | Unit tests | Vitest | PLANNED | Run in CI on every pull request. |
 | Browser tests | Playwright | PLANNED | Include guest and staff workflows, network failures and mobile viewport. |
@@ -47,6 +47,15 @@ Reference: https://supabase.com/docs/guides/database/extensions
 - Supabase Free permits experimentation but may pause projects after seven days of low activity and does not include automatic database backups. Do not treat it as a production continuity plan.
 - Before production, the hotel owner must approve a plan that includes suitable backups, restore procedures, monitoring and recurring cost.
 - Keep the service-role key and database credentials server-side only. Never commit them to Git or expose them to the browser.
+
+## Hosting plan and commercial-use gate
+
+Vercel's current Terms of Service restrict the Hobby plan to personal or non-commercial use. The hotel's commercial production deployment must not rely on Hobby. Vercel currently lists Pro at US$20/month, including US$20 in usage credit; additional usage and applicable taxes may increase the bill. This is a pricing snapshot, not an approved budget or commitment. Before production, the hotel owner must approve the hosting account and plan, spend controls and domain ownership, or approve an alternative host.
+
+References:
+- https://vercel.com/legal/terms
+- https://vercel.com/pricing
+- https://vercel.com/docs/plans/hobby
 
 ## Cloudflare R2
 
