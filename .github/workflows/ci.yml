@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -21,43 +21,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies and generate lockfile
-        run: npm install --no-audit --no-fund
-      - name: Preserve generated lockfile for repository commit
-        uses: actions/upload-artifact@v4
-        with:
-          name: npm-lockfile
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 1
-      - name: Verify clean lockfile install
+          cache: npm
+      - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Validate local Supabase configuration
         run: npm run supabase:config:validate
-      - name: Apply formatting
-        run: npm run format:write
-      - name: Preserve formatted source for repository commit
-        uses: actions/upload-artifact@v4
-        with:
-          name: prettier-formatted
-          path: |
-            src/
-            *.json
-            *.ts
-            *.mjs
-            .github/
-          if-no-files-found: error
-          retention-days: 1
-      - name: Commit generated lockfile and formatting to feature branch
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: lock dependencies and format Stage 1 foundation"
-            git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
-          fi
       - name: Format check
         run: npm run format:check
       - name: Lint
