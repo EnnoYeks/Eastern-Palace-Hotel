@@ -27,9 +27,10 @@
 5. The server validates the input, applies anti-abuse controls and creates a pending request with a non-sequential reference.
 6. The guest sees a clear acknowledgement: **Request received**. The page explains that this is not yet a confirmed booking.
 7. While staff review it, the guest-facing status is **Under review**.
-8. Staff review availability and either confirm, decline with alternatives, or ask the guest to clarify details.
-9. The guest receives the outcome through the configured notification channel. The status becomes **Confirmed** or **Declined** only after the corresponding staff action is saved.
-10. If the guest no longer needs the request, they can ask the hotel to cancel it. The request becomes **Cancelled** only after an authorized staff action records the cancellation.
+8. The guest may use a secure, limited-access status link to view only the information associated with that request.
+9. Staff review availability and either confirm, decline with alternatives, or ask the guest to clarify details.
+10. The guest receives the outcome through the configured notification channel. The status becomes **Confirmed** or **Declined** only after the corresponding staff action is saved.
+11. If the guest no longer needs the request, they can ask the hotel to cancel it. The request becomes **Cancelled** only after an authorized staff action records the cancellation.
 
 **Important boundaries**
 - Submitting a request does not reserve a physical room.
