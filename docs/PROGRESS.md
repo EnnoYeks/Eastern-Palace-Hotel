@@ -47,6 +47,6 @@ Last updated: 2026-12-19
 
 - PR #1 remains open and unmerged: https://github.com/EnnoYeks/Eastern-Palace-Hotel/pull/1.
 - Synced `main` into `docs/project-baseline` with merge commit `090ea4e5141a2455aa975a75746aa867e15abd42`; the merge commit preserves both histories and combines the existing `.grok/skills/` and `docs/` trees.
-- Post-sync comparison reports the documentation branch 28 commits ahead of `main` and 0 behind. The 14-file PR diff is limited to the project documentation under `docs/`.
+- Latest post-sync comparison reports the documentation branch 29 commits ahead of `main` and 0 behind. The compare endpoint lists 14 changed files, all under `docs/`.
 - `main` was not changed. PR #1 remains open and unmerged.
-- GitHub's raw pull-request endpoint currently reports `mergeable: true` and `mergeable_state: clean`; the connector's PR metadata response disagreed, so recheck the PR page and checks before merging. No successful CI checks were reported in this review.
+- Pull-request mergeability is currently reported as unknown by the latest API read; an earlier read briefly reported clean. Recheck the PR page and required checks before merging. No successful CI checks were reported in this review.
