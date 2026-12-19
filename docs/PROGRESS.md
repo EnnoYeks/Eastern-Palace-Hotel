@@ -15,7 +15,7 @@ Last updated: 2026-12-19
 | Acceptance criteria | IMPLEMENTED BUT UNTESTED | Observable criteria documented in docs/acceptance-criteria.md; automated tests are still future work. |
 | Requirements traceability | IMPLEMENTED BUT UNTESTED | docs/requirements-traceability.md maps requirements to journeys, acceptance evidence and planned verification. |
 | Stage 0 exit gate | DOCUMENTED; NOT PASSED | docs/stage-0-exit-checklist.md records required evidence. Several management-dependent items remain open. |
-| Public research | EXPANDED; STILL UNVERIFIED | Added Ministry Tourism E-Directory as a verification lead and recorded conflicting map/travel listing contact and review data. No operational facts are approved. |
+| Public research | EXPANDED; STILL UNVERIFIED | Added the official Uganda Tourism Board licensed-accommodation register and Ministry Tourism E-Directory as verification routes. The individual hotel's licence record remains unconfirmed; conflicting map/travel contact and review data remain excluded from publication. |
 | Hotel operational facts | BLOCKED | Developer does not currently have access to hotel management. Keep facts as DEV_PLACEHOLDER. |
 | Application scaffold | NOT IMPLEMENTED | Wait until Stage 0 exit gate and PR review. |
 
