@@ -12,7 +12,7 @@ This document records official-documentation checks and implementation gates. It
 | Styling | Tailwind CSS | CONFIRMED IN BRIEF | Establish tokens and accessible components before page implementation. |
 | Database and auth | Supabase PostgreSQL and Auth with RLS | CONFIRMED IN BRIEF; PROJECT NOT CREATED | Hotel-controlled organization, budget, region and account approval required. |
 | Object storage | Cloudflare R2 | CONFIRMED IN BRIEF; BUCKET NOT CREATED | Hotel-controlled Cloudflare account, bucket ownership, location and access model required. |
-| Hosting | Vercel remains the candidate from the brief | NOT YET APPROVED/PROVISIONED | Confirm hotel account ownership, plan, build limits, region support and domain ownership. |
+| Hosting | Cloudflare Workers Free is the preferred zero-cost prototype candidate; Vercel is no longer the default assumption | PROTOTYPE CANDIDATE ONLY; NOT PROVISIONED | Cloudflare currently recommends vinext for new Next.js apps on Workers. Verify compatibility with the brief's required Next.js App Router features before committing. Workers Free has hard limits (100,000 requests/day and 10 ms CPU per invocation). Production suitability and commercial terms must be reviewed before launch. |
 | Validation | Zod | PLANNED | Validate every server action/API boundary. |
 | Unit tests | Vitest | PLANNED | Run in CI on every pull request. |
 | Browser tests | Playwright | PLANNED | Include guest and staff workflows, network failures and mobile viewport. |
@@ -34,6 +34,12 @@ For a hotel serving guests and staff in Uganda, do not select a region solely by
 
 Vercel's documentation says functions should generally run near their data source. Its static CDN content is globally distributed, so public static assets do not require the database region to be near every visitor.
 
+## PostgreSQL extension verification
+
+Supabase's official PostgreSQL Extensions overview lists `btree_gist` among its pre-configured extensions. This supports the planned GiST exclusion-constraint approach for preventing overlapping room allocations. The extension is not enabled or tested in a hotel project because no project exists yet. During database setup, explicitly enable it in the `extensions` schema where supported, then run the migration and reservation-overlap tests against the actual project before treating the constraint as verified.
+
+Reference: https://supabase.com/docs/guides/database/extensions
+
 ## Supabase ownership, plan and backup gates
 
 - A Supabase project must be created under a hotel-controlled organization, not a developer's personal organization or another product's organization.
@@ -41,6 +47,40 @@ Vercel's documentation says functions should generally run near their data sourc
 - Supabase Free permits experimentation but may pause projects after seven days of low activity and does not include automatic database backups. Do not treat it as a production continuity plan.
 - Before production, the hotel owner must approve a plan that includes suitable backups, restore procedures, monitoring and recurring cost.
 - Keep the service-role key and database credentials server-side only. Never commit them to Git or expose them to the browser.
+
+## Hosting plan and commercial-use gate
+
+Vercel's current Terms of Service restrict the Hobby plan to personal or non-commercial use. The hotel's commercial production deployment must not rely on Hobby. Vercel currently lists Pro at US$20/month, including US$20 in usage credit; additional usage and applicable taxes may increase the bill. This is a pricing snapshot, not an approved budget or commitment. Before production, the hotel owner must approve the hosting account and plan, spend controls and domain ownership, or approve an alternative host.
+
+References:
+- https://vercel.com/legal/terms
+- https://vercel.com/pricing
+- https://vercel.com/docs/plans/hobby
+
+## Zero-cost development and prototype path
+
+The project should target **US$0 recurring platform spend during development**. The following free allowances are suitable for building and controlled testing, not a promise of unlimited or production-grade service:
+
+| Layer | Zero-cost candidate | Current documented allowance / constraint | Guardrail |
+|---|---|---|---|
+| Web app hosting | Cloudflare Workers Free with vinext | 100,000 requests/day across Workers and 10 ms CPU per invocation | Confirm required Next.js features and runtime compatibility; monitor usage and stop before limits. |
+| Database and auth | Supabase Free | 500 MB database, 5 GB egress, 50,000 MAU; projects may pause after 7 days of low activity | Synthetic/test data only during prototype; no production guest records or critical booking reliance. |
+| Media | Cloudflare R2 Standard | 10 GB-month storage, 1 million Class A operations/month, 10 million Class B operations/month; egress free | Keep uploads small, monitor usage and configure cost controls; free allowance is not unlimited. |
+| Development and tests | Local Node.js tooling, Vitest, Playwright, Zod and GitHub pull requests | No hosted runtime required for local development and test execution | Keep secrets out of the repository; use synthetic data. |
+
+Cloudflare's current Next.js guide recommends **vinext** for new Next.js applications on Workers. The Pages guide for Next.js is specifically for static exports; it is not the default choice for this full-stack reservation application. The team must verify App Router, server actions, route handlers, authentication and runtime compatibility with the selected adapter before implementation. If a required feature is unsupported or unstable, keep development local while evaluating alternatives rather than silently changing the architecture.
+
+Supabase Free does not include automatic backups and may pause after a week of low activity. It is therefore a development/prototype option only until the hotel approves a reliable production backup, restore and availability plan. R2 free usage is capped monthly; usage above the allowance is billable, so no unlimited-upload promise should be made.
+
+**Cost rule:** do not activate a paid plan, attach a payment method for an upgrade, purchase a domain, or create a production service without explicit hotel-owner approval. Keep the prototype within free quotas and stop or reduce usage before any charge can occur.
+
+Official references:
+- Cloudflare Next.js on Workers: https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/
+- Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits/
+- Supabase pricing: https://supabase.com/pricing
+- Supabase Free project pausing: https://supabase.com/docs/guides/platform/free-project-pausing
+- Supabase Free backups: https://supabase.com/kb/faqs/platform/free-plan-backups
+- Cloudflare R2 pricing: https://developers.cloudflare.com/r2/pricing/
 
 ## Cloudflare R2
 
@@ -62,9 +102,7 @@ Before the first deploy, document:
 
 ## Current readiness result
 
-**NOT READY TO PROVISION PRODUCTION SERVICES.**
-
-The architecture is technically plausible and official documentation has been checked. Still required: hotel account ownership, approved budget, measured region selection, data-processing review, and backup/restore plan. No Supabase project, R2 bucket, hosting project, domain or application deployment has been created for this hotel.
+**NOT READY TO PROVISION PRODUCTION SERVICES.** A zero-cost development path is now documented, but its framework compatibility and actual free-tier quotas still need validation. Still required before production: hotel account ownership, approved budget (even if zero-cost is preferred), measured region selection, data-processing review, reliable backup/restore plan and owner approval. `btree_gist` is documented as pre-configured by Supabase, but enabling it and verifying the actual exclusion-constraint migration remain implementation-time checks. No Supabase project, R2 bucket, hosting project, domain or application deployment has been created for this hotel.
 
 ## Official references
 
