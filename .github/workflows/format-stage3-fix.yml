@@ -1,7 +1,9 @@
 name: Format Stage 3 files
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - feat/stage-3-public-website
 
 permissions:
   contents: write
