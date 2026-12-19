@@ -17,6 +17,9 @@ export function PublicPage({
 }: PublicPageProps) {
   return (
     <div className="page-shell min-h-screen">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <SiteNavigation />
       <main id="main-content">
         <header className="mx-auto max-w-7xl px-5 pb-12 pt-12 sm:px-8 sm:pb-16 sm:pt-20">
