@@ -30,7 +30,9 @@ export function TextField({
         className={`ui-input ${error ? "ui-input-error" : ""} ${className}`.trim()}
         id={inputId}
         aria-invalid={error ? true : undefined}
-        aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
+        aria-describedby={
+          [hintId, errorId].filter(Boolean).join(" ") || undefined
+        }
         {...props}
       />
       {hint ? (
