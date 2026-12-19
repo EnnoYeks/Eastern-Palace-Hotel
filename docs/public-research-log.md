@@ -28,11 +28,13 @@ This log records public-source discovery only. Third-party travel listings, map 
 - Trip.com, “Eastern Palace Hotel -Bududa”: https://www.trip.com/hotels/manjiya-hotel-detail-28863749/eastern-palace-hotel-bududa/ (checked 2026-12-19).
 - Google Maps/business listing surfaced for Eastern Palace Hotel -Bududa, 286J+VJ2, Tsutsu Rd, Bududa. Its returned contact number and 4.6/5 rating from 18 reviews conflict with other listing snapshots and remain unverified; do not treat contact, rating, reviews or description as hotel-approved information.
 - Eastern Africa Business Directory, Bududa directory: https://eabd.co.ke/countries/ug/ug-eastern/ug-bududa/ (checked 2026-12-19). This is a directory mention only, not hotel verification.
+- Uganda Tourism Board, licensed accommodation register: https://qasystem.utb.go.ug/display-licenced/accommodation (official register includes district filtering and licence numbers; individual Bududa property result not confirmed in this research pass).
+- Ministry of Tourism, Wildlife and Antiquities, Tourism E-Directory: https://www.tourism.go.ug/services/tourism-e-directory/ (announces searchable catalogue of licensed/registered tourism businesses).
 - Name-collision exclusion: https://easternpalacehotels.com/contact.php identifies its Eastern Palace Hotel as located in Mandalay, Myanmar. It is not the Bududa property and is explicitly excluded from project research assets.
 
 ## New discovery lead: Uganda Tourism E-Directory
 
-The Ministry of Tourism, Wildlife and Antiquities announced a Tourism E-Directory intended to catalogue licensed and registered tourism businesses, searchable by region, category and district, with contact and licence information. This is the strongest public verification route found so far. The directory landing page was located, but an individual Eastern Palace Hotel - Bududa record and licence status have not yet been verified. Do not infer registration from the directory announcement.
+The Ministry of Tourism, Wildlife and Antiquities announced a Tourism E-Directory intended to catalogue licensed and registered tourism businesses, searchable by region, category and district, with contact and licence information. The Uganda Tourism Board also exposes a public licensed-accommodation register with a district filter and licence numbers. The register is paginated and its page content is dynamically filtered; the available public page snapshot did not establish whether Eastern Palace Hotel - Bududa has a current licence record. This is an unresolved verification task, not evidence that the hotel is unlicensed. Do not infer registration from the directory announcement or from an incomplete page snapshot.
 
 ## Next verification steps
 
