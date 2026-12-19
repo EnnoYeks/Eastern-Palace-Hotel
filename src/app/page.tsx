@@ -6,42 +6,36 @@ export default function HomePage() {
       <SiteNavigation />
 
       <section
-        className="mx-auto grid min-h-[72vh] max-w-7xl items-center gap-12 px-5 pb-20 pt-16 sm:px-8 lg:grid-cols-[1.1fr_.9fr] lg:py-24"
-      >
+        className="mx-auto grid min-h-[72vh] max-w-7xl items-center gap-12 px-5 pb-20 pt-16 sm:px-8 lg:grid-cols-[1.1fr_.9fr] lg:py-24">
         <div className="max-w-2xl">
           <p className="eyebrow mb-6">BUDUDA · UGANDA</p>
           <h1
-            className="text-5xl font-light leading-[1.08] tracking-[-.045em] sm:text-7xl"
-          >
+            className="text-5xl font-light leading-[1.08] tracking-[-.045em] sm:text-7xl">
             A place to <span className="text-[var(--accent)]">arrive.</span>
             <br />
             A place to belong.
           </h1>
           <p
-            className="mt-7 max-w-lg text-base leading-8 text-[var(--muted)] sm:text-lg"
-          >
+            className="mt-7 max-w-lg text-base leading-8 text-[var(--muted)] sm:text-lg">
             Welcome to the digital home of Eastern Palace Hotel. We are
             preparing a better way to discover the hotel and send enquiries.
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
             <a
               href="#enquiries"
-              className="inline-flex min-h-12 items-center bg-[var(--accent)] px-6 py-4 text-xs font-bold tracking-[.14em] text-[#101416] transition-colors hover:brightness-110"
-            >
+              className="inline-flex min-h-12 items-center bg-[var(--accent)] px-6 py-4 text-xs font-bold tracking-[.14em] text-[#101416] transition-colors hover:brightness-110">
               SEND AN ENQUIRY ↗
             </a>
             <a
               href="#about"
-              className="surface inline-flex min-h-12 items-center px-6 py-4 text-xs font-semibold tracking-[.14em] text-white"
-            >
+              className="surface inline-flex min-h-12 items-center px-6 py-4 text-xs font-semibold tracking-[.14em] text-white">
               DISCOVER MORE
             </a>
           </div>
         </div>
 
         <div
-          className="surface relative flex min-h-[360px] items-end overflow-hidden p-7 sm:min-h-[480px] sm:p-10"
-        >
+          className="surface relative flex min-h-[360px] items-end overflow-hidden p-7 sm:min-h-[480px] sm:p-10">
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_25%,rgba(200,168,121,.22),transparent_45%),linear-gradient(145deg,rgba(255,255,255,.04),transparent_65%)]"
@@ -49,8 +43,7 @@ export default function HomePage() {
           <div className="relative max-w-sm">
             <p className="eyebrow mb-3">EASTERN PALACE HOTEL</p>
             <p
-              className="text-2xl font-light leading-snug text-white sm:text-3xl"
-            >
+              className="text-2xl font-light leading-snug text-white sm:text-3xl">
               A warm welcome, with the details coming straight from the people
               who know the hotel best.
             </p>
@@ -68,8 +61,7 @@ export default function HomePage() {
 
       <section
         id="about"
-        className="mx-auto max-w-7xl border-t border-[var(--line)] px-5 py-16 sm:px-8 sm:py-20"
-      >
+        className="mx-auto max-w-7xl border-t border-[var(--line)] px-5 py-16 sm:px-8 sm:py-20">
         <p className="eyebrow mb-4">A NOTE FROM THE TEAM</p>
         <h2 className="max-w-2xl text-3xl font-light leading-snug sm:text-4xl">
           Built around clear information and a thoughtful guest experience.
@@ -83,8 +75,7 @@ export default function HomePage() {
 
       <section
         id="accommodation"
-        className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 sm:pb-20"
-      >
+        className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 sm:pb-20">
         <div className="surface p-7 sm:p-10">
           <p className="eyebrow mb-3">ACCOMMODATION</p>
           <h2 className="text-2xl font-light sm:text-3xl">
@@ -99,11 +90,9 @@ export default function HomePage() {
 
       <section
         id="enquiries"
-        className="mx-auto max-w-7xl px-5 pb-24 sm:px-8"
-      >
+        className="mx-auto max-w-7xl px-5 pb-24 sm:px-8">
         <div
-          className="flex flex-col justify-between gap-6 border-t border-[var(--line)] pt-10 sm:flex-row sm:items-end"
-        >
+          className="flex flex-col justify-between gap-6 border-t border-[var(--line)] pt-10 sm:flex-row sm:items-end">
           <div>
             <p className="eyebrow mb-3">GUEST ENQUIRIES</p>
             <h2 className="text-3xl font-light">We’re getting things ready.</h2>
@@ -120,8 +109,7 @@ export default function HomePage() {
       </section>
 
       <footer
-        className="border-t border-[var(--line)] px-5 py-7 text-center text-xs text-[var(--muted)]"
-      >
+        className="border-t border-[var(--line)] px-5 py-7 text-center text-xs text-[var(--muted)]">
         © {new Date().getFullYear()} Eastern Palace Hotel. Official details
         pending management verification.
       </footer>
