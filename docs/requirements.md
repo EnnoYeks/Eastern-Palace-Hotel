@@ -6,10 +6,10 @@ This register separates known system requirements from facts that cannot current
 
 | ID | Requirement | Status |
 |---|---|---|
-| PUB-01 | Public pages for Home, About, Accommodation, Facilities, Restaurant, Events, Gallery, Contact and service/status information. | PLANNED |
-| PUB-02 | Responsive, keyboard-accessible public experience targeting WCAG 2.2 AA. | PLANNED |
+| PUB-01 | Public pages for Home, About, Accommodation, Facilities, Restaurant, Events, Gallery, Contact and service/status information. | IN PROGRESS — route shells and navigation implemented; awaiting CI, accessibility and visual verification |
+| PUB-02 | Responsive, keyboard-accessible public experience targeting WCAG 2.2 AA. | IN PROGRESS — shared responsive navigation and skip links implemented; full audit not run |
 | PUB-03 | Contact actions appear only for approved hotel-owned contact details. | PLANNED |
-| SEO-01 | Search and social metadata, sitemap, robots rules and structured data using verified facts only. | PLANNED |
+| SEO-01 | Search and social metadata, sitemap, robots rules and structured data using verified facts only. | IN PROGRESS — unique page metadata and social defaults added; indexing intentionally disabled; sitemap and schema pending approved domain and facts |
 | ENQ-01 | Public contact, event, dining and table enquiries. | PLANNED |
 | RES-01 | Phase 1 manual accommodation request flow with request reference and quote snapshot. | PLANNED |
 | RES-02 | Guest-facing wording must say “Request received”, never “Booked” before staff confirmation. | PLANNED |

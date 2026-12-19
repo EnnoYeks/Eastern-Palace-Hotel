@@ -68,3 +68,13 @@ Keep primitives small. Add variants only when a real page needs them; avoid buil
 - Real-device performance and visual QA: not yet run.
 
 Stage 2 must not be called fully verified until the outstanding accessibility and real-device checks have evidence.
+
+
+## Stage 3 public page patterns
+
+- Public routes share `PublicPage` and `PlaceholderPanel` components to keep the information hierarchy consistent without turning every section into a generic card.
+- Navigation uses real route links for Home, About, Accommodation, Facilities, Restaurant, Events, Gallery and Contact.
+- Each public page has a unique title and description. Global Open Graph and Twitter metadata use only verified brand/site identity text.
+- Search indexing remains disabled in the development preview until hotel content, canonical domain and launch approval are confirmed.
+- Every public page includes a visible-on-focus skip link, a single page-level H1 and a clearly labelled development-status notice.
+- Do not add phone, WhatsApp, map, booking, menu, room or event details until the hotel confirms the values and the relevant owner approves publication.

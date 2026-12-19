@@ -31,5 +31,60 @@ test("mobile navigation opens and exposes the public sections", async ({
   await expect(
     mobileNav.getByRole("link", { name: "Accommodation" }),
   ).toBeVisible();
-  await expect(mobileNav.getByRole("link", { name: "Enquiries" })).toBeVisible();
+  await expect(mobileNav.getByRole("link", { name: "Contact" })).toBeVisible();
+});
+
+
+const publicRoutes = [
+  { path: "/about", title: "About" },
+  { path: "/accommodation", title: "Accommodation" },
+  { path: "/facilities", title: "Facilities" },
+  { path: "/restaurant", title: "Restaurant" },
+  { path: "/events", title: "Events" },
+  { path: "/gallery", title: "Gallery" },
+  { path: "/contact", title: "Contact" },
+  { path: "/privacy", title: "Privacy" },
+  { path: "/status", title: "Website status" },
+];
+
+for (const route of publicRoutes) {
+  test(`public route ${route.path} renders verified-content boundaries`, async ({ page }) => {
+    await page.goto(route.path);
+
+    await expect(page).toHaveTitle(new RegExp(route.title));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeAttached();
+    await expect(page.getByText("Website in development")).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  });
+}
+
+test("primary navigation connects the public pages", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(navigation.getByRole("link", { name: "Accommodation" })).toHaveAttribute("href", "/accommodation");
+  await expect(navigation.getByRole("link", { name: "Restaurant" })).toHaveAttribute("href", "/restaurant");
+  await expect(page.getByRole("link", { name: "CONTACT", exact: true })).toHaveAttribute("href", "/contact");
+});
+
+
+test("public pages expose a keyboard skip link and keyboard-operable mobile menu", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/about");
+
+  await page.keyboard.press("Tab");
+  const skipLink = page.getByRole("link", { name: "Skip to main content" });
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toBeVisible();
+
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#main-content$/);
+
+  const menu = page.locator(".site-mobile-menu");
+  await menu.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(menu).toHaveAttribute("open", "");
+  await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
 });
