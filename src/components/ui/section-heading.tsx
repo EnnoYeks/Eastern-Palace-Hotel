@@ -17,7 +17,9 @@ export function SectionHeading({
     <div className={`ui-section-heading ${className}`.trim()} {...props}>
       {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
       <h2>{title}</h2>
-      {description ? <div className="ui-section-description">{description}</div> : null}
+      {description ? (
+        <div className="ui-section-description">{description}</div>
+      ) : null}
     </div>
   );
 }
