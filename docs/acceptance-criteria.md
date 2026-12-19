@@ -20,6 +20,16 @@ These criteria define observable behaviour. They are technology-independent unle
 - Phone links use a valid international number format.
 - Missing contact configuration does not produce a broken or fabricated link.
 
+## Enquiries
+
+### ENQ-01: Contact, dining and event enquiries
+- Given valid required fields, when a visitor submits an enquiry, then the server validates it and creates one enquiry record with a non-sequential reference.
+- The visitor receives an acknowledgement that the enquiry was received, not a promise that a service, table or event is confirmed.
+- Invalid input is rejected with field-level guidance and creates no enquiry.
+- Duplicate retries with the same idempotency key do not create duplicate enquiries.
+- Staff can locate and process the enquiry through an authorized inbox.
+- If the notification provider is unavailable, the enquiry remains saved and the delivery failure is visible to authorized staff.
+
 ## Accommodation request flow
 
 ### RES-01: Valid request submission
@@ -45,6 +55,13 @@ These criteria define observable behaviour. They are technology-independent unle
 - A guest status link uses a high-entropy token stored only as a hash.
 - The link is rate-limited, expires according to configured policy and is excluded from search indexing.
 - It displays only the minimum information needed to communicate that request's status.
+
+### RES-06: Request lifecycle states
+- A newly submitted request is shown as **Request received** and then **Under review** while staff are reviewing it.
+- Only an authorized staff action can move a request to **Confirmed**, **Declined** or **Cancelled**.
+- A cancellation request from a guest does not itself change the saved status; staff must record the outcome.
+- Status changes are recorded in the reservation event history and audit trail.
+- No cancellation fee, refund or deadline is implied unless management approves a policy.
 
 ## Staff request processing
 
