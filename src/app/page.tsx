@@ -17,17 +17,26 @@ export default function HomePage() {
             preparing a better way to discover the hotel and send enquiries.
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
-            <a href="#enquiries" className="inline-flex min-h-12 items-center bg-[var(--accent)] px-6 py-4 text-xs font-bold tracking-[.14em] text-[#101416] transition-colors hover:brightness-110">
+            <a
+              href="#enquiries"
+              className="inline-flex min-h-12 items-center bg-[var(--accent)] px-6 py-4 text-xs font-bold tracking-[.14em] text-[#101416] transition-colors hover:brightness-110"
+            >
               SEND AN ENQUIRY ↗
             </a>
-            <a href="#about" className="surface inline-flex min-h-12 items-center px-6 py-4 text-xs font-semibold tracking-[.14em] text-white">
+            <a
+              href="#about"
+              className="surface inline-flex min-h-12 items-center px-6 py-4 text-xs font-semibold tracking-[.14em] text-white"
+            >
               DISCOVER MORE
             </a>
           </div>
         </div>
 
         <div className="surface relative flex min-h-[360px] items-end overflow-hidden p-7 sm:min-h-[480px] sm:p-10">
-          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_25%,rgba(200,168,121,.22),transparent_45%),linear-gradient(145deg,rgba(255,255,255,.04),transparent_65%)]" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_25%,rgba(200,168,121,.22),transparent_45%),linear-gradient(145deg,rgba(255,255,255,.04),transparent_65%)]"
+          />
           <div className="relative max-w-sm">
             <p className="eyebrow mb-3">EASTERN PALACE HOTEL</p>
             <p className="text-2xl font-light leading-snug text-white sm:text-3xl">
@@ -39,11 +48,17 @@ export default function HomePage() {
               after management approval.
             </p>
           </div>
-          <span aria-hidden="true" className="absolute right-7 top-7 size-16 rounded-full border border-[var(--accent)]/30 sm:right-10 sm:top-10 sm:size-24" />
+          <span
+            aria-hidden="true"
+            className="absolute right-7 top-7 size-16 rounded-full border border-[var(--accent)]/30 sm:right-10 sm:top-10 sm:size-24"
+          />
         </div>
       </section>
 
-      <section id="about" className="mx-auto max-w-7xl border-t border-[var(--line)] px-5 py-16 sm:px-8 sm:py-20">
+      <section
+        id="about"
+        className="mx-auto max-w-7xl border-t border-[var(--line)] px-5 py-16 sm:px-8 sm:py-20"
+      >
         <p className="eyebrow mb-4">A NOTE FROM THE TEAM</p>
         <h2 className="max-w-2xl text-3xl font-light leading-snug sm:text-4xl">
           Built around clear information and a thoughtful guest experience.
@@ -55,10 +70,15 @@ export default function HomePage() {
         </p>
       </section>
 
-      <section id="accommodation" className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 sm:pb-20">
+      <section
+        id="accommodation"
+        className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 sm:pb-20"
+      >
         <div className="surface p-7 sm:p-10">
           <p className="eyebrow mb-3">ACCOMMODATION</p>
-          <h2 className="text-2xl font-light sm:text-3xl">Room information is being prepared.</h2>
+          <h2 className="text-2xl font-light sm:text-3xl">
+            Room information is being prepared.
+          </h2>
           <p className="mt-3 max-w-xl leading-7 text-[var(--muted)]">
             Room categories, availability, rates and amenities will appear here
             once verified. No booking is being accepted through this prototype.
@@ -66,7 +86,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="enquiries" className="mx-auto max-w-7xl px-5 pb-24 sm:px-8">
+      <section
+        id="enquiries"
+        className="mx-auto max-w-7xl px-5 pb-24 sm:px-8"
+      >
         <div className="flex flex-col justify-between gap-6 border-t border-[var(--line)] pt-10 sm:flex-row sm:items-end">
           <div>
             <p className="eyebrow mb-3">GUEST ENQUIRIES</p>
