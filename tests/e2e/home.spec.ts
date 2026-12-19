@@ -31,7 +31,7 @@ test("mobile navigation opens and exposes the public sections", async ({
   await expect(
     mobileNav.getByRole("link", { name: "Accommodation" }),
   ).toBeVisible();
-  await expect(mobileNav.getByRole("link", { name: "Enquiries" })).toBeVisible();
+  await expect(mobileNav.getByRole("link", { name: "Contact" })).toBeVisible();
 });
 
 
@@ -66,7 +66,7 @@ test("primary navigation connects the public pages", async ({ page }) => {
   const navigation = page.getByRole("navigation", { name: "Main navigation" });
   await expect(navigation.getByRole("link", { name: "Accommodation" })).toHaveAttribute("href", "/accommodation");
   await expect(navigation.getByRole("link", { name: "Restaurant" })).toHaveAttribute("href", "/restaurant");
-  await expect(page.getByRole("link", { name: "CONTACT" })).toHaveAttribute("href", "/contact");
+  await expect(page.getByRole("link", { name: "CONTACT", exact: true })).toHaveAttribute("href", "/contact");
 });
 
 
