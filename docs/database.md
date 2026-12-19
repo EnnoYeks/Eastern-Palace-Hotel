@@ -99,3 +99,9 @@ Use a high-entropy guest token and store only its hash. Use constant-time compar
 
 ## Management dependencies
 Pending-request inventory behavior and duration; tax/service-charge rates and inclusive/exclusive policy; display currency/exchange policy; actual inventory/rates/meal plans; request expiry and approved notifications; staff permissions for rates, room status, policies and taxes. Until confirmed, schema hooks remain neutral and disabled.
+
+## Pricing engine implementation boundary
+
+The first pure pricing module accepts explicit quote inputs and produces an immutable, versioned quote snapshot. It uses integer minor-unit arithmetic backed by JavaScript BigInt; UGX is rounded to whole shillings and other three-letter currency codes use two decimal places. It supports a nightly base rate, per-extra-guest nightly supplements, one inclusive percentage-tax input, and explicit exclusive fixed or percentage charges.
+
+This module does not select hotel rates from the database, infer currency policy, or activate any tax or fee. Management/accounting must supply approved values before the booking UI can use them. The quote is not a booking confirmation. Golden tests cover basic totals, extra guests, inclusive tax extraction, exclusive charges, UGX rounding, invalid values and input immutability.
