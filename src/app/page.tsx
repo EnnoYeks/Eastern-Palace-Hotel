@@ -10,11 +10,17 @@ export default function HomePage() {
   return (
     <main className="page-shell">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-6 sm:px-8">
-        <Link href="/" aria-label="Eastern Palace Hotel home" className="flex items-center gap-3">
+        <Link
+          href="/"
+          aria-label="Eastern Palace Hotel home"
+          className="flex items-center gap-3"
+        >
           <span className="grid size-10 place-items-center border border-[var(--accent)]/50 text-sm font-semibold text-[var(--accent)]">
             EP
           </span>
-          <span className="text-sm font-semibold tracking-[.16em]">EASTERN PALACE</span>
+          <span className="text-sm font-semibold tracking-[.16em]">
+            EASTERN PALACE
+          </span>
         </Link>
         <nav
           aria-label="Main navigation"
@@ -42,8 +48,8 @@ export default function HomePage() {
             <br />A place to belong.
           </h1>
           <p className="mt-7 max-w-lg text-base leading-8 text-[var(--muted)] sm:text-lg">
-            Welcome to the digital home of Eastern Palace Hotel. We are preparing a better way to
-            discover the hotel and send enquiries.
+            Welcome to the digital home of Eastern Palace Hotel. We are
+            preparing a better way to discover the hotel and send enquiries.
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
             <a
@@ -52,7 +58,10 @@ export default function HomePage() {
             >
               SEND AN ENQUIRY ↗
             </a>
-            <a href="#about" className="surface px-6 py-4 text-xs font-semibold tracking-[.14em] text-white">
+            <a
+              href="#about"
+              className="surface px-6 py-4 text-xs font-semibold tracking-[.14em] text-white"
+            >
               DISCOVER MORE
             </a>
           </div>
@@ -63,12 +72,12 @@ export default function HomePage() {
           <div className="relative max-w-sm">
             <p className="eyebrow mb-3">EASTERN PALACE HOTEL</p>
             <p className="text-2xl font-light leading-snug text-white sm:text-3xl">
-              A warm welcome, with the details coming straight from the people who know the hotel
-              best.
+              A warm welcome, with the details coming straight from the people
+              who know the hotel best.
             </p>
             <p className="mt-5 text-xs leading-6 text-[var(--muted)]">
-              Hotel photography and verified property information will be added after management
-              approval.
+              Hotel photography and verified property information will be added
+              after management approval.
             </p>
           </div>
           <span
@@ -87,9 +96,9 @@ export default function HomePage() {
           Built around clear information and a thoughtful guest experience.
         </h2>
         <p className="mt-5 max-w-2xl leading-8 text-[var(--muted)]">
-          This website is under development. Accommodation details, facilities, menus, policies,
-          rates and contact information will be published only after they have been confirmed by
-          hotel management.
+          This website is under development. Accommodation details, facilities,
+          menus, policies, rates and contact information will be published only
+          after they have been confirmed by hotel management.
         </p>
       </section>
 
@@ -99,10 +108,12 @@ export default function HomePage() {
       >
         <div className="surface p-7 sm:p-10">
           <p className="eyebrow mb-3">ACCOMMODATION</p>
-          <h2 className="text-2xl font-light sm:text-3xl">Room information is being prepared.</h2>
+          <h2 className="text-2xl font-light sm:text-3xl">
+            Room information is being prepared.
+          </h2>
           <p className="mt-3 max-w-xl leading-7 text-[var(--muted)]">
-            Room categories, availability, rates and amenities will appear here once verified. No
-            booking is being accepted through this prototype.
+            Room categories, availability, rates and amenities will appear here
+            once verified. No booking is being accepted through this prototype.
           </p>
         </div>
       </section>
@@ -113,8 +124,8 @@ export default function HomePage() {
             <p className="eyebrow mb-3">GUEST ENQUIRIES</p>
             <h2 className="text-3xl font-light">We’re getting things ready.</h2>
             <p className="mt-3 max-w-xl text-sm leading-7 text-[var(--muted)]">
-              The enquiry form and official contact channels will be enabled after the hotel
-              confirms its preferred contact details.
+              The enquiry form and official contact channels will be enabled
+              after the hotel confirms its preferred contact details.
             </p>
           </div>
           <span className="surface inline-flex w-fit px-4 py-3 text-xs tracking-wider text-[var(--accent)]">
@@ -124,8 +135,8 @@ export default function HomePage() {
       </section>
 
       <footer className="border-t border-[var(--line)] px-5 py-7 text-center text-xs text-[var(--muted)]">
-        © {new Date().getFullYear()} Eastern Palace Hotel. Official details pending management
-        verification.
+        © {new Date().getFullYear()} Eastern Palace Hotel. Official details
+        pending management verification.
       </footer>
     </main>
   );
