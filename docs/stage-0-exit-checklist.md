@@ -27,12 +27,13 @@ This checklist defines the evidence required before application scaffolding begi
 ## Engineering readiness
 
 - [x] Repository baseline PR #1 was reviewed and merged by the repository owner (merge commit `1660818035332c0a4a9dff0bfc5a2a2420c6e0d0`).
-- [ ] Architecture and service choices are checked against current official documentation before implementation. Initial official-documentation checks have begun for Next.js, Supabase RLS and Cloudflare R2; hosting, service regions, pricing/limits and the remaining implementation details still need review.
-- [ ] Environment separation, secret handling, migrations, backups and CI expectations are documented.
+- [x] Stage 0 documentation review PR #2 was reviewed and merged (merge commit `1713c8872dee35830be397a69ca8b3e2f0426f93`).
+- [x] Environment separation, secret handling, migration policy, backup expectations and CI gates are documented in `docs/technical-readiness.md`; actual service configuration and restore tests remain future work.
+- [ ] Architecture and service choices are checked against current official documentation before implementation. Current documentation checks cover Next.js, Supabase regions/RLS/pausing/backups, Vercel function regions and Cloudflare R2 data location. Still open: measured Uganda-to-region latency, final Vercel plan/hosting approval, PostgreSQL extension availability, vendor terms and hotel-owner approval of data location.
 - [x] Database-level reservation overlap protection and server-side authorization have explicit planned test coverage in the acceptance criteria.
 
 ## Exit decision
 
 Stage 0 may close only when the project owner accepts the documented scope and remaining assumptions are either resolved or explicitly approved as blockers for later stages.
 
-**Current decision: NOT READY TO EXIT.** Requirements traceability is now complete at the documentation level, but hotel approvals, operational ownership and remaining technical-readiness decisions remain open. Application scaffolding has not started.
+**Current decision: NOT READY TO EXIT.** Requirements traceability and technical-readiness planning are documented, but hotel approvals, operational ownership, measured region selection and final vendor decisions remain open. Application scaffolding has not started.
