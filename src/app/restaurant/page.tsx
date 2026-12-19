@@ -13,7 +13,7 @@ export default function RestaurantPage() {
     <PublicPage
       eyebrow="Dining"
       title="The dining details are coming into focus."
-      description="This page will share the hotel&apos;s confirmed dining offer, menu information and enquiry options when they are approved."
+      description="This page will share the hotel's confirmed dining offer, menu information and enquiry options when they are approved."
     >
       <PlaceholderPanel
         label="Food and drink"

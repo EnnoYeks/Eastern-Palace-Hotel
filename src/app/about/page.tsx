@@ -13,15 +13,15 @@ export default function AboutPage() {
     <PublicPage
       eyebrow="About Eastern Palace"
       title="The story, told with care."
-      description="This is where the hotel&apos;s story, people and approach to hospitality will be introduced using information approved by its management."
+      description="This is where the hotel's story, people and approach to hospitality will be introduced using information approved by its management."
     >
       <PlaceholderPanel
         label="Our story"
         title="A proper introduction is being prepared."
       >
-        The hotel&apos;s history, ownership-approved description and milestones have
-        not yet been supplied. We will add them here once the details have been
-        confirmed.
+        The hotel&apos;s history, ownership-approved description and milestones
+        have not yet been supplied. We will add them here once the details have
+        been confirmed.
       </PlaceholderPanel>
       <PlaceholderPanel
         label="People and service"
