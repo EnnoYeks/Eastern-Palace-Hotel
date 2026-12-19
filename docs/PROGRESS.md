@@ -15,6 +15,7 @@ Last updated: 2026-12-19
 | Acceptance criteria | IMPLEMENTED BUT UNTESTED | Observable criteria documented in docs/acceptance-criteria.md; automated tests are still future work. |
 | Requirements traceability | IMPLEMENTED BUT UNTESTED | docs/requirements-traceability.md maps requirements to journeys, acceptance evidence and planned verification. |
 | Stage 0 exit gate | DOCUMENTED; NOT PASSED | docs/stage-0-exit-checklist.md records required evidence. Several management-dependent items remain open. |
+| Public research | INITIAL PASS RECORDED | docs/public-research-log.md records third-party listing leads and explicitly keeps all hotel facts unapproved pending management verification. |
 | Hotel operational facts | BLOCKED | Developer does not currently have access to hotel management. Keep facts as DEV_PLACEHOLDER. |
 | Application scaffold | NOT IMPLEMENTED | Wait until Stage 0 exit gate and PR review. |
 
@@ -37,6 +38,7 @@ Last updated: 2026-12-19
 
 1. Review PR #1 and merge only after the repository owner is satisfied.
 2. Resolve or formally defer management-dependent questions; do not invent hotel facts.
-3. Review journeys, acceptance criteria and traceability for consistency.
-4. Verify current official service/framework documentation before Stage 1 choices are pinned.
-5. Complete the Stage 0 exit checklist before scaffolding the application.
+3. Obtain management verification for address, official contacts, room inventory, rates, facilities, policies and approved photos.
+4. Review journeys, acceptance criteria and traceability for consistency.
+5. Verify current official service/framework documentation before Stage 1 choices are pinned.
+6. Complete the Stage 0 exit checklist before scaffolding the application.
