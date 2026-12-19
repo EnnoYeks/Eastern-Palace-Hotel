@@ -29,7 +29,7 @@ This checklist defines the evidence required before application scaffolding begi
 - [x] Repository baseline PR #1 was reviewed and merged by the repository owner (merge commit `1660818035332c0a4a9dff0bfc5a2a2420c6e0d0`).
 - [x] Stage 0 documentation review PR #2 was reviewed and merged (merge commit `1713c8872dee35830be397a69ca8b3e2f0426f93`).
 - [x] Environment separation, secret handling, migration policy, backup expectations and CI gates are documented in `docs/technical-readiness.md`; actual service configuration and restore tests remain future work.
-- [ ] Architecture and service choices are checked against current official documentation before implementation. Current documentation checks cover Next.js, Supabase regions/RLS/pausing/backups, Vercel function regions and Cloudflare R2 data location. Still open: measured Uganda-to-region latency, final Vercel plan/hosting approval, actual-project enablement and migration test for `btree_gist`, vendor terms and hotel-owner approval of data location.
+- [ ] Architecture and service choices are checked against current official documentation before implementation. Current documentation checks cover Next.js, Supabase regions/RLS/pausing/backups, Vercel function regions and Cloudflare R2 data location. Still open: measured Uganda-to-region latency, hotel-owner approval of a commercial hosting plan (Vercel Hobby is non-commercial; Pro is paid), actual-project enablement and migration test for `btree_gist`, vendor terms and hotel-owner approval of data location.
 - [x] Database-level reservation overlap protection and server-side authorization have explicit planned test coverage in the acceptance criteria.
 
 ## Exit decision
