@@ -96,7 +96,11 @@ button {
 .page-shell {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 80% 0%, rgb(200 168 121 / 11%), transparent 34rem),
+    radial-gradient(
+      ellipse at 80% 0%,
+      rgb(200 168 121 / 11%),
+      transparent 34rem
+    ),
     var(--background);
 }
 
@@ -110,7 +114,11 @@ button {
 
 .surface {
   border: 1px solid var(--line);
-  background: linear-gradient(145deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 5%),
+    rgb(255 255 255 / 2%)
+  );
   backdrop-filter: blur(18px);
 }
 
@@ -131,7 +139,11 @@ button {
   text-align: center;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
 }
 
 .ui-button:disabled {
@@ -180,7 +192,10 @@ button {
 }
 
 .ui-surface-interactive {
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
 }
 
 .ui-surface-interactive:hover {
@@ -229,7 +244,9 @@ button {
   background: rgb(0 0 0 / 18%);
   padding: 0.75rem 0.875rem;
   color: var(--foreground);
-  transition: border-color 160ms ease, background-color 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
 }
 
 .ui-input::placeholder {
