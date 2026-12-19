@@ -12,7 +12,7 @@ Last updated: 2026-12-19
 | Stage 0 exit gate | NOT PASSED | Management approvals and production readiness items remain open. |
 | Stage 1 application foundation | MERGED | PRs #5 and #6 merged to main. |
 | Stage 2 design tokens and first primitives | MERGED | PR #7 merged after all CI checks passed. |
-| Stage 2 responsive primitives and homepage adoption | IN REVIEW | Responsive site navigation, status notice, skeleton and mobile E2E coverage are in the Stage 2 completion PR. |
+| Stage 2 responsive primitives and homepage adoption | IN REVIEW | PR #8 includes responsive navigation, status notice, skeleton and mobile E2E coverage. Formatting failures were corrected; a duplicate-text ambiguity in the homepage smoke test was also fixed. Awaiting the latest CI run. |
 | Dependency lockfile | BLOCKED | CI still generates a temporary lockfile; commit and review a package-lock.json before relying on reproducible dependency resolution. |
 | Accessibility | PARTIALLY IMPLEMENTED | Focus styles, labels, semantic navigation, reduced-motion handling and mobile menu coverage exist. Automated WCAG/axe and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | No real-device or throttled-network measurements yet. |
@@ -32,7 +32,7 @@ Last updated: 2026-12-19
 
 ## Next actions
 
-1. Complete Stage 2 PR CI and merge only when every required check passes.
+1. Complete Stage 2 PR CI and merge only when every required check passes; repeat the full suite after the latest formatting and smoke-test fixes.
 2. Commit a reviewed npm lockfile and switch CI to reproducible `npm ci`.
 3. Run automated WCAG/axe checks and manual keyboard, contrast and screen-reader review.
 4. Perform visual QA at 320px, 360px, tablet and desktop widths.
@@ -46,4 +46,4 @@ Last updated: 2026-12-19
 - PR #5: Stage 1 application foundation — merged.
 - PR #6: post-merge TypeScript CI corrections — merged.
 - PR #7: Stage 2 design-system foundations — merged; all CI checks passed.
-- Stage 2 completion PR: responsive primitives, homepage adoption and mobile navigation E2E coverage — in progress.
+- PR #8: responsive primitives, homepage adoption and mobile navigation E2E coverage — open; formatting and an ambiguous E2E assertion corrected in follow-up commits; latest CI pending.
