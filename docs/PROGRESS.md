@@ -15,7 +15,7 @@ Last updated: 2026-12-19
 | Acceptance criteria | IMPLEMENTED BUT UNTESTED | Observable criteria documented in docs/acceptance-criteria.md; automated tests are still future work. |
 | Requirements traceability | IMPLEMENTED BUT UNTESTED | docs/requirements-traceability.md maps requirements to journeys, acceptance evidence and planned verification. |
 | Stage 0 exit gate | DOCUMENTED; NOT PASSED | docs/stage-0-exit-checklist.md records required evidence. Several management-dependent items remain open. |
-| Public research | INITIAL PASS RECORDED | docs/public-research-log.md records third-party listing leads and explicitly keeps all hotel facts unapproved pending management verification. |
+| Public research | EXPANDED; STILL UNVERIFIED | docs/public-research-log.md now includes historical Uganda government records, a 2026 New Vision venue reference, map/travel listings and explicit evidence limits. No operational facts are approved. |
 | Hotel operational facts | BLOCKED | Developer does not currently have access to hotel management. Keep facts as DEV_PLACEHOLDER. |
 | Application scaffold | NOT IMPLEMENTED | Wait until Stage 0 exit gate and PR review. |
 
