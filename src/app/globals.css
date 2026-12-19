@@ -405,3 +405,22 @@ button {
     letter-spacing: 0.1em;
   }
 }
+
+/* Skip navigation target */
+.skip-link {
+  position: absolute;
+  z-index: 50;
+  top: 0.75rem;
+  left: 0.75rem;
+  transform: translateY(-160%);
+  border: 1px solid var(--accent);
+  background: var(--surface-raised);
+  padding: 0.75rem 1rem;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
