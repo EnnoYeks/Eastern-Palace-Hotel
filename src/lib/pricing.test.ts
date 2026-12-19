@@ -52,7 +52,12 @@ describe("calculateQuote", () => {
       nights: 2,
       nightlyRate: "50.00",
       charges: [
-        { name: "Service fee", kind: "fixed", amount: "5.00", mode: "exclusive" },
+        {
+          name: "Service fee",
+          kind: "fixed",
+          amount: "5.00",
+          mode: "exclusive",
+        },
         {
           name: "Local levy",
           kind: "percentage",
