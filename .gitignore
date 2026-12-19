@@ -13,3 +13,4 @@ test-results/
 .vercel/
 .wrangler/
 .dev.vars
+supabase/.temp/
