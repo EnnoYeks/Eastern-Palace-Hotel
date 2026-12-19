@@ -65,7 +65,9 @@ function parseMinorUnits(value: string, digits: number): bigint {
   const paddedFraction = (fraction + "0".repeat(digits)).slice(0, digits);
 
   if (fraction.length > digits && /[1-9]/.test(fraction.slice(digits))) {
-    throw new Error("Amount has more precision than the selected currency supports.");
+    throw new Error(
+      "Amount has more precision than the selected currency supports.",
+    );
   }
 
   return BigInt(whole) * scale + BigInt(paddedFraction || "0");
