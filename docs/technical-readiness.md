@@ -34,6 +34,12 @@ For a hotel serving guests and staff in Uganda, do not select a region solely by
 
 Vercel's documentation says functions should generally run near their data source. Its static CDN content is globally distributed, so public static assets do not require the database region to be near every visitor.
 
+## PostgreSQL extension verification
+
+Supabase's official PostgreSQL Extensions overview lists `btree_gist` among its pre-configured extensions. This supports the planned GiST exclusion-constraint approach for preventing overlapping room allocations. The extension is not enabled or tested in a hotel project because no project exists yet. During database setup, explicitly enable it in the `extensions` schema where supported, then run the migration and reservation-overlap tests against the actual project before treating the constraint as verified.
+
+Reference: https://supabase.com/docs/guides/database/extensions
+
 ## Supabase ownership, plan and backup gates
 
 - A Supabase project must be created under a hotel-controlled organization, not a developer's personal organization or another product's organization.
@@ -64,7 +70,7 @@ Before the first deploy, document:
 
 **NOT READY TO PROVISION PRODUCTION SERVICES.**
 
-The architecture is technically plausible and official documentation has been checked. Still required: hotel account ownership, approved budget, measured region selection, data-processing review, and backup/restore plan. No Supabase project, R2 bucket, hosting project, domain or application deployment has been created for this hotel.
+The architecture is technically plausible and official documentation has been checked. Still required: hotel account ownership, approved budget, measured region selection, data-processing review, and backup/restore plan. `btree_gist` is documented as pre-configured by Supabase, but enabling it and verifying the actual exclusion-constraint migration remain implementation-time checks. No Supabase project, R2 bucket, hosting project, domain or application deployment has been created for this hotel.
 
 ## Official references
 
