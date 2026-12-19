@@ -10,7 +10,8 @@ export default function HomePage() {
           <p className="eyebrow mb-6">BUDUDA · UGANDA</p>
           <h1 className="text-5xl font-light leading-[1.08] tracking-[-.045em] sm:text-7xl">
             A place to <span className="text-[var(--accent)]">arrive.</span>
-            <br />A place to belong.
+            <br />
+            A place to belong.
           </h1>
           <p className="mt-7 max-w-lg text-base leading-8 text-[var(--muted)] sm:text-lg">
             Welcome to the digital home of Eastern Palace Hotel. We are
