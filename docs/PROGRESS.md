@@ -55,4 +55,6 @@ Last updated: 2026-12-19
 - PR #2: [Stage 0 readiness and requirements](https://github.com/EnnoYeks/Eastern-Palace-Hotel/pull/2) — **merged** on 2026-12-19.
 - PR #2 merge commit: `1713c8872dee35830be397a69ca8b3e2f0426f93`.
 - PR #2 completed the requirements-to-acceptance-criteria mapping and resolved the outstanding review thread.
-- PR #3: [Correct Stage 0 progress after PR #2 merge](https://github.com/EnnoYeks/Eastern-Palace-Hotel/pull/3) — open; now also includes the technical-readiness register and proposed ADR 0003. It does not change `main` until reviewed and merged.
+- PR #3: [Complete Stage 0 technical readiness documentation](https://github.com/EnnoYeks/Eastern-Palace-Hotel/pull/3) — **merged** on 2026-12-19.
+- PR #3 merge commit: `212f632614f41dfb098449bc2b2ee464e22b9b5a`.
+- PR #3 added the technical-readiness register and proposed ADR 0003; Stage 0 remains open.
