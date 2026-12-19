@@ -1,0 +1,27 @@
+name: Format Stage 3 files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/stage-3-public-website
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx prettier --write src/app/about/page.tsx src/app/restaurant/page.tsx
+      - name: Commit formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/app/about/page.tsx src/app/restaurant/page.tsx
+          git commit -m "Format Stage 3 public pages"
+          git push origin feat/stage-3-public-website
