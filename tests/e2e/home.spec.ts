@@ -68,3 +68,23 @@ test("primary navigation connects the public pages", async ({ page }) => {
   await expect(navigation.getByRole("link", { name: "Restaurant" })).toHaveAttribute("href", "/restaurant");
   await expect(page.getByRole("link", { name: "CONTACT" })).toHaveAttribute("href", "/contact");
 });
+
+
+test("public pages expose a keyboard skip link and keyboard-operable mobile menu", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/about");
+
+  await page.keyboard.press("Tab");
+  const skipLink = page.getByRole("link", { name: "Skip to main content" });
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toBeVisible();
+
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#main-content$/);
+
+  const menu = page.locator(".site-mobile-menu");
+  await menu.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(menu).toHaveAttribute("open", "");
+  await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
+});
