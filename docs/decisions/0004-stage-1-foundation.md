@@ -10,18 +10,22 @@ The documentation baseline is complete, but management-dependent Stage 0 approva
 ## Decision
 
 - Start with Next.js App Router, React, strict TypeScript, Tailwind CSS v4 and Zod.
-- Keep external integrations optional so the app runs locally without credentials.
-- Include lint, typecheck, build and Vitest scripts.
+- Validate environment variables at application startup while keeping integrations optional.
+- Include ESLint, Prettier, Vitest, Playwright and GitHub Actions quality checks.
+- Include a local-only Supabase CLI configuration. No hosted project is linked or provisioned.
+- Add Sentry initialization hooks that remain disabled unless approved DSNs are configured. Do not create a Sentry project or upload source maps.
 - Use a restrained mobile-first visual shell with no unverified hotel imagery, room inventory, prices, menus, contact details or policies.
 - Do not accept bookings or enquiries in this scaffold.
-- Keep Cloudflare vinext as the zero-cost Workers candidate. Cloudflare's current guide lists App Router, Server Actions and Route Handlers as supported, but vinext is beta. Run compatibility checks and a real Worker build before deployment.
+- Keep Cloudflare vinext as the zero-cost Workers candidate. Cloudflare lists App Router, Server Actions and Route Handlers as supported; evaluate the actual compatibility check and Worker build before deployment.
 - Do not provision Supabase, R2, hosting, a domain or paid services in this stage.
 
 ## Consequences
 
-Local development can start without service credentials or real guest data. A lockfile and actual CI run remain required before the foundation is considered reproducible. Stage 0 production approvals remain open.
+Local development can start without service credentials or real guest data. The npm lockfile must be generated and committed before merge. Stage 0 production approvals remain open.
 
 ## References
 
 - https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/
 - https://github.com/cloudflare/vinext
+- https://nextjs.org/docs/app/api-reference/file-conventions/instrumentation
+- https://supabase.com/docs/guides/local-development/cli/config
