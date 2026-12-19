@@ -11,11 +11,11 @@ This checklist defines the evidence required before application scaffolding begi
 
 ## Requirements and evidence
 
-- [ ] Every Phase 1 requirement has a matching acceptance criterion and planned verification method. The traceability map exists, but coverage still needs a line-by-line audit, including enquiry, admin, performance and release-quality requirements.
+- [x] Every Phase 1 requirement in the register has a matching acceptance criterion and planned verification method.
 - [x] Guest and staff journeys cover normal paths, validation failures, unavailable contact/notification services, room unavailability and recovery.
 - [x] Unresolved hotel-operational questions are recorded for management confirmation; none are silently assumed.
 - [ ] Public hotel facts have a source, verification date and approver before publication. No operational facts are currently approved for publication.
-- [ ] Privacy, security, accessibility, performance and weak-connectivity requirements are all traceable. Privacy, security, accessibility and weak connectivity are mapped; performance needs an explicit traceability entry.
+- [x] Privacy, security, accessibility, performance and weak-connectivity requirements are mapped to acceptance criteria and planned verification in `docs/requirements-traceability.md`.
 
 ## Operational readiness
 
@@ -35,4 +35,4 @@ This checklist defines the evidence required before application scaffolding begi
 
 Stage 0 may close only when the project owner accepts the documented scope and remaining assumptions are either resolved or explicitly approved as blockers for later stages.
 
-**Current decision: NOT READY TO EXIT.** Documentation baseline PR #1 is merged, but operational approvals, requirements-coverage review, remaining technical verification and several engineering-readiness items remain open. Application scaffolding has not started.
+**Current decision: NOT READY TO EXIT.** Requirements traceability is now complete at the documentation level, but hotel approvals, operational ownership and remaining technical-readiness decisions remain open. Application scaffolding has not started.
