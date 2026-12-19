@@ -297,7 +297,6 @@ button {
   }
 }
 
-
 /* Responsive public-site navigation and shared feedback states */
 .site-mobile-menu > summary::-webkit-details-marker {
   display: none;
@@ -308,8 +307,8 @@ button {
 }
 
 .site-mobile-menu-panel a {
-  min-height: 2.75rem;
   display: flex;
+  min-height: 2.75rem;
   align-items: center;
 }
 
@@ -356,18 +355,32 @@ button {
   display: block;
   height: 0.75rem;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--surface-raised), #303b3d, var(--surface-raised));
+  background: linear-gradient(
+    90deg,
+    var(--surface-raised),
+    #303b3d,
+    var(--surface-raised)
+  );
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.5s ease-in-out infinite;
 }
 
 @keyframes menu-enter {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes skeleton-shimmer {
-  to { background-position: -200% 0; }
+  to {
+    background-position: -200% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
