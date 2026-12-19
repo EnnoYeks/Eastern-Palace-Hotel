@@ -12,7 +12,7 @@ Last updated: 2026-12-19
 | Stage 0 exit gate | NOT PASSED | Management approvals and production readiness items remain open. |
 | Stage 1 application foundation | MERGED | PRs #5 and #6 merged to main. |
 | Stage 2 design tokens and first primitives | MERGED | PR #7 merged after all CI checks passed. |
-| Stage 2 responsive primitives and homepage adoption | IN REVIEW | PR #8 includes responsive navigation, status notice, skeleton and mobile E2E coverage. Formatting failures were corrected; a duplicate-text ambiguity in the homepage smoke test was also fixed. Awaiting the latest CI run. |
+| Stage 2 responsive primitives and homepage adoption | IN REVIEW | PR #8 includes responsive navigation, status notice, skeleton and mobile E2E coverage. Prettier formatting is corrected. CI exposed and the E2E suite now fixes a hidden-navigation locator assertion; the latest full CI run is pending. |
 | Dependency lockfile | BLOCKED | CI still generates a temporary lockfile; commit and review a package-lock.json before relying on reproducible dependency resolution. |
 | Accessibility | PARTIALLY IMPLEMENTED | Focus styles, labels, semantic navigation, reduced-motion handling and mobile menu coverage exist. Automated WCAG/axe and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | No real-device or throttled-network measurements yet. |
@@ -32,7 +32,7 @@ Last updated: 2026-12-19
 
 ## Next actions
 
-1. Complete Stage 2 PR CI and merge only when every required check passes; repeat the full suite after the latest formatting and smoke-test fixes.
+1. Complete Stage 2 PR CI and merge only when every required check passes; repeat the full suite after the latest formatting and hidden-navigation smoke-test fixes.
 2. Commit a reviewed npm lockfile and switch CI to reproducible `npm ci`.
 3. Run automated WCAG/axe checks and manual keyboard, contrast and screen-reader review.
 4. Perform visual QA at 320px, 360px, tablet and desktop widths.
