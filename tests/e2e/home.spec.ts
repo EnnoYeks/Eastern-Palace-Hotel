@@ -9,7 +9,7 @@ test("public homepage clearly identifies the prototype state", async ({ page }) 
     page.getByRole("navigation", { name: "Main navigation" }),
   ).toBeAttached();
   await expect(
-    page.getByRole("navigation", { name: "Mobile navigation" }),
+    page.locator('nav[aria-label="Mobile navigation"]'),
   ).toBeAttached();
   await expect(page.getByText("Development prototype")).toBeVisible();
   await expect(
