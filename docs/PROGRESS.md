@@ -42,3 +42,11 @@ Last updated: 2026-12-19
 4. Review journeys, acceptance criteria and traceability for consistency.
 5. Verify current official service/framework documentation before Stage 1 choices are pinned.
 6. Complete the Stage 0 exit checklist before scaffolding the application.
+
+## Pull request and branch review (2026-12-19)
+
+- PR #1 remains open and unmerged: https://github.com/EnnoYeks/Eastern-Palace-Hotel/pull/1.
+- Current comparison: `docs/project-baseline` is 25 commits ahead of `main` and 16 commits behind it; the common ancestor remains the initial README commit.
+- The 16 commits present only on `main` add files under `.grok/skills/` (accessibility-pro, performance-pro, seo-pro and vibe-code-auditor). The documentation branch adds 14 files under `docs/`.
+- The two sets of file changes are disjoint in the current comparison, so no same-path content conflict is visible. This is not a substitute for a fresh GitHub mergeability/CI check.
+- No branch synchronization, merge, or changes to `main` have been performed. Review the complete PR and its checks before the repository owner approves merging.
