@@ -12,7 +12,7 @@ This document records official-documentation checks and implementation gates. It
 | Styling | Tailwind CSS | CONFIRMED IN BRIEF | Establish tokens and accessible components before page implementation. |
 | Database and auth | Supabase PostgreSQL and Auth with RLS | CONFIRMED IN BRIEF; PROJECT NOT CREATED | Hotel-controlled organization, budget, region and account approval required. |
 | Object storage | Cloudflare R2 | CONFIRMED IN BRIEF; BUCKET NOT CREATED | Hotel-controlled Cloudflare account, bucket ownership, location and access model required. |
-| Hosting | Vercel remains the candidate from the brief | NOT YET APPROVED/PROVISIONED | Hobby is restricted to personal/non-commercial use and is not suitable for the hotel's commercial production site. Pro starts at US$20/month with included usage credit; additional usage and taxes may apply. Obtain hotel-owner approval for a paid plan or evaluate another host before production. |
+| Hosting | Cloudflare Workers Free is the preferred zero-cost prototype candidate; Vercel is no longer the default assumption | PROTOTYPE CANDIDATE ONLY; NOT PROVISIONED | Cloudflare currently recommends vinext for new Next.js apps on Workers. Verify compatibility with the brief's required Next.js App Router features before committing. Workers Free has hard limits (100,000 requests/day and 10 ms CPU per invocation). Production suitability and commercial terms must be reviewed before launch. |
 | Validation | Zod | PLANNED | Validate every server action/API boundary. |
 | Unit tests | Vitest | PLANNED | Run in CI on every pull request. |
 | Browser tests | Playwright | PLANNED | Include guest and staff workflows, network failures and mobile viewport. |
@@ -57,6 +57,31 @@ References:
 - https://vercel.com/pricing
 - https://vercel.com/docs/plans/hobby
 
+## Zero-cost development and prototype path
+
+The project should target **US$0 recurring platform spend during development**. The following free allowances are suitable for building and controlled testing, not a promise of unlimited or production-grade service:
+
+| Layer | Zero-cost candidate | Current documented allowance / constraint | Guardrail |
+|---|---|---|---|
+| Web app hosting | Cloudflare Workers Free with vinext | 100,000 requests/day across Workers and 10 ms CPU per invocation | Confirm required Next.js features and runtime compatibility; monitor usage and stop before limits. |
+| Database and auth | Supabase Free | 500 MB database, 5 GB egress, 50,000 MAU; projects may pause after 7 days of low activity | Synthetic/test data only during prototype; no production guest records or critical booking reliance. |
+| Media | Cloudflare R2 Standard | 10 GB-month storage, 1 million Class A operations/month, 10 million Class B operations/month; egress free | Keep uploads small, monitor usage and configure cost controls; free allowance is not unlimited. |
+| Development and tests | Local Node.js tooling, Vitest, Playwright, Zod and GitHub pull requests | No hosted runtime required for local development and test execution | Keep secrets out of the repository; use synthetic data. |
+
+Cloudflare's current Next.js guide recommends **vinext** for new Next.js applications on Workers. The Pages guide for Next.js is specifically for static exports; it is not the default choice for this full-stack reservation application. The team must verify App Router, server actions, route handlers, authentication and runtime compatibility with the selected adapter before implementation. If a required feature is unsupported or unstable, keep development local while evaluating alternatives rather than silently changing the architecture.
+
+Supabase Free does not include automatic backups and may pause after a week of low activity. It is therefore a development/prototype option only until the hotel approves a reliable production backup, restore and availability plan. R2 free usage is capped monthly; usage above the allowance is billable, so no unlimited-upload promise should be made.
+
+**Cost rule:** do not activate a paid plan, attach a payment method for an upgrade, purchase a domain, or create a production service without explicit hotel-owner approval. Keep the prototype within free quotas and stop or reduce usage before any charge can occur.
+
+Official references:
+- Cloudflare Next.js on Workers: https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/
+- Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits/
+- Supabase pricing: https://supabase.com/pricing
+- Supabase Free project pausing: https://supabase.com/docs/guides/platform/free-project-pausing
+- Supabase Free backups: https://supabase.com/kb/faqs/platform/free-plan-backups
+- Cloudflare R2 pricing: https://developers.cloudflare.com/r2/pricing/
+
 ## Cloudflare R2
 
 Cloudflare R2 supports automatic bucket location and optional location hints. Automatic selects a location based on the create request; a location hint is best-effort and does not guarantee exact physical placement or legal data residency.
@@ -77,9 +102,7 @@ Before the first deploy, document:
 
 ## Current readiness result
 
-**NOT READY TO PROVISION PRODUCTION SERVICES.**
-
-The architecture is technically plausible and official documentation has been checked. Still required: hotel account ownership, approved budget, measured region selection, data-processing review, and backup/restore plan. `btree_gist` is documented as pre-configured by Supabase, but enabling it and verifying the actual exclusion-constraint migration remain implementation-time checks. No Supabase project, R2 bucket, hosting project, domain or application deployment has been created for this hotel.
+**NOT READY TO PROVISION PRODUCTION SERVICES.** A zero-cost development path is now documented, but its framework compatibility and actual free-tier quotas still need validation. Still required before production: hotel account ownership, approved budget (even if zero-cost is preferred), measured region selection, data-processing review, reliable backup/restore plan and owner approval. `btree_gist` is documented as pre-configured by Supabase, but enabling it and verifying the actual exclusion-constraint migration remain implementation-time checks. No Supabase project, R2 bucket, hosting project, domain or application deployment has been created for this hotel.
 
 ## Official references
 
