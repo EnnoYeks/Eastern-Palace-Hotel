@@ -118,10 +118,7 @@ export function calculateQuote(input: PricingInput): QuoteSnapshot {
     const amount =
       charge.kind === "fixed"
         ? parseMinorUnits(charge.amount, digits)
-        : roundRatioHalfUp(
-            subtotal * BigInt(charge.basisPoints),
-            10_000n,
-          );
+        : roundRatioHalfUp(subtotal * BigInt(charge.basisPoints), 10_000n);
 
     return {
       code: `charge_${index + 1}`,
