@@ -4,7 +4,7 @@ Last updated: 2026-12-19
 
 ## Project status
 
-**Current stage:** Stage 2 — design system completion in progress. Stage 0 management approvals remain open; implementation remains a no-cost development prototype using synthetic data only.
+**Current stage:** Stage 2 — implementation merged; manual accessibility, visual and real-device performance verification remain open. Stage 0 management approvals remain open; implementation remains a no-cost development prototype using synthetic data only.
 
 | Area | Status | Evidence / next step |
 |---|---|---|
@@ -12,7 +12,8 @@ Last updated: 2026-12-19
 | Stage 0 exit gate | NOT PASSED | Management approvals and production readiness items remain open. |
 | Stage 1 application foundation | MERGED | PRs #5 and #6 merged to main. |
 | Stage 2 design tokens and first primitives | MERGED | PR #7 merged after all CI checks passed. |
-| Stage 2 responsive primitives and homepage adoption | IN REVIEW | PR #8 includes responsive navigation, status notice, skeleton and mobile E2E coverage. Prettier formatting is corrected. CI exposed and the E2E suite now fixes a hidden-navigation locator assertion; the latest full CI run is pending. |
+| Stage 2 responsive primitives and homepage adoption | MERGED | PR #8 merged as `6297bacc`. Responsive navigation, status notice, skeleton, homepage adoption and mobile navigation E2E coverage are in main. |
+| PR #8 automated verification | PASSED | Clean install, Supabase config validation, Prettier, lint, TypeScript, unit tests, Playwright E2E and production build all passed on the final PR head. |
 | Dependency lockfile | BLOCKED | CI still generates a temporary lockfile; commit and review a package-lock.json before relying on reproducible dependency resolution. |
 | Accessibility | PARTIALLY IMPLEMENTED | Focus styles, labels, semantic navigation, reduced-motion handling and mobile menu coverage exist. Automated WCAG/axe and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | No real-device or throttled-network measurements yet. |
@@ -32,13 +33,12 @@ Last updated: 2026-12-19
 
 ## Next actions
 
-1. Complete Stage 2 PR CI and merge only when every required check passes; repeat the full suite after the latest formatting and hidden-navigation smoke-test fixes.
-2. Commit a reviewed npm lockfile and switch CI to reproducible `npm ci`.
-3. Run automated WCAG/axe checks and manual keyboard, contrast and screen-reader review.
-4. Perform visual QA at 320px, 360px, tablet and desktop widths.
-5. Measure performance under a throttled mobile network and optimize only from evidence.
-6. Complete page-specific SEO foundations during Stage 3.
-7. Keep management-dependent Stage 0 approvals open for production readiness.
+1. Commit a reviewed npm lockfile and switch CI to reproducible `npm ci`.
+2. Run automated WCAG/axe checks and manual keyboard, contrast and screen-reader review.
+3. Perform visual QA at 320px, 360px, tablet and desktop widths.
+4. Measure performance under a throttled mobile network and optimize only from evidence.
+5. Complete page-specific SEO foundations during Stage 3, after the remaining Stage 2 manual checks have evidence.
+6. Keep management-dependent Stage 0 approvals open for production readiness.
 
 ## Pull request history
 
@@ -46,4 +46,4 @@ Last updated: 2026-12-19
 - PR #5: Stage 1 application foundation — merged.
 - PR #6: post-merge TypeScript CI corrections — merged.
 - PR #7: Stage 2 design-system foundations — merged; all CI checks passed.
-- PR #8: responsive primitives, homepage adoption and mobile navigation E2E coverage — open; formatting and an ambiguous E2E assertion corrected in follow-up commits; latest CI pending.
+- PR #8: responsive primitives, homepage adoption and mobile navigation E2E coverage — merged; final CI passed all 13 workflow steps.
