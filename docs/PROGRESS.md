@@ -10,9 +10,11 @@ Last updated: 2026-12-19
 |---|---|---|
 | Repository created | VERIFIED | Public repository exists. |
 | Initial project overview | IMPLEMENTED AND TESTED | Documentation-only README commit on main. |
-| Documentation baseline | IMPLEMENTED BUT UNTESTED | Project baseline, requirements, roadmap, learning path, contribution rules and ADRs added on docs/project-baseline. Review via PR #1. |
+| Documentation baseline | IMPLEMENTED BUT UNTESTED | Baseline, requirements, roadmap, learning path, contribution rules and ADRs are on docs/project-baseline. Review via PR #1. |
 | Guest/staff journeys | IMPLEMENTED BUT UNTESTED | Draft journeys documented in docs/user-journeys.md. |
-| Acceptance criteria | IMPLEMENTED BUT UNTESTED | Observable criteria documented in docs/acceptance-criteria.md; convert to automated tests during implementation. |
+| Acceptance criteria | IMPLEMENTED BUT UNTESTED | Observable criteria documented in docs/acceptance-criteria.md; automated tests are still future work. |
+| Requirements traceability | IMPLEMENTED BUT UNTESTED | docs/requirements-traceability.md maps requirements to journeys, acceptance evidence and planned verification. |
+| Stage 0 exit gate | DOCUMENTED; NOT PASSED | docs/stage-0-exit-checklist.md records required evidence. Several management-dependent items remain open. |
 | Hotel operational facts | BLOCKED | Developer does not currently have access to hotel management. Keep facts as DEV_PLACEHOLDER. |
 | Application scaffold | NOT IMPLEMENTED | Wait until Stage 0 exit gate and PR review. |
 
@@ -29,11 +31,12 @@ Last updated: 2026-12-19
 - Repository visibility: public (ADR 0001).
 - Phase 1 reservation behaviour: manual request, staff confirmation; pending requests do not block inventory by default (ADR 0002).
 - Unknown operational facts remain placeholders until verified by hotel management.
+- No application code before the Stage 0 exit gate and baseline PR review.
 
 ## Next actions
 
-1. Review and merge the documentation baseline through a pull request.
-2. Research only publicly verifiable hotel information, recording sources and dates.
-3. Review journeys and acceptance criteria for contradictions and missing failure states.
-4. Prepare Stage 0 exit review.
-5. Do not start application coding until discovery is sufficiently documented.
+1. Review PR #1 and merge only after the repository owner is satisfied.
+2. Resolve or formally defer management-dependent questions; do not invent hotel facts.
+3. Review journeys, acceptance criteria and traceability for consistency.
+4. Verify current official service/framework documentation before Stage 1 choices are pinned.
+5. Complete the Stage 0 exit checklist before scaffolding the application.
