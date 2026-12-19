@@ -6,7 +6,11 @@ type PlaceholderPanelProps = {
   children: ReactNode;
 };
 
-export function PlaceholderPanel({ label, title, children }: PlaceholderPanelProps) {
+export function PlaceholderPanel({
+  label,
+  title,
+  children,
+}: PlaceholderPanelProps) {
   return (
     <section className="border-t border-[var(--line)] py-9 sm:py-11">
       <p className="eyebrow mb-3">{label}</p>

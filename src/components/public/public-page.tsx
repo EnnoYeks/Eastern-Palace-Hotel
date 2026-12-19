@@ -29,8 +29,14 @@ export function PublicPage({
           </p>
         </header>
         <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
-          <StatusNotice title="Website in development" tone="warning" className="mb-10 max-w-none">
-            This page is a development preview. Hotel details will be published only after management verification. This website is not accepting bookings or service reservations.
+          <StatusNotice
+            title="Website in development"
+            tone="warning"
+            className="mb-10 max-w-none"
+          >
+            This page is a development preview. Hotel details will be published
+            only after management verification. This website is not accepting
+            bookings or service reservations.
           </StatusNotice>
           {children}
         </div>
@@ -44,11 +50,23 @@ export function PublicFooter() {
   return (
     <footer className="border-t border-[var(--line)]">
       <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p>© {new Date().getFullYear()} Eastern Palace Hotel. Official details pending management verification.</p>
-        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2">
-          <Link className="hover:text-white" href="/about">About</Link>
-          <Link className="hover:text-white" href="/privacy">Privacy</Link>
-          <Link className="hover:text-white" href="/status">Website status</Link>
+        <p>
+          © {new Date().getFullYear()} Eastern Palace Hotel. Official details
+          pending management verification.
+        </p>
+        <nav
+          aria-label="Footer navigation"
+          className="flex flex-wrap gap-x-5 gap-y-2"
+        >
+          <Link className="hover:text-white" href="/about">
+            About
+          </Link>
+          <Link className="hover:text-white" href="/privacy">
+            Privacy
+          </Link>
+          <Link className="hover:text-white" href="/status">
+            Website status
+          </Link>
         </nav>
       </div>
     </footer>

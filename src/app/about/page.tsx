@@ -4,7 +4,8 @@ import { PublicPage } from "@/components/public/public-page";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Learn about Eastern Palace Hotel. Verified hotel information will be published after management review.",
+  description:
+    "Learn about Eastern Palace Hotel. Verified hotel information will be published after management review.",
 };
 
 export default function AboutPage() {
@@ -14,14 +15,25 @@ export default function AboutPage() {
       title="The story, told with care."
       description="This is where the hotel's story, people and approach to hospitality will be introduced using information approved by its management."
     >
-      <PlaceholderPanel label="Our story" title="A proper introduction is being prepared.">
-        The hotel's history, ownership-approved description and milestones have not yet been supplied. We will add them here once the details have been confirmed.
+      <PlaceholderPanel
+        label="Our story"
+        title="A proper introduction is being prepared."
+      >
+        The hotel's history, ownership-approved description and milestones have
+        not yet been supplied. We will add them here once the details have been
+        confirmed.
       </PlaceholderPanel>
-      <PlaceholderPanel label="People and service" title="Meet the people behind the welcome.">
-        Staff names, roles, service commitments and team photography require management approval before publication.
+      <PlaceholderPanel
+        label="People and service"
+        title="Meet the people behind the welcome."
+      >
+        Staff names, roles, service commitments and team photography require
+        management approval before publication.
       </PlaceholderPanel>
       <PlaceholderPanel label="Location" title="Find us in Bududa.">
-        The verified street address, map pin and travel directions are still awaiting confirmation. We will not publish an estimated location as an official hotel address.
+        The verified street address, map pin and travel directions are still
+        awaiting confirmation. We will not publish an estimated location as an
+        official hotel address.
       </PlaceholderPanel>
     </PublicPage>
   );

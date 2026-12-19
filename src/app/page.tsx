@@ -5,28 +5,32 @@ const destinations = [
   {
     number: "01",
     title: "Accommodation",
-    description: "Room categories, rates and guest policies will be published after verification.",
+    description:
+      "Room categories, rates and guest policies will be published after verification.",
     href: "/accommodation",
     label: "Explore accommodation",
   },
   {
     number: "02",
     title: "Restaurant",
-    description: "Confirmed menus, dining information and enquiry arrangements will appear here.",
+    description:
+      "Confirmed menus, dining information and enquiry arrangements will appear here.",
     href: "/restaurant",
     label: "Dining information",
   },
   {
     number: "03",
     title: "Facilities",
-    description: "A factual guide to available facilities and services, once approved.",
+    description:
+      "A factual guide to available facilities and services, once approved.",
     href: "/facilities",
     label: "View facilities",
   },
   {
     number: "04",
     title: "Events",
-    description: "Event spaces and planning information are awaiting management confirmation.",
+    description:
+      "Event spaces and planning information are awaiting management confirmation.",
     href: "/events",
     label: "Explore events",
   },
@@ -35,7 +39,9 @@ const destinations = [
 export default function HomePage() {
   return (
     <main className="page-shell">
-      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <SiteNavigation />
 
       <div id="main-content">
@@ -97,21 +103,32 @@ export default function HomePage() {
                 Start with the information you came for.
               </h2>
             </div>
-            <Link href="/gallery" className="w-fit border-b border-[var(--accent)]/60 pb-1 text-sm text-[var(--accent-strong)] hover:text-white">
+            <Link
+              href="/gallery"
+              className="w-fit border-b border-[var(--accent)]/60 pb-1 text-sm text-[var(--accent-strong)] hover:text-white"
+            >
               View gallery information ↗
             </Link>
           </div>
 
           <div className="grid gap-x-10 md:grid-cols-2">
             {destinations.map((item) => (
-              <article key={item.href} className="border-t border-[var(--line)] py-7 sm:py-9">
+              <article
+                key={item.href}
+                className="border-t border-[var(--line)] py-7 sm:py-9"
+              >
                 <p className="eyebrow mb-3">{item.number}</p>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="max-w-md">
                     <h3 className="text-2xl font-light">{item.title}</h3>
-                    <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{item.description}</p>
+                    <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
+                      {item.description}
+                    </p>
                   </div>
-                  <Link className="w-fit shrink-0 border-b border-[var(--line-strong)] pb-1 text-xs font-semibold tracking-wide text-[var(--accent-strong)] hover:border-[var(--accent)]" href={item.href}>
+                  <Link
+                    className="w-fit shrink-0 border-b border-[var(--line-strong)] pb-1 text-xs font-semibold tracking-wide text-[var(--accent-strong)] hover:border-[var(--accent)]"
+                    href={item.href}
+                  >
                     {item.label} ↗
                   </Link>
                 </div>
@@ -126,8 +143,8 @@ export default function HomePage() {
               <p className="eyebrow mb-3">GUEST INFORMATION</p>
               <h2 className="text-3xl font-light">Accuracy comes first.</h2>
               <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--muted)]">
-                Room details, facilities, menus, policies, official contacts
-                and photographs will be published only after they have been
+                Room details, facilities, menus, policies, official contacts and
+                photographs will be published only after they have been
                 confirmed by hotel management.
               </p>
             </div>
@@ -140,11 +157,16 @@ export default function HomePage() {
       </div>
 
       <footer className="border-t border-[var(--line)] px-5 py-7 text-center text-xs text-[var(--muted)] sm:px-8">
-        © {new Date().getFullYear()} Eastern Palace Hotel. Official details pending management verification.
+        © {new Date().getFullYear()} Eastern Palace Hotel. Official details
+        pending management verification.
         <span className="mx-2">·</span>
-        <Link href="/privacy" className="hover:text-white">Privacy information</Link>
+        <Link href="/privacy" className="hover:text-white">
+          Privacy information
+        </Link>
         <span className="mx-2">·</span>
-        <Link href="/status" className="hover:text-white">Website status</Link>
+        <Link href="/status" className="hover:text-white">
+          Website status
+        </Link>
       </footer>
     </main>
   );
