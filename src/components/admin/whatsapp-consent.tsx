@@ -75,7 +75,7 @@ export function WhatsAppConsentConsole() {
       setWaId("");
       setConfirmed(false);
       setSuccess(
-        "The guest's opt-in has been recorded with the approved notice version.",
+        "The guest&apos;s opt-in has been recorded with the approved notice version.",
       );
     } catch (cause) {
       setError(
@@ -96,7 +96,7 @@ export function WhatsAppConsentConsole() {
             <p className="eyebrow">WHATSAPP BUSINESS · STAFF WORKSPACE</p>
             <h1>Guest consent</h1>
             <p>
-              Record a guest's explicit agreement to receive hotel updates on
+              Record a guest&apos;s explicit agreement to receive hotel updates on
               WhatsApp. Do this only after the guest has read the approved
               notice and agreed.
             </p>

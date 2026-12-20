@@ -63,8 +63,6 @@ export function WhatsAppTemplates() {
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
     try {
       const result = await requestJson<{
         templates: Template[];
@@ -347,7 +345,11 @@ export function WhatsAppTemplates() {
               <button
                 className="ui-button ui-button-quiet"
                 type="button"
-                onClick={() => void load()}
+                onClick={() => {
+                  setLoading(true);
+                  setError("");
+                  void load();
+                }}
                 disabled={loading}
               >
                 Refresh
@@ -361,7 +363,7 @@ export function WhatsAppTemplates() {
               <div className="wa-template-empty">
                 <strong>No templates registered</strong>
                 <p>
-                  Add a template record after it has been created in the hotel's
+                  Add a template record after it has been created in the hotel&apos;s
                   Meta Business account.
                 </p>
               </div>

@@ -53,8 +53,6 @@ export function WhatsAppInbox() {
   const [error, setError] = useState("");
 
   const loadConversations = useCallback(async () => {
-    setLoading(true);
-    setError("");
     try {
       const result = await getJson<{ conversations: Conversation[] }>(
         "/api/admin/whatsapp/conversations",
@@ -129,7 +127,11 @@ export function WhatsAppInbox() {
               <button
                 className="ui-button ui-button-quiet"
                 type="button"
-                onClick={() => void loadConversations()}
+                onClick={() => {
+                  setLoading(true);
+                  setError("");
+                  void loadConversations();
+                }}
                 disabled={loading}
               >
                 Refresh
