@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(29);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -9,6 +9,9 @@ select has_table('public', 'stay_allocations', 'stay allocations table exists');
 select has_table('public', 'room_blocks', 'room blocks table exists');
 select has_table('public', 'reservation_events', 'reservation events table exists');
 select has_column('public', 'stay_allocations', 'stay_range', 'stay range is generated');
+select has_column('public', 'reservations', 'requested_room_type_id', 'reservation stores the requested room category');
+select has_column('public', 'reservations', 'guest_status_token_hash', 'only a guest status token hash is stored');
+select has_table('public', 'guest_request_rate_limits', 'guest request rate limit table exists');
 select col_not_null('public', 'reservations', 'quote_snapshot', 'quote snapshot is required');
 select ok(
   exists (
@@ -29,11 +32,33 @@ select ok(
 );
 
 select ok(
-  (select count(*) = 18
+  (select count(*) = 19
    from pg_class c
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
-  'RLS is enabled on all 18 core tables'
+  'RLS is enabled on all 19 core tables'
+);
+select ok(
+  (select relrowsecurity
+   from pg_class
+   where oid = 'public.guest_request_rate_limits'::regclass),
+  'guest request rate limits enforce row-level security'
+);
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.create_guest_reservation_request(uuid,uuid,text,text,text,date,date,smallint,smallint,text,text,text,timestamptz,text,text)',
+    'EXECUTE'
+  ),
+  'anonymous users cannot execute the reservation mutation function'
+);
+select ok(
+  has_function_privilege(
+    'service_role',
+    'public.create_guest_reservation_request(uuid,uuid,text,text,text,date,date,smallint,smallint,text,text,text,timestamptz,text,text)',
+    'EXECUTE'
+  ),
+  'the server-only service role can execute the reservation mutation function'
 );
 select ok(
   not has_table_privilege('anon', 'public.reservations', 'select'),
