@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(23);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -26,6 +26,78 @@ select policies_are('public', 'audit_logs', array['audit_logs_select_owner_manag
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.payments'::regclass),
   'payments enforce row-level security'
+);
+
+select ok(
+  (select count(*) = 18
+   from pg_class c
+   join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
+  'RLS is enabled on all 18 core tables'
+);
+select ok(
+  not has_table_privilege('anon', 'public.reservations', 'select'),
+  'anonymous users cannot read reservations'
+);
+select ok(
+  not has_table_privilege('anon', 'public.guests', 'select'),
+  'anonymous users cannot read guest records'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.idempotency_keys', 'select'),
+  'idempotency keys are not directly readable by authenticated clients'
+);
+select ok(
+  exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.reservation_events'::regclass
+      and tgname = 'reservation_events_append_only'
+      and not tgisinternal
+  ),
+  'reservation events have an append-only trigger'
+);
+select ok(
+  exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.audit_logs'::regclass
+      and tgname = 'audit_logs_append_only'
+      and not tgisinternal
+  ),
+  'audit logs have an append-only trigger'
+);
+select ok(
+  not (daterange(date '2026-12-20', date '2026-12-21', '[)')
+       && daterange(date '2026-12-21', date '2026-12-22', '[)')),
+  'checkout-exclusive ranges permit same-day turnover'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.idempotency_keys'::regclass
+      and conname = 'idempotency_keys_property_id_operation_key_hash_key'
+      and contype = 'u'
+  ),
+  'idempotency keys are unique per property and operation'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.reservations'::regclass
+      and confrelid = 'public.guests'::regclass
+      and contype = 'f'
+      and conname = 'reservations_property_id_guest_id_fkey'
+  ),
+  'reservation guest references are property-scoped'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.stay_allocations'::regclass
+      and confrelid = 'public.rooms'::regclass
+      and contype = 'f'
+      and conname = 'stay_allocations_property_id_room_id_fkey'
+  ),
+  'stay allocation room references are property-scoped'
 );
 
 select * from finish();

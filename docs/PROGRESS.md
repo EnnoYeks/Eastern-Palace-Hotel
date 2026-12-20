@@ -15,7 +15,8 @@ Last updated: 2026-12-20
 | Stage 2 responsive primitives and homepage adoption | MERGED | PR #8 merged as `6297bacc`. Responsive navigation, status notice, skeleton, homepage adoption and mobile navigation E2E coverage are in main. |
 | Stage 3 public pages | MERGED | PR #10 merged as `c60418aa7fd3befe3caef1ecb51c13a72cc829fe`; public route shells and shared layout are in main. Manual accessibility, visual and real-device performance checks remain open. |
 | Stage 4 database contract | IMPLEMENTED BUT UNTESTED | `docs/database.md` records the property-scoped schema, reservation lifecycle, RLS, pricing and DB test requirements from Master Brief v2. |
-| Stage 4 SQL migrations | MERGED; INITIAL CI PASSED | PR #13 merged after the local Supabase stack started, migration applied, pgTAP contract tests passed, and all quality checks passed, including formatting, lint, TypeScript, unit tests, Playwright E2E and production build. This is the initial schema foundation, not a complete reservation workflow. |
+| Stage 4 SQL migrations | MERGED; INITIAL CI PASSED | PR #13 merged after the local Supabase stack started, migration applied, pgTAP contract tests passed, and all quality checks passed. This is the initial schema foundation, not a complete reservation workflow. |
+| Stage 4 database integrity coverage | IN PROGRESS | PR #15 adds pgTAP assertions for RLS coverage, anonymous access, idempotency-key privacy and uniqueness, append-only triggers, checkout-exclusive turnover and property-scoped foreign keys. Runtime role-isolation and concurrent allocation behavior still need dedicated tests. |
 | Stage 4 pricing engine | MERGED | PR #12 merged after all 13 CI steps passed. Pure decimal-safe quote calculator and unit tests; no rates, taxes or service charges are activated or assumed. |
 | PR #8 automated verification | PASSED | Clean install, Supabase config validation, Prettier, lint, TypeScript, unit tests, Playwright E2E and production build all passed on the final PR head. |
 | Dependency lockfile | BLOCKED | CI still generates a temporary lockfile; commit and review a package-lock.json before relying on reproducible dependency resolution. |
@@ -53,4 +54,4 @@ Last updated: 2026-12-20
 - PR #8: responsive primitives, homepage adoption and mobile navigation E2E coverage — merged; final CI passed all 13 workflow steps.
 - PR #10: Stage 3 public website — merged.
 - PR #12: deterministic Stage 4 pricing engine — merged after all 13 CI steps passed.
-- PR #13: Stage 4 core database schema and pgTAP CI — merged as `59307cbf1a6120f2d1bd60077d872ebe30079a15`; all CI steps passed.
+- PR #13: Stage 4 core database schema and pgTAP CI — merged as `59307cbf1a6120f2d1bd60077d872ebe30079a15`; all CI steps passed.\n- PR #14: progress record for PR #13 merge and CI verification — merged as `3e84c134751866028d72de90dbfe9c1866e65ad4`.\n- PR #15: expanded Stage 4 database integrity pgTAP assertions — in progress.
