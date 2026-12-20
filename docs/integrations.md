@@ -4,7 +4,7 @@
 
 The private management Integrations Hub is the control plane for hotel-owned external services. It makes connection state, operational readiness and approval requirements visible without implying that a provider is connected.
 
-The initial page is a read-only status surface. Connection, enable/disable, credential and retry controls must not appear as working controls until their secure server-side workflows are implemented and hotel management has approved the relevant provider.
+The initial page is a read-only status surface. Connection, enable/disable, credential and retry controls must not appear as working controls until their secure server-side workflows are implemented and hotel management has approved the relevant provider. The provider-neutral registry and append-only audit schema are now in place; they store connection metadata only, never OAuth/API secrets.
 
 ## Current state
 
@@ -14,7 +14,7 @@ The initial page is a read-only status surface. Connection, enable/disable, cred
 | WhatsApp Business Platform | Not connected | Hotel-owned Meta business and number, approved templates, opt-in/opt-out handling, server-side credentials and verified webhooks. |
 | Google Calendar | Not connected | Hotel-owned Google account, approved OAuth app/scopes, encrypted token storage, privacy-minimised event projection and reconciliation. |
 
-The notification outbox and provider-neutral worker are implemented. The worker has no registered adapters and no scheduler. Its dispatch endpoint is disabled by default. No email or WhatsApp message is sent, and no calendar connection is active.
+The notification outbox and provider-neutral worker are implemented. The worker has no registered adapters and no scheduler. Its dispatch endpoint is disabled by default. The integration registry starts empty and accepts only verified connection states; no email or WhatsApp message is sent, and no calendar connection is active.
 
 ## Access and security
 
@@ -53,6 +53,10 @@ Outlook and iCalendar remain future adapters following the same provider-neutral
 
 Each provider remains independently disabled until management approval, hotel-owned accounts and credentials, privacy/consent rules, and any costs have been explicitly authorised. No paid plan or production credential is assumed.
 
-## Verification status
+## Registry and audit foundation
 
-The Integrations Hub pull request is undergoing the full repository CI workflow. Provider activation remains disabled while verification and management approval are outstanding.
+- `integration_connections` stores one provider state per property, safe account labels/references, granted scopes, verification timestamps and normalized error codes.
+- A provider cannot be marked `connected` without an actor, connection timestamp, successful verification timestamp and external account reference.
+- `integration_audit_events` is append-only, property-scoped and size-bounded. It records safe action/outcome metadata, not tokens or message content.
+- Both tables have RLS enabled and no browser-role grants or policies. Only the server service role can access them, after application authorization.
+- No credential vault, OAuth callback, provider handshake, enable/disable action or live provider is implemented by this schema. Secret storage requires a separately reviewed encrypted server-side design.
