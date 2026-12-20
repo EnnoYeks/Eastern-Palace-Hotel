@@ -8,14 +8,19 @@ const PROPERTY_ID = "d6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2";
 
 function signedRequest(body: string, phoneNumberId = "123456789") {
   const payload = JSON.parse(body) as {
-    entry: { changes: { value: { metadata: { phone_number_id: string } } }[] }[];
+    entry: {
+      changes: { value: { metadata: { phone_number_id: string } } }[];
+    }[];
   };
   payload.entry[0].changes[0].value.metadata.phone_number_id = phoneNumberId;
   const raw = JSON.stringify(payload);
   const signature = createHmac("sha256", APP_SECRET).update(raw).digest("hex");
   return new Request("https://hotel.example/api/webhooks/whatsapp", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-hub-signature-256": `sha256=${signature}` },
+    headers: {
+      "Content-Type": "application/json",
+      "x-hub-signature-256": `sha256=${signature}`,
+    },
     body: raw,
   });
 }
@@ -23,22 +28,28 @@ function signedRequest(body: string, phoneNumberId = "123456789") {
 function messagePayload() {
   return JSON.stringify({
     object: "whatsapp_business_account",
-    entry: [{
-      changes: [{
-        field: "messages",
-        value: {
-          metadata: { phone_number_id: "123456789" },
-          contacts: [{ profile: { name: "Synthetic Guest" } }],
-          messages: [{
-            id: "wamid.synthetic_message_1",
-            from: "256700000000",
-            timestamp: String(Math.floor(Date.now() / 1000)),
-            type: "text",
-            text: { body: "Hello, I have a question." },
-          }],
-        },
-      }],
-    }],
+    entry: [
+      {
+        changes: [
+          {
+            field: "messages",
+            value: {
+              metadata: { phone_number_id: "123456789" },
+              contacts: [{ profile: { name: "Synthetic Guest" } }],
+              messages: [
+                {
+                  id: "wamid.synthetic_message_1",
+                  from: "256700000000",
+                  timestamp: String(Math.floor(Date.now() / 1000)),
+                  type: "text",
+                  text: { body: "Hello, I have a question." },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
   });
 }
 
@@ -84,24 +95,35 @@ describe("WhatsApp webhook route", () => {
 
   it("rejects a bad Meta signature before calling storage", async () => {
     vi.stubEnv("WHATSAPP_WEBHOOK_ENABLED", "true");
-    const response = await POST(new Request("https://hotel.example/api/webhooks/whatsapp", {
-      method: "POST",
-      headers: { "x-hub-signature-256": "sha256=" + "0".repeat(64) },
-      body: messagePayload(),
-    }));
+    const response = await POST(
+      new Request("https://hotel.example/api/webhooks/whatsapp", {
+        method: "POST",
+        headers: { "x-hub-signature-256": "sha256=" + "0".repeat(64) },
+        body: messagePayload(),
+      }),
+    );
     expect(response.status).toBe(401);
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("stores a verified inbound message through the server-only RPC", async () => {
     vi.stubEnv("WHATSAPP_WEBHOOK_ENABLED", "true");
-    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: "stored" }), { status: 200 }));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ status: "stored" }), { status: 200 }),
+      );
     vi.stubGlobal("fetch", fetcher);
     const response = await POST(signedRequest(messagePayload()));
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toMatchObject({ received: true, stored: 1 });
+    await expect(response.json()).resolves.toMatchObject({
+      received: true,
+      stored: 1,
+    });
     expect(fetcher).toHaveBeenCalledOnce();
-    expect(String(fetcher.mock.calls[0][0])).toContain("/rpc/ingest_whatsapp_message");
+    expect(String(fetcher.mock.calls[0][0])).toContain(
+      "/rpc/ingest_whatsapp_message",
+    );
     expect(JSON.parse(String(fetcher.mock.calls[0][1].body))).toMatchObject({
       p_property_id: PROPERTY_ID,
       p_wa_id: "256700000000",
