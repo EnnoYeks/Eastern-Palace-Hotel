@@ -57,6 +57,24 @@ export async function POST(request: Request) {
   } catch {
     return unavailable("Google Calendar redirect configuration is invalid.", 503);
   }
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!siteUrl) {
+    return unavailable("The management site URL is not configured.", 503);
+  }
+  let site: URL;
+  try {
+    site = new URL(siteUrl);
+  } catch {
+    return unavailable("The management site URL is invalid.", 503);
+  }
+  if (
+    callbackUrl.origin !== site.origin ||
+    callbackUrl.pathname !== CALLBACK_PATH ||
+    callbackUrl.search ||
+    callbackUrl.hash
+  ) {
+    return unavailable("Google Calendar redirect URI does not match the registered callback.", 503);
+  }
   if (
     callbackUrl.protocol !== "https:" &&
     !(process.env.NODE_ENV === "development" && callbackUrl.hostname === "localhost")
