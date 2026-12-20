@@ -103,11 +103,13 @@ describe("POST /api/admin/integrations/whatsapp/consent", () => {
   });
 
   it("rejects a stale notice version before writing consent", async () => {
-    const response = await POST(request({
-      waId: "256700000000",
-      consentConfirmed: true,
-      noticeVersion: "old-version",
-    }));
+    const response = await POST(
+      request({
+        waId: "256700000000",
+        consentConfirmed: true,
+        noticeVersion: "old-version",
+      }),
+    );
     expect(response.status).toBe(409);
     expect(fetch).not.toHaveBeenCalled();
   });
