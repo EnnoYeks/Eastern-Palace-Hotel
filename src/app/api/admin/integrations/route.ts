@@ -65,7 +65,7 @@ type AuditRow = {
   created_at?: unknown;
 };
 
-const validProviders = new Set(providers.map((provider) => provider.id));
+const validProviders = new Set<string>(\n  providers.map((provider) => provider.id),\n);
 const validStatuses = new Set([
   "not_connected",
   "pending",
