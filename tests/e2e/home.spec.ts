@@ -153,6 +153,10 @@ test("private integrations hub keeps provider status behind management authoriza
 
   await expect(page).toHaveTitle(/Integrations/);
   await expect(page.getByRole("heading", { level: 1, name: "Integrations." })).toBeVisible();
-  await expect(page.getByRole("alert")).toContainText(/Staff access is not configured|Sign in to continue/);
+  await expect(
+    page.getByRole("alert").filter({
+      hasText: /Staff access is not configured|Sign in to continue/,
+    }),
+  ).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
