@@ -633,9 +633,12 @@ export function StaffConsole() {
       <div className="staff-workspace">
         <aside className="staff-sidebar">
           <p className="staff-sidebar-label">WORKSPACE</p>
-          <a className="staff-side-link is-active" href="#reservations">
+          <Link className="staff-side-link is-active" href="/admin" aria-current="page">
             <span aria-hidden="true">▤</span> Reservations
-          </a>
+          </Link>
+          <Link className="staff-side-link" href="/admin/integrations">
+            <span aria-hidden="true">◈</span> Integrations
+          </Link>
           <div className="staff-sidebar-note">
             <span className="staff-live-dot" aria-hidden="true" />
             <div>
