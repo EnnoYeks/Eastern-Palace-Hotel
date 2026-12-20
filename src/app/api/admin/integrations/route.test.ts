@@ -49,6 +49,8 @@ describe("GET /api/admin/integrations", () => {
     vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "");
     vi.stubEnv("INTEGRATION_ENCRYPTION_KEY", "");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://hotel.example");
+    vi.stubEnv("CALENDAR_SYNC_WORKER_ENABLED", "false");
+    vi.stubEnv("CALENDAR_SYNC_WORKER_SECRET", "");
   });
 
   afterEach(() => {
@@ -111,6 +113,7 @@ describe("GET /api/admin/integrations", () => {
     });
     expect(payload.controlsAvailable).toBe(false);
     expect(payload.connectionActions.googleCalendarConnectReady).toBe(false);
+    expect(payload.connectionActions.calendarSyncWorkerReady).toBe(false);
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(String(fetcher.mock.calls[0][0])).toContain(
       "property_id=eq." + owner.propertyId,
