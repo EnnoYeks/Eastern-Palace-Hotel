@@ -49,11 +49,13 @@ function formatDateTime(value: string) {
 }
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const response = await fetch(url, {
     ...init,
     credentials: "same-origin",
     cache: "no-store",
-    headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
+    headers,
   });
   const result = await response.json().catch(() => ({})) as T & { error?: string };
   if (!response.ok) throw new Error(result.error || "Something went wrong. Please try again.");
@@ -161,7 +163,7 @@ export function StaffConsole() {
         nextStep?: "mfa" | "enroll";
       };
       try {
-        result = await requestJson("/api/admin/auth/session");
+        result = await requestJson<{ authenticated: boolean; role?: Role; nextStep?: "mfa" | "enroll" }>("/api/admin/auth/session");
       } catch (cause) {
         if (!(cause instanceof Error) || !cause.message.toLowerCase().includes("session")) throw cause;
         await requestJson("/api/admin/auth/refresh", { method: "POST", body: "{}" });
