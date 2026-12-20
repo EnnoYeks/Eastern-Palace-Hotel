@@ -52,3 +52,7 @@ Outlook and iCalendar remain future adapters following the same provider-neutral
 6. Outlook/iCalendar adapters and future channel integrations.
 
 Each provider remains independently disabled until management approval, hotel-owned accounts and credentials, privacy/consent rules, and any costs have been explicitly authorised. No paid plan or production credential is assumed.
+
+## Verification status
+
+The Integrations Hub pull request is undergoing the full repository CI workflow. Provider activation remains disabled while verification and management approval are outstanding.
