@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Project status
 
-**Current stage:** Stage 4 — database and reservation foundations in progress. Stage 3 public pages are merged in PR #10 (`c60418aa7fd3befe3caef1ecb51c13a72cc829fe`); the initial core schema is merged in PR #13 (`59307cbf1a6120f2d1bd60077d872ebe30079a15`). This remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
+**Current stage:** Stage 4 — database and manual reservation request backend in progress. Stage 3 public pages are merged in PR #10 (`c60418aa7fd3befe3caef1ecb51c13a72cc829fe`); the core schema is merged in PR #13 (`59307cbf1a6120f2d1bd60077d872ebe30079a15`), and integrity coverage is merged in PR #15 (`a4d7b6390e4f6ea360a30366b98d1ae9e71ac7d3`). This remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
 
 | Area | Status | Evidence / next step |
 |---|---|---|
@@ -14,10 +14,10 @@ Last updated: 2026-12-20
 | Stage 2 design system | MERGED | PRs #7–#9 merged; automated checks passed on PR #8 final head. Manual accessibility, visual and real-device performance checks remain open. |
 | Stage 2 responsive primitives and homepage adoption | MERGED | PR #8 merged as `6297bacc`. Responsive navigation, status notice, skeleton, homepage adoption and mobile navigation E2E coverage are in main. |
 | Stage 3 public pages | MERGED | PR #10 merged as `c60418aa7fd3befe3caef1ecb51c13a72cc829fe`; public route shells and shared layout are in main. Manual accessibility, visual and real-device performance checks remain open. |
-| Stage 4 database contract | IMPLEMENTED BUT UNTESTED | `docs/database.md` records the property-scoped schema, reservation lifecycle, RLS, pricing and DB test requirements from Master Brief v2. |
+| Stage 4 database contract | IMPLEMENTED | `docs/database.md` records the property-scoped schema, reservation lifecycle, RLS, pricing and DB test requirements from Master Brief v2. |
 | Stage 4 SQL migrations | MERGED; INITIAL CI PASSED | PR #13 merged after the local Supabase stack started, migration applied, pgTAP contract tests passed, and all quality checks passed. This is the initial schema foundation, not a complete reservation workflow. |
-| Stage 4 database integrity coverage | IN PROGRESS | PR #15 adds pgTAP assertions for RLS coverage, anonymous access, idempotency-key privacy and uniqueness, append-only triggers, checkout-exclusive turnover and property-scoped foreign keys. Runtime role-isolation and concurrent allocation behavior still need dedicated tests. |
-| Stage 4 pricing engine | MERGED | PR #12 merged after all 13 CI steps passed. Pure decimal-safe quote calculator and unit tests; no rates, taxes or service charges are activated or assumed. |
+| Stage 4 database integrity coverage | MERGED | PR #15 merged as `a4d7b6390e4f6ea360a30366b98d1ae9e71ac7d3`; all CI steps passed, including local migration and 23 pgTAP assertions. Runtime role-isolation and concurrent allocation behavior still need dedicated tests. |
+| Stage 4 pricing engine | MERGED | PR #12 merged after all 13 CI steps passed. Pure decimal-safe quote calculator and unit tests; no rates, taxes or service charges are activated or assumed. |\n| Stage 4 guest request backend | IN PROGRESS | PR #16 adds atomic Path 2 request creation, Turnstile verification, origin validation, idempotency, keyed rate limiting, hashed guest status tokens and a minimal status API. Endpoints remain disabled until approved configuration and active room categories exist. UI, staff inbox/actions, notifications and expiry worker remain outstanding. |
 | PR #8 automated verification | PASSED | Clean install, Supabase config validation, Prettier, lint, TypeScript, unit tests, Playwright E2E and production build all passed on the final PR head. |
 | Dependency lockfile | BLOCKED | CI still generates a temporary lockfile; commit and review a package-lock.json before relying on reproducible dependency resolution. |
 | Accessibility | PARTIALLY IMPLEMENTED | Focus styles, labels, semantic navigation, reduced-motion handling and mobile menu coverage exist. Automated WCAG/axe and manual assistive-technology checks remain outstanding. |
