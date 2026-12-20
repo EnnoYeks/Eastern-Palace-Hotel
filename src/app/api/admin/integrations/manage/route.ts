@@ -107,7 +107,10 @@ export async function POST(request: Request) {
         { status: 403, headers: { "Cache-Control": "no-store" } },
       );
     }
-    if (result.error === "invalid_request" || typeof result.status !== "string") {
+    if (
+      result.error === "invalid_request" ||
+      typeof result.status !== "string"
+    ) {
       return NextResponse.json(
         { error: "The integration action was rejected." },
         { status: 400, headers: { "Cache-Control": "no-store" } },

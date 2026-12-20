@@ -74,9 +74,7 @@ describe("requireStaff recent MFA assurance", () => {
     mockAuth("owner");
 
     const result = await requireStaff(
-      request(
-        accessToken("aal2", [{ method: "totp", timestamp: now - 301 }]),
-      ),
+      request(accessToken("aal2", [{ method: "totp", timestamp: now - 301 }])),
       { maxMfaAgeSeconds: 300 },
     );
 
@@ -87,7 +85,11 @@ describe("requireStaff recent MFA assurance", () => {
     mockAuth("manager");
 
     const result = await requireStaff(
-      request(accessToken("aal2", [{ method: "password", timestamp: Date.now() / 1000 }])),
+      request(
+        accessToken("aal2", [
+          { method: "password", timestamp: Date.now() / 1000 },
+        ]),
+      ),
       { maxMfaAgeSeconds: 300 },
     );
 
@@ -109,10 +111,9 @@ describe("requireStaff recent MFA assurance", () => {
   it("does not require the management MFA freshness window for reception", async () => {
     mockAuth("reception");
 
-    const result = await requireStaff(
-      request(accessToken("aal1")),
-      { maxMfaAgeSeconds: 300 },
-    );
+    const result = await requireStaff(request(accessToken("aal1")), {
+      maxMfaAgeSeconds: 300,
+    });
 
     expect(result.staff?.role).toBe("reception");
   });

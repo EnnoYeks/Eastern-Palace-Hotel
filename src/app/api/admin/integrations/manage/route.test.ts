@@ -56,7 +56,9 @@ describe("POST /api/admin/integrations/manage", () => {
   it("rejects cross-origin requests before authentication or database access", async () => {
     hasSameOrigin.mockReturnValue(false);
 
-    const response = await POST(makeRequest({ providerKey: "email", action: "disable" }));
+    const response = await POST(
+      makeRequest({ providerKey: "email", action: "disable" }),
+    );
 
     expect(response.status).toBe(403);
     expect(requireStaff).not.toHaveBeenCalled();
@@ -70,13 +72,14 @@ describe("POST /api/admin/integrations/manage", () => {
     );
     requireStaff.mockResolvedValue({ response: authResponse });
 
-    const response = await POST(makeRequest({ providerKey: "email", action: "disable" }));
+    const response = await POST(
+      makeRequest({ providerKey: "email", action: "disable" }),
+    );
 
     expect(response).toBe(authResponse);
-    expect(requireStaff).toHaveBeenCalledWith(
-      expect.any(Request),
-      { maxMfaAgeSeconds: 300 },
-    );
+    expect(requireStaff).toHaveBeenCalledWith(expect.any(Request), {
+      maxMfaAgeSeconds: 300,
+    });
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -85,7 +88,9 @@ describe("POST /api/admin/integrations/manage", () => {
       staff: { ...owner, role: "reception" },
     });
 
-    const response = await POST(makeRequest({ providerKey: "email", action: "disable" }));
+    const response = await POST(
+      makeRequest({ providerKey: "email", action: "disable" }),
+    );
 
     expect(response.status).toBe(403);
     expect(fetch).not.toHaveBeenCalled();
@@ -94,7 +99,9 @@ describe("POST /api/admin/integrations/manage", () => {
   it("rejects unsupported provider actions", async () => {
     requireStaff.mockResolvedValue({ staff: owner });
 
-    const response = await POST(makeRequest({ providerKey: "email", action: "connect" }));
+    const response = await POST(
+      makeRequest({ providerKey: "email", action: "connect" }),
+    );
 
     expect(response.status).toBe(400);
     expect(fetch).not.toHaveBeenCalled();
@@ -104,7 +111,9 @@ describe("POST /api/admin/integrations/manage", () => {
     requireStaff.mockResolvedValue({ staff: owner });
     const fetcher = mockRpc({ status: "disabled" });
 
-    const response = await POST(makeRequest({ providerKey: "google_calendar", action: "disable" }));
+    const response = await POST(
+      makeRequest({ providerKey: "google_calendar", action: "disable" }),
+    );
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
@@ -129,7 +138,9 @@ describe("POST /api/admin/integrations/manage", () => {
     requireStaff.mockResolvedValue({ staff: owner });
     mockRpc({ error: "not_connected" });
 
-    const response = await POST(makeRequest({ providerKey: "email", action: "disconnect" }));
+    const response = await POST(
+      makeRequest({ providerKey: "email", action: "disconnect" }),
+    );
 
     expect(response.status).toBe(409);
   });
@@ -138,7 +149,9 @@ describe("POST /api/admin/integrations/manage", () => {
     requireStaff.mockResolvedValue({ staff: owner });
     mockRpc({ message: "private provider response" }, 503);
 
-    const response = await POST(makeRequest({ providerKey: "email", action: "disable" }));
+    const response = await POST(
+      makeRequest({ providerKey: "email", action: "disable" }),
+    );
 
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toEqual({
