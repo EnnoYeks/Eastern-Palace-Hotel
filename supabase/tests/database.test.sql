@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(200);
+select plan(202);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1244,6 +1244,10 @@ select ok(to_regprocedure('public.manage_whatsapp_outbound_delivery(uuid,uuid,te
 
 select has_column('public', 'whatsapp_webhook_receipts', 'delivery_status', 'WhatsApp webhook receipts retain provider delivery state');
 select ok(position('notification_deliveries' in lower(pg_get_functiondef('public.reconcile_whatsapp_message_status(uuid,text,text,text,timestamptz)'::regprocedure))) > 0 and position('whatsapp_webhook_receipts' in lower(pg_get_functiondef('public.reconcile_whatsapp_message_status(uuid,text,text,text,timestamptz)'::regprocedure))) > 0, 'Meta status receipts reconcile notification outbox deliveries and are retained for race safety');
+
+
+select ok(exists (select 1 from pg_trigger where tgname = 'notification_delivery_apply_whatsapp_receipt' and not tgisinternal), 'notification outbox applies early WhatsApp receipts when the worker finishes');
+select ok(position('v_delivery.status' in lower(pg_get_functiondef('public.finish_notification_delivery(uuid,uuid,text,text,text,timestamptz)'::regprocedure))) > 0, 'notification worker returns the final receipt-adjusted delivery state');
 
 select * from finish();
 rollback;
