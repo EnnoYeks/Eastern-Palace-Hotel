@@ -108,6 +108,20 @@ create table public.taxes_fees (
   unique (property_id, id)
 );
 
+create table public.room_blocks (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid not null references public.properties(id) on delete restrict,
+  room_id uuid not null,
+  check_in date not null,
+  check_out date not null,
+  reason text not null,
+  created_by uuid not null references auth.users(id) on delete restrict,
+  created_at timestamptz not null default now(),
+  check (check_out > check_in),
+  foreign key (property_id, room_id) references public.rooms(property_id, id) on delete restrict
+);
+create index room_blocks_property_dates_idx on public.room_blocks(property_id, check_in, check_out);
+
 create table public.guests (
   id uuid primary key default gen_random_uuid(),
   property_id uuid not null references public.properties(id) on delete restrict,
@@ -254,7 +268,7 @@ declare
 begin
   foreach table_name in array array[
     'properties','profiles','staff_roles','property_settings','room_types','rooms',
-    'rate_plans','rates','taxes_fees','guests','reservations','stay_allocations',
+    'rate_plans','rates','taxes_fees','room_blocks','guests','reservations','stay_allocations',
     'reservation_events','idempotency_keys','payments','enquiries','audit_logs'
   ] loop
     execute format('alter table public.%I enable row level security', table_name);
@@ -306,6 +320,11 @@ for select to authenticated using (
     where sr.property_id = taxes_fees.property_id and sr.user_id = (select auth.uid()))
 );
 
+create policy room_blocks_select_staff on public.room_blocks
+for select to authenticated using (
+  exists (select 1 from public.staff_roles sr
+    where sr.property_id = room_blocks.property_id and sr.user_id = (select auth.uid()))
+);
 create policy guests_select_staff on public.guests
 for select to authenticated using (
   exists (select 1 from public.staff_roles sr
@@ -347,7 +366,7 @@ for select to authenticated using (
 revoke all on all tables in schema public from anon, authenticated;
 grant select on public.profiles, public.staff_roles, public.properties,
   public.property_settings, public.room_types, public.rooms, public.rate_plans,
-  public.rates, public.taxes_fees, public.guests, public.reservations,
+  public.rates, public.taxes_fees, public.room_blocks, public.guests, public.reservations,
   public.stay_allocations, public.reservation_events, public.payments,
   public.enquiries, public.audit_logs to authenticated;
 grant usage on schema public to authenticated;
