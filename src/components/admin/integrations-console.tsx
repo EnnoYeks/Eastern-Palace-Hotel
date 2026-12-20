@@ -52,7 +52,7 @@ export function IntegrationsConsole() {
   const [actionError, setActionError] = useState("");
   const [connectionBusy, setConnectionBusy] = useState(false);
   const [connectionError, setConnectionError] = useState("");
-  const [connectionNotice, setConnectionNotice] = useState("");
+  const [connectionNotice, setConnectionNotice] = useState("");\n  const [whatsappAccessToken, setWhatsappAccessToken] = useState("");\n  const [whatsappPhoneNumberId, setWhatsappPhoneNumberId] = useState("");\n  const [whatsappBusy, setWhatsappBusy] = useState(false);\n  const [whatsappError, setWhatsappError] = useState("");\n  const [whatsappNotice, setWhatsappNotice] = useState("");
 
   useEffect(() => {
     let active = true;
