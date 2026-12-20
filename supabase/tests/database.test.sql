@@ -1,11 +1,12 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(13);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
 select has_table('public', 'reservations', 'reservations table exists');
 select has_table('public', 'stay_allocations', 'stay allocations table exists');
+select has_table('public', 'room_blocks', 'room blocks table exists');
 select has_table('public', 'reservation_events', 'reservation events table exists');
 select has_column('public', 'stay_allocations', 'stay_range', 'stay range is generated');
 select col_not_null('public', 'reservations', 'quote_snapshot', 'quote snapshot is required');
