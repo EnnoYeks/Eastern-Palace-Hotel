@@ -46,13 +46,18 @@ export async function POST(request: Request) {
     parsed.data.action === "enable" &&
     (process.env.WHATSAPP_OUTBOUND_ENABLED !== "true" ||
       process.env.WHATSAPP_CONSENT_NOTICE_APPROVED !== "true" ||
-      !/^[A-Za-z0-9._-]{1,40}$/.test(process.env.WHATSAPP_CONSENT_NOTICE_VERSION || "") ||
+      !/^[A-Za-z0-9._-]{1,40}$/.test(
+        process.env.WHATSAPP_CONSENT_NOTICE_VERSION || "",
+      ) ||
       process.env.NOTIFICATION_WORKER_ENABLED !== "true" ||
       (process.env.NOTIFICATION_WORKER_SECRET || "").length < 32 ||
       !/^v[0-9]{1,3}\\.[0-9]+$/.test(process.env.WHATSAPP_API_VERSION || "") ||
       !process.env.INTEGRATION_ENCRYPTION_KEY ||
-      Buffer.from(process.env.INTEGRATION_ENCRYPTION_KEY, "base64").length !== 32 ||
-      Buffer.from(process.env.INTEGRATION_ENCRYPTION_KEY, "base64").toString("base64") !== process.env.INTEGRATION_ENCRYPTION_KEY)
+      Buffer.from(process.env.INTEGRATION_ENCRYPTION_KEY, "base64").length !==
+        32 ||
+      Buffer.from(process.env.INTEGRATION_ENCRYPTION_KEY, "base64").toString(
+        "base64",
+      ) !== process.env.INTEGRATION_ENCRYPTION_KEY)
   ) {
     return reply(
       {

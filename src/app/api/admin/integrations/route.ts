@@ -247,32 +247,33 @@ export async function GET(request: Request) {
       limit: "1",
     });
 
-    const [registryRows, auditRows, controlRows, approvedTemplates] = await Promise.all([
-      readRows<RegistryRow>(
-        baseUrl,
-        "integration_connections",
-        registryQuery,
-        headers,
-      ),
-      readRows<AuditRow>(
-        baseUrl,
-        "integration_audit_events",
-        auditQuery,
-        headers,
-      ),
-      readRows<{ enabled?: unknown }>(
-        baseUrl,
-        "whatsapp_delivery_controls",
-        controlsQuery,
-        headers,
-      ),
-      readRows<{ id?: unknown }>(
-        baseUrl,
-        "whatsapp_templates",
-        approvedTemplateQuery,
-        headers,
-      ),
-    ]);
+    const [registryRows, auditRows, controlRows, approvedTemplates] =
+      await Promise.all([
+        readRows<RegistryRow>(
+          baseUrl,
+          "integration_connections",
+          registryQuery,
+          headers,
+        ),
+        readRows<AuditRow>(
+          baseUrl,
+          "integration_audit_events",
+          auditQuery,
+          headers,
+        ),
+        readRows<{ enabled?: unknown }>(
+          baseUrl,
+          "whatsapp_delivery_controls",
+          controlsQuery,
+          headers,
+        ),
+        readRows<{ id?: unknown }>(
+          baseUrl,
+          "whatsapp_templates",
+          approvedTemplateQuery,
+          headers,
+        ),
+      ]);
 
     const registry = new Map(
       registryRows
@@ -342,7 +343,8 @@ export async function GET(request: Request) {
         role: auth.staff.role,
         notificationEngine: {
           status: "foundation_ready",
-          adapterCount: whatsappOutboundEnabled && whatsappOutboundReady ? 1 : 0,
+          adapterCount:
+            whatsappOutboundEnabled && whatsappOutboundReady ? 1 : 0,
           dispatchEnabled: process.env.NOTIFICATION_WORKER_ENABLED === "true",
           message:
             "The durable notification queue is in place. WhatsApp delivery requires the deployment kill switch, owner control and consent checks; no scheduler is active.",

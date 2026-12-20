@@ -57,9 +57,16 @@ describe("server environment", () => {
   });
 
   it("keeps WhatsApp outbound messaging disabled until explicitly enabled", () => {
-    expect(getServerEnv({ NODE_ENV: "test" }).WHATSAPP_OUTBOUND_ENABLED).toBe("false");
-    expect(getServerEnv({ NODE_ENV: "test", WHATSAPP_OUTBOUND_ENABLED: "true" }).WHATSAPP_OUTBOUND_ENABLED).toBe("true");
-    expect(() => getServerEnv({ NODE_ENV: "test", WHATSAPP_OUTBOUND_ENABLED: "yes" })).toThrow();
+    expect(getServerEnv({ NODE_ENV: "test" }).WHATSAPP_OUTBOUND_ENABLED).toBe(
+      "false",
+    );
+    expect(
+      getServerEnv({ NODE_ENV: "test", WHATSAPP_OUTBOUND_ENABLED: "true" })
+        .WHATSAPP_OUTBOUND_ENABLED,
+    ).toBe("true");
+    expect(() =>
+      getServerEnv({ NODE_ENV: "test", WHATSAPP_OUTBOUND_ENABLED: "yes" }),
+    ).toThrow();
   });
 
   it("keeps WhatsApp webhook processing disabled until explicitly enabled", () => {

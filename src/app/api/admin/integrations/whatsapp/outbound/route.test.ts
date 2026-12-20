@@ -39,7 +39,10 @@ describe("WhatsApp outbound management", () => {
     vi.stubEnv("NOTIFICATION_WORKER_ENABLED", "false");
     vi.stubEnv("NOTIFICATION_WORKER_SECRET", "");
     vi.stubEnv("WHATSAPP_API_VERSION", "v27.0");
-    vi.stubEnv("INTEGRATION_ENCRYPTION_KEY", Buffer.alloc(32, 7).toString("base64"));
+    vi.stubEnv(
+      "INTEGRATION_ENCRYPTION_KEY",
+      Buffer.alloc(32, 7).toString("base64"),
+    );
     vi.stubGlobal("fetch", vi.fn());
   });
   afterEach(() => {
