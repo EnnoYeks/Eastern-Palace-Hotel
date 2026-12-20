@@ -155,7 +155,9 @@ function whatsappWebhookReady(): boolean {
     Boolean(process.env.WHATSAPP_PHONE_NUMBER_ID) &&
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
     Boolean(process.env.RESERVATION_PROPERTY_ID) &&
-    Boolean(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)
+    Boolean(
+      process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY,
+    )
   );
 }
 
