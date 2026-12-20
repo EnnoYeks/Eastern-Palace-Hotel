@@ -62,3 +62,7 @@ Each provider remains independently disabled until management approval, hotel-ow
 - `integration_audit_events` is append-only, property-scoped and size-bounded. It records safe action/outcome metadata, not tokens or message content.
 - Both tables have RLS enabled and no browser-role grants or policies. Only the server service role can access them, after application authorization.
 - No credential vault, OAuth callback, provider handshake, enable/disable action or live provider is implemented by this schema. Secret storage requires a separately reviewed encrypted server-side design.
+
+## Live management view
+
+The Integrations Hub reads the property-scoped connection registry and the latest 12 audit events through a server-only service credential after owner/manager authorization. It displays safe connection state, optional account label, last verification time, normalized error code and recent activity. The browser never receives provider tokens, guest records or raw provider error payloads. Registry read failures return a no-store unavailable response rather than falling back to invented connection state.
