@@ -285,9 +285,9 @@ export async function GET(request: Request) {
           googleCalendarConnectReady: googleCalendarOAuthReady(),
           calendarSyncWorkerReady: calendarSyncWorkerReady(),
         },
-        controlsAvailable: false,
+        controlsAvailable: true,
         controlsMessage:
-          "Connection controls will appear after hotel management approves provider ownership, credentials, consent rules and operating costs.",
+          "Provider actions require verified owner or manager access, fresh authenticator verification and explicit management approval. Email and WhatsApp remain unavailable until their providers are configured.",
       },
       { headers: { "Cache-Control": "no-store" } },
     );
