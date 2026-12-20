@@ -11,6 +11,7 @@ This folder is the working record for the Eastern Palace Hotel project. The Mast
 - [Contributing and AI working rules](CONTRIBUTING.md): repository and safety rules.
 - [Progress log](PROGRESS.md): implementation and learning status.
 - [Decisions](decisions/0001-public-repository.md): recorded decisions.
+- [External integrations and notifications](decisions/0006-external-integrations-and-notifications.md): provider-neutral calendar, email, WhatsApp and notification architecture.
 
 ## Evidence rule
 
