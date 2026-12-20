@@ -1,0 +1,28 @@
+name: Temporary Google Calendar UI formatter
+on:
+  push:
+    branches:
+      - feat/google-calendar-oauth
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/google-calendar-oauth
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npx prettier --write src/components/admin/integrations-console.tsx
+      - name: Commit formatting and remove temporary workflow
+        run: |
+          rm .github/workflows/format-google.yml
+          git config user.name "Enno Yeks"
+          git config user.email "ennoyeks@gmail.com"
+          git add src/components/admin/integrations-console.tsx .github/workflows/format-google.yml
+          git commit -m "Format Google Calendar connection notices"
+          git push origin HEAD:feat/google-calendar-oauth
