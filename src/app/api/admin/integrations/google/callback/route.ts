@@ -156,6 +156,7 @@ export async function GET(request: Request) {
     if (
       typeof tokens.access_token !== "string" ||
       typeof tokens.refresh_token !== "string" ||
+      tokens.refresh_token.length === 0 ||
       typeof tokens.token_type !== "string" ||
       tokens.token_type.toLowerCase() !== "bearer" ||
       !grantedScopes.includes(REQUIRED_SCOPE) ||
