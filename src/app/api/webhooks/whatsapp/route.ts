@@ -58,7 +58,8 @@ export async function POST(request: Request) {
   } catch {
     return response("Webhook payload is invalid.", 400);
   }
-  if (messages.some((message) => message.phoneNumberId !== env.WHATSAPP_PHONE_NUMBER_ID)) return response("Webhook phone number does not match this hotel connection.", 403);\n  if (messages.length === 0) return NextResponse.json({ received: true, stored: 0 }, { headers: { "Cache-Control": "no-store" } });
+  if (messages.some((message) => message.phoneNumberId !== env.WHATSAPP_PHONE_NUMBER_ID)) return response("Webhook phone number does not match this hotel connection.", 403);
+  if (messages.length === 0) return NextResponse.json({ received: true, stored: 0 }, { headers: { "Cache-Control": "no-store" } });
 
   const serviceKey = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
   if (!serviceKey) return response("WhatsApp webhook storage is not configured.", 503);
