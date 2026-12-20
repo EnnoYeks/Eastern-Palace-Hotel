@@ -187,20 +187,52 @@ export function GuestReservationForm({
     setSubmitError("");
     setFieldError("");
 
-    if (values.fullName.trim().length < 2) {\n      setFieldError("Enter your full name.");\n      return;\n    }\n    if (values.email.trim() && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(values.email.trim())) {\n      setFieldError("Enter a valid email address.");\n      return;\n    }\n    if (values.phoneE164.trim() && !/^\\+[1-9]\\d{7,14}$/.test(values.phoneE164.trim())) {\n      setFieldError("Enter your phone number with its country code, for example +256…");\n      return;\n    }\n    if (!dateRangeValid) {
+    if (values.fullName.trim().length < 2) {
+      setFieldError("Enter your full name.");
+      return;
+    }
+    if (
+      values.email.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
+    ) {
+      setFieldError("Enter a valid email address.");
+      return;
+    }
+    if (
+      values.phoneE164.trim() &&
+      !/^\+[1-9]\d{7,14}$/.test(values.phoneE164.trim())
+    ) {
+      setFieldError(
+        "Enter your phone number with its country code, for example +256…",
+      );
+      return;
+    }
+    if (!dateRangeValid) {
       setFieldError("Choose a valid check-in and check-out date.");
       return;
     }
-    if (dateRangeValid) {\n      const nights = (Date.parse(`${values.checkOut}T00:00:00.000Z`) - Date.parse(`${values.checkIn}T00:00:00.000Z`)) / 86_400_000;\n      if (nights > 365) {\n        setFieldError("Choose a stay of no more than 365 nights.");\n        return;\n      }\n    }\n    if (!selectedRoom) {
+    const nights =
+      (Date.parse(values.checkOut + "T00:00:00.000Z") -
+        Date.parse(values.checkIn + "T00:00:00.000Z")) /
+      86_400_000;
+    if (nights > 365) {
+      setFieldError("Choose a stay of no more than 365 nights.");
+      return;
+    }
+    if (!selectedRoom) {
       setFieldError("Choose an available room category.");
       return;
     }
     if (guestCount > selectedRoom.maxGuests) {
-      setFieldError(`This category accepts up to ${selectedRoom.maxGuests} guests.`);
+      setFieldError(
+        "This category accepts up to " + selectedRoom.maxGuests + " guests.",
+      );
       return;
     }
     if (!contactValid) {
-      setFieldError("Add an email address or a phone number so the hotel can respond.");
+      setFieldError(
+        "Add an email address or a phone number so the hotel can respond.",
+      );
       return;
     }
     if (!turnstileToken) {
@@ -233,7 +265,10 @@ export function GuestReservationForm({
         setSubmitError(
           result.error || "Your request could not be sent. Please try again.",
         );
-        if (response.status === 400 && result.error?.toLowerCase().includes("security")) {
+        if (
+          response.status === 400 &&
+          result.error?.toLowerCase().includes("security")
+        ) {
           setTurnstileToken("");
           if (widgetId.current) window.turnstile?.reset(widgetId.current);
         }
