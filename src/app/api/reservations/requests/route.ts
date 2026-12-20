@@ -21,7 +21,7 @@ function getClientIp(request: Request): string {
   const headers = request.headers;
   return (
     headers.get("cf-connecting-ip") ||
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    headers.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 128) ||
     headers.get("x-real-ip") ||
     "unknown"
   );
@@ -117,9 +117,19 @@ export async function POST(request: Request) {
     return jsonError("A valid idempotency key is required.", 400);
   }
 
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return jsonError("Request body must be valid JSON.", 400);
+  }
+  if (new TextEncoder().encode(rawBody).byteLength > 16_384) {
+    return jsonError("Request body is too large.", 413);
+  }
+
   let input: unknown;
   try {
-    input = await request.json();
+    input = JSON.parse(rawBody);
   } catch {
     return jsonError("Request body must be valid JSON.", 400);
   }
