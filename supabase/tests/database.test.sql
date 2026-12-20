@@ -56,7 +56,7 @@ select ok(
    from pg_class c
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
-  'RLS is enabled on all 20 public tables'
+  'RLS is enabled on all 24 public tables'
 );
 select ok(
   (select relrowsecurity
