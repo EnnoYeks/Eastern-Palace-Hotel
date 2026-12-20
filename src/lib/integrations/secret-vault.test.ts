@@ -91,9 +91,9 @@ describe("integration secret vault", () => {
   });
 
   it("rejects empty or malformed secret bundles", () => {
-    expect(() =>
-      encryptIntegrationSecrets(PROPERTY_ID, "email", {}),
-    ).toThrow("Integration secret bundle is invalid.");
+    expect(() => encryptIntegrationSecrets(PROPERTY_ID, "email", {})).toThrow(
+      "Integration secret bundle is invalid.",
+    );
     expect(() =>
       encryptIntegrationSecrets(PROPERTY_ID, "email", {
         "API Key": "invalid-name",
@@ -103,11 +103,9 @@ describe("integration secret vault", () => {
 
   it("rejects unsupported providers", () => {
     expect(() =>
-      encryptIntegrationSecrets(
-        PROPERTY_ID,
-        "other" as "email",
-        { api_key: "synthetic-key" },
-      ),
+      encryptIntegrationSecrets(PROPERTY_ID, "other" as "email", {
+        api_key: "synthetic-key",
+      }),
     ).toThrow("Integration secret context is invalid.");
   });
 });

@@ -10,7 +10,10 @@ const optionalSecret = z.preprocess(
 );
 const optionalEncryptionKey = z.preprocess(
   (value) => (value === "" ? undefined : value),
-  z.string().regex(/^[A-Za-z0-9+/]{43}=$/).optional(),
+  z
+    .string()
+    .regex(/^[A-Za-z0-9+/]{43}=$/)
+    .optional(),
 );
 const optionalUuid = z.preprocess(
   (value) => (value === "" ? undefined : value),

@@ -100,7 +100,6 @@ describe("server environment", () => {
       }),
     ).toThrow();
   });
-
 });
 
 it("guest data collection requires explicit privacy notice approval", () => {

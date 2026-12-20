@@ -1,15 +1,8 @@
 import "server-only";
 
-import {
-  createCipheriv,
-  createDecipheriv,
-  randomBytes,
-} from "node:crypto";
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
-export type IntegrationProvider =
-  | "email"
-  | "whatsapp"
-  | "google_calendar";
+export type IntegrationProvider = "email" | "whatsapp" | "google_calendar";
 
 export type EncryptedIntegrationSecrets = {
   ciphertextBase64: string;
@@ -30,10 +23,7 @@ const PROVIDERS = new Set<IntegrationProvider>([
 
 function encryptionKey(): Buffer {
   const encoded = process.env.INTEGRATION_ENCRYPTION_KEY;
-  if (
-    !encoded ||
-    !/^[A-Za-z0-9+/]{43}=$/.test(encoded)
-  ) {
+  if (!encoded || !/^[A-Za-z0-9+/]{43}=$/.test(encoded)) {
     throw new Error("Integration secret vault is not configured.");
   }
 
@@ -98,10 +88,7 @@ export function encryptIntegrationSecrets(
   const cipher = createCipheriv("aes-256-gcm", key, iv);
   cipher.setAAD(aad);
 
-  const ciphertext = Buffer.concat([
-    cipher.update(plaintext),
-    cipher.final(),
-  ]);
+  const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
   return {
     ciphertextBase64: ciphertext.toString("base64"),
     ivBase64: iv.toString("base64"),
