@@ -20,6 +20,7 @@ describe("server environment", () => {
 
     expect(env.NEXT_PUBLIC_SITE_URL).toBeUndefined();
     expect(env.GUEST_REQUEST_SECRET).toBeUndefined();
+    expect(env.GUEST_PRIVACY_NOTICE_APPROVED).toBe("false");
   });
 
   it("rejects malformed configured URLs", () => {
@@ -52,4 +53,23 @@ describe("server environment", () => {
       }),
     ).toThrow();
   });
+});
+
+
+test("guest data collection requires explicit privacy notice approval", () => {
+  expect(
+    getServerEnv({ NODE_ENV: "test" }).GUEST_PRIVACY_NOTICE_APPROVED,
+  ).toBe("false");
+  expect(
+    getServerEnv({
+      NODE_ENV: "test",
+      GUEST_PRIVACY_NOTICE_APPROVED: "true",
+    }).GUEST_PRIVACY_NOTICE_APPROVED,
+  ).toBe("true");
+  expect(() =>
+    getServerEnv({
+      NODE_ENV: "test",
+      GUEST_PRIVACY_NOTICE_APPROVED: "yes",
+    }),
+  ).toThrow();
 });
