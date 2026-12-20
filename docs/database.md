@@ -59,7 +59,7 @@ The first Path 2 backend slice is implemented in the guest-request migration and
 - `POST /api/reservations/requests` validates dates, guest counts, contact details and room-category UUIDs with Zod, requires a same-origin request and a valid Cloudflare Turnstile result, and sends the mutation to one PostgreSQL transaction.
 - The transaction checks that the requested room type is active and can accommodate the submitted guest count. It rejects past dates, stays longer than 365 nights, and any property configuration that enables pending-inventory blocking before that behavior is implemented.
 - The transaction creates the guest, pending reservation, append-only event and idempotency response together. No physical room is assigned and no inventory is held.
-- Idempotency keys are client-generated UUID v4 values; only their SHA-256 hashes and a SHA-256 hash of the normalized request payload are stored for 24 hours. A retry with the same key and same payload returns the original response; reusing the key for different details is rejected.
+- Idempotency keys are client-generated UUID v4 values; only their SHA-256 hashes and a keyed HMAC of the normalized request payload are stored for 24 hours. A retry with the same key and same payload returns the original response; reusing the key for different details is rejected.
 - The database rate limiter allows five requests per keyed IP fingerprint per 15-minute window. Raw IP addresses are not persisted; expired fingerprints are opportunistically removed after one day.
 - Guest status tokens are deterministically derived with HMAC from the property and idempotency key, so safe retries reproduce the same token. Only the SHA-256 token hash is stored. Keep `GUEST_REQUEST_SECRET` stable while guest status links are outstanding; rotate only as part of a planned invalidation window. The raw token is returned in a URL fragment, not a query string, and expires 24 hours after checkout in the property's Africa/Kampala timezone.
 - `POST /api/reservations/status` accepts the token and returns only the public reference, status and stay dates. It does not return guest contact details.
@@ -89,7 +89,7 @@ The pricing module is pure: no database or network calls. Inputs are validated r
 - Explicit grants are separate from RLS. Grant only the exact required privileges after review; newly created public tables are not automatically exposed by default on current Supabase projects.
 
 ## Guest status-link security
-Use a high-entropy guest token and store only its hash. Use constant-time comparison, rate limits and expiry after checkout. The status page is noindex and exposes only information the guest submitted. Never place raw tokens in analytics, logs or audit payloads.
+Use a high-entropy guest token and store only its hash. Resolve the token to a minimal status response and enforce expiry after checkout. The status page is noindex and exposes only the public reference, status and stay dates. Never place raw tokens in analytics, logs or audit payloads.
 
 ## Required database tests
 - RLS default-deny for anon and cross-property access.
