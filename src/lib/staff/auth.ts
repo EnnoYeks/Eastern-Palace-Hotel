@@ -28,15 +28,25 @@ function serviceHeaders(key: string): Record<string, string> {
   return headers;
 }
 
-function readTokenClaims(
-  token: string,
-): { aal: string; sub: string; exp: number } | null {
+type TokenClaims = {
+  aal: string;
+  sub: string;
+  exp: number;
+  amr: { method: string; timestamp: number }[];
+};
+
+function readTokenClaims(token: string): TokenClaims | null {
   try {
     const payload = token.split(".")[1];
     if (!payload) return null;
     const claims = JSON.parse(
       Buffer.from(payload, "base64url").toString("utf8"),
-    ) as { aal?: unknown; sub?: unknown; exp?: unknown };
+    ) as {
+      aal?: unknown;
+      sub?: unknown;
+      exp?: unknown;
+      amr?: unknown;
+    };
     if (
       typeof claims.aal !== "string" ||
       typeof claims.sub !== "string" ||
@@ -44,7 +54,22 @@ function readTokenClaims(
     ) {
       return null;
     }
-    return { aal: claims.aal, sub: claims.sub, exp: claims.exp };
+    const amr = Array.isArray(claims.amr)
+      ? claims.amr.flatMap((item) => {
+          if (
+            typeof item === "object" &&
+            item !== null &&
+            "method" in item &&
+            "timestamp" in item &&
+            typeof item.method === "string" &&
+            typeof item.timestamp === "number"
+          ) {
+            return [{ method: item.method, timestamp: item.timestamp }];
+          }
+          return [];
+        })
+      : [];
+    return { aal: claims.aal, sub: claims.sub, exp: claims.exp, amr };
   } catch {
     return null;
   }
@@ -57,7 +82,7 @@ function readTokenClaims(
  */
 export async function requireStaff(
   request: Request,
-  options: { allowAal1?: boolean } = {},
+  options: { allowAal1?: boolean; maxMfaAgeSeconds?: number } = {},
 ): Promise<StaffResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -144,6 +169,28 @@ export async function requireStaff(
       return {
         response: error("Complete two-factor verification to continue.", 403),
       };
+    }
+
+    if (
+      options.maxMfaAgeSeconds !== undefined &&
+      (role === "owner" || role === "manager")
+    ) {
+      const now = Math.floor(Date.now() / 1000);
+      const maxAge = options.maxMfaAgeSeconds;
+      const recentTotp = claims.amr.some(
+        (method) =>
+          method.method === "totp" &&
+          method.timestamp >= now - maxAge &&
+          method.timestamp <= now + 30,
+      );
+      if (!recentTotp) {
+        return {
+          response: error(
+            "Re-verify your authenticator before changing integrations.",
+            403,
+          ),
+        };
+      }
     }
 
     return {
