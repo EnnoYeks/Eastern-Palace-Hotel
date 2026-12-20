@@ -179,6 +179,16 @@ begin
     raise exception 'p_limit must be between 1 and 50';
   end if;
 
+  update public.notification_deliveries
+    set status = 'dead',
+        locked_at = null,
+        lock_token = null,
+        last_error_code = 'worker_lease_expired',
+        updated_at = now()
+    where status = 'processing'
+      and locked_at < now() - interval '2 minutes'
+      and attempts >= max_attempts;
+
   return query
   with candidates as (
     select d.id
