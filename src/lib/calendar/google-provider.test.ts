@@ -23,14 +23,12 @@ function response(body: unknown, status = 200): Response {
 
 describe("Google Calendar provider adapter", () => {
   it("refreshes an access token without exposing the refresh token", async () => {
-    const fetcher = vi
-      .fn<typeof fetch>()
-      .mockResolvedValue(
-        response({
-          access_token: "synthetic-access-token",
-          token_type: "Bearer",
-        }),
-      );
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      response({
+        access_token: "synthetic-access-token",
+        token_type: "Bearer",
+      }),
+    );
     const provider = createGoogleCalendarProvider({
       clientId: "hotel-client-id",
       clientSecret: "hotel-client-secret",
