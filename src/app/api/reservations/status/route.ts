@@ -21,11 +21,29 @@ export async function POST(request: Request) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey =
     process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
-  if (!supabaseUrl || !supabaseKey) {
+  if (!supabaseUrl || !supabaseKey || !siteUrl) {
     return NextResponse.json(
       { error: "Guest status is not available yet." },
       { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  let expectedOrigin: string;
+  try {
+    expectedOrigin = new URL(siteUrl).origin;
+  } catch {
+    return NextResponse.json(
+      { error: "Guest status is not available yet." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  if (request.headers.get("origin") !== expectedOrigin) {
+    return NextResponse.json(
+      { error: "Request origin is not allowed." },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
     );
   }
 
