@@ -43,7 +43,7 @@ export default function AccommodationPage() {
             </ol>
           </div>
           <div className="border-l border-[var(--accent)]/60 pl-5">
-            <p className="text-sm font-medium text-white">No surprise charges</p>
+            <p className="text-sm font-medium text-white">No payment at this stage</p>
             <p className="mt-2 text-xs leading-6 text-[var(--muted)]">
               Rates, taxes and payment arrangements are not displayed or collected
               by this request form. The hotel must provide and confirm any quote.
