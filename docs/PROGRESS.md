@@ -40,10 +40,11 @@ Last updated: 2026-12-20
 
 ## Next actions
 
-1. Rerun GitHub Actions after replacing the unsupported pgTAP assertion; verify migration and all database tests before merge.
-2. Expand database tests to cover property isolation, checkout-exclusive dates, idempotency and allocation concurrency.
-3. Generate TypeScript database types and integrate server-side data access after the schema is verified.
-4. Keep management-dependent decisions and the Stage 0 exit gate open.
+1. Validate PR #16 with local Supabase migration tests, reservation-domain unit tests, formatting, lint, TypeScript, E2E and production build; fix every failure before merge.
+2. Build the guest request form and private status-link UI without displaying unverified rates or implying a request is a booking.
+3. Build the staff request inbox and permission-checked accept/decline/alternative workflow; confirm allocations transactionally.
+4. Add notification outbox delivery, expiry/reminder processing and runtime role-isolation/concurrency tests.
+5. Keep management-dependent decisions and the Stage 0 exit gate open.
 
 ## Pull request history
 
@@ -54,4 +55,7 @@ Last updated: 2026-12-20
 - PR #8: responsive primitives, homepage adoption and mobile navigation E2E coverage — merged; final CI passed all 13 workflow steps.
 - PR #10: Stage 3 public website — merged.
 - PR #12: deterministic Stage 4 pricing engine — merged after all 13 CI steps passed.
-- PR #13: Stage 4 core database schema and pgTAP CI — merged as `59307cbf1a6120f2d1bd60077d872ebe30079a15`; all CI steps passed.\n- PR #14: progress record for PR #13 merge and CI verification — merged as `3e84c134751866028d72de90dbfe9c1866e65ad4`.\n- PR #15: expanded Stage 4 database integrity pgTAP assertions — in progress.
+- PR #13: Stage 4 core database schema and pgTAP CI — merged as `59307cbf1a6120f2d1bd60077d872ebe30079a15`; all CI steps passed.
+- PR #14: progress record for PR #13 merge and CI verification — merged.
+- PR #15: expanded Stage 4 database integrity pgTAP assertions — merged as `a4d7b6390e4f6ea360a30366b98d1ae9e71ac7d3`; all 16 CI steps passed.
+- PR #16: atomic guest reservation request backend — in progress.
