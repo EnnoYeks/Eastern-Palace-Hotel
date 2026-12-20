@@ -186,9 +186,7 @@ export async function GET(request: Request) {
             ? row.last_verified_at
             : null,
         lastErrorCode:
-          typeof row?.last_error_code === "string"
-            ? row.last_error_code
-            : null,
+          typeof row?.last_error_code === "string" ? row.last_error_code : null,
       };
     });
 
@@ -208,9 +206,7 @@ export async function GET(request: Request) {
         action: row.action as string,
         outcome: row.outcome as string,
         errorCode:
-          typeof row.safe_error_code === "string"
-            ? row.safe_error_code
-            : null,
+          typeof row.safe_error_code === "string" ? row.safe_error_code : null,
         createdAt: row.created_at as string,
       }));
 

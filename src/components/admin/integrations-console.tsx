@@ -25,7 +25,14 @@ type IntegrationsPayload = {
     message: string;
   };
   integrations: Integration[];
-  auditEvents: { id: string; provider: string; action: string; outcome: string; errorCode: string | null; createdAt: string }[];
+  auditEvents: {
+    id: string;
+    provider: string;
+    action: string;
+    outcome: string;
+    errorCode: string | null;
+    createdAt: string;
+  }[];
   controlsAvailable: boolean;
   controlsMessage: string;
 };
@@ -246,7 +253,23 @@ export function IntegrationsConsole() {
                     </p>
                     <h3>{integration.name}</h3>
                     <p className="integration-summary">{integration.summary}</p>
-                    <p className="integration-detail">{integration.status === "connected" ? "Verified account: " + (integration.accountLabel || "Provider verified") : integration.status === "error" ? "Connection error: " + (integration.lastErrorCode || "verification_required") : integration.detail}</p>\n                    {integration.lastVerifiedAt ? <p className="integration-verified">Last verified {new Date(integration.lastVerifiedAt).toLocaleString()}</p> : null}
+                    <p className="integration-detail">
+                      {integration.status === "connected"
+                        ? "Verified account: " +
+                          (integration.accountLabel || "Provider verified")
+                        : integration.status === "error"
+                          ? "Connection error: " +
+                            (integration.lastErrorCode ||
+                              "verification_required")
+                          : integration.detail}
+                    </p>
+                    \n{" "}
+                    {integration.lastVerifiedAt ? (
+                      <p className="integration-verified">
+                        Last verified{" "}
+                        {new Date(integration.lastVerifiedAt).toLocaleString()}
+                      </p>
+                    ) : null}
                     <div className="integration-requirements">
                       <h4>Before activation</h4>
                       <ul>
@@ -268,24 +291,52 @@ export function IntegrationsConsole() {
                 ))}
               </div>
 
-              <section className="integrations-audit" aria-labelledby="integrations-audit-title">
+              <section
+                className="integrations-audit"
+                aria-labelledby="integrations-audit-title"
+              >
                 <div className="integrations-section-heading">
-                  <div><p className="eyebrow">SECURITY HISTORY</p><h2 id="integrations-audit-title">Recent integration activity</h2></div>
-                  <span className="integrations-count">{data.auditEvents.length} EVENTS</span>
+                  <div>
+                    <p className="eyebrow">SECURITY HISTORY</p>
+                    <h2 id="integrations-audit-title">
+                      Recent integration activity
+                    </h2>
+                  </div>
+                  <span className="integrations-count">
+                    {data.auditEvents.length} EVENTS
+                  </span>
                 </div>
                 {data.auditEvents.length ? (
                   <ol className="integrations-audit-list">
                     {data.auditEvents.map((event) => (
                       <li key={event.id}>
-                        <span className={"integrations-audit-outcome is-" + event.outcome} aria-hidden="true" />
-                        <div><strong>{event.action.replaceAll("_", " ")}</strong><span>{event.provider.replaceAll("_", " ")}</span></div>
-                        <time dateTime={event.createdAt}>{new Date(event.createdAt).toLocaleString()}</time>
-                        {event.errorCode ? <code>{event.errorCode}</code> : null}
+                        <span
+                          className={
+                            "integrations-audit-outcome is-" + event.outcome
+                          }
+                          aria-hidden="true"
+                        />
+                        <div>
+                          <strong>{event.action.replaceAll("_", " ")}</strong>
+                          <span>{event.provider.replaceAll("_", " ")}</span>
+                        </div>
+                        <time dateTime={event.createdAt}>
+                          {new Date(event.createdAt).toLocaleString()}
+                        </time>
+                        {event.errorCode ? (
+                          <code>{event.errorCode}</code>
+                        ) : null}
                       </li>
                     ))}
                   </ol>
                 ) : (
-                  <div className="integrations-audit-empty"><strong>No integration changes recorded</strong><p>Connection attempts and management actions will appear here as they occur.</p></div>
+                  <div className="integrations-audit-empty">
+                    <strong>No integration changes recorded</strong>
+                    <p>
+                      Connection attempts and management actions will appear
+                      here as they occur.
+                    </p>
+                  </div>
                 )}
               </section>
 
