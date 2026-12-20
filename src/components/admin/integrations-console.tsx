@@ -257,23 +257,38 @@ export function IntegrationsConsole() {
       !window.confirm(
         "Enable WhatsApp template notifications for guests who have recorded opt-in? Only Meta-verified utility templates with no parameters can be sent. You can pause delivery here at any time.",
       )
-    ) return;
+    )
+      return;
 
-    setActionBusy(enable ? "whatsapp:enable_outbound" : "whatsapp:disable_outbound");
+    setActionBusy(
+      enable ? "whatsapp:enable_outbound" : "whatsapp:disable_outbound",
+    );
     setActionError("");
     try {
-      const response = await fetch("/api/admin/integrations/whatsapp/outbound", {
-        method: "POST",
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: enable ? "enable" : "disable" }),
-      });
-      const result = (await response.json().catch(() => ({}))) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "WhatsApp delivery settings could not be changed.");
+      const response = await fetch(
+        "/api/admin/integrations/whatsapp/outbound",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: enable ? "enable" : "disable" }),
+        },
+      );
+      const result = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      if (!response.ok)
+        throw new Error(
+          result.error || "WhatsApp delivery settings could not be changed.",
+        );
       window.location.reload();
     } catch (cause) {
-      setActionError(cause instanceof Error ? cause.message : "WhatsApp delivery settings could not be changed.");
+      setActionError(
+        cause instanceof Error
+          ? cause.message
+          : "WhatsApp delivery settings could not be changed.",
+      );
     } finally {
       setActionBusy("");
     }
@@ -705,7 +720,9 @@ export function IntegrationsConsole() {
                           </button>
                         ) : (
                           <p className="integration-pending-note">
-                            Outbound delivery is locked until the hotel-approved consent notice, server safety switch and a Meta-verified utility template are ready.
+                            Outbound delivery is locked until the hotel-approved
+                            consent notice, server safety switch and a
+                            Meta-verified utility template are ready.
                           </p>
                         )}
                       </div>

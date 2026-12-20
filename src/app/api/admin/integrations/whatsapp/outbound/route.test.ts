@@ -13,11 +13,17 @@ const owner = {
   role: "owner" as const,
 };
 function request(action: "enable" | "disable") {
-  return new Request("https://hotel.example/api/admin/integrations/whatsapp/outbound", {
-    method: "POST",
-    headers: { origin: "https://hotel.example", "content-type": "application/json" },
-    body: JSON.stringify({ action }),
-  });
+  return new Request(
+    "https://hotel.example/api/admin/integrations/whatsapp/outbound",
+    {
+      method: "POST",
+      headers: {
+        origin: "https://hotel.example",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ action }),
+    },
+  );
 }
 
 describe("WhatsApp outbound management", () => {
@@ -32,7 +38,10 @@ describe("WhatsApp outbound management", () => {
     vi.stubEnv("WHATSAPP_CONSENT_NOTICE_VERSION", "");
     vi.stubGlobal("fetch", vi.fn());
   });
-  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
 
   it("does not allow enabling before server and privacy approval gates are set", async () => {
     const response = await POST(request("enable"));
@@ -41,11 +50,17 @@ describe("WhatsApp outbound management", () => {
   });
 
   it("allows owners to pause outbound messaging even when the safety switch is off", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ status: "updated", enabled: false }), { status: 200 }));
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify({ status: "updated", enabled: false }), {
+        status: 200,
+      }),
+    );
     const response = await POST(request("disable"));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true, enabled: false });
-    expect(requireStaff).toHaveBeenCalledWith(expect.any(Request), { maxMfaAgeSeconds: 300 });
+    expect(requireStaff).toHaveBeenCalledWith(expect.any(Request), {
+      maxMfaAgeSeconds: 300,
+    });
   });
 
   it("requires owner or manager with fresh MFA", async () => {
@@ -59,11 +74,19 @@ describe("WhatsApp outbound management", () => {
     vi.stubEnv("WHATSAPP_OUTBOUND_ENABLED", "true");
     vi.stubEnv("WHATSAPP_CONSENT_NOTICE_APPROVED", "true");
     vi.stubEnv("WHATSAPP_CONSENT_NOTICE_VERSION", "hotel-privacy-v1");
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ status: "updated", enabled: true }), { status: 200 }));
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify({ status: "updated", enabled: true }), {
+        status: 200,
+      }),
+    );
     const response = await POST(request("enable"));
     expect(response.status).toBe(200);
-    expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain("manage_whatsapp_outbound_delivery");
-    expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toMatchObject({
+    expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain(
+      "manage_whatsapp_outbound_delivery",
+    );
+    expect(
+      JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body)),
+    ).toMatchObject({
       p_property_id: owner.propertyId,
       p_actor_user_id: owner.userId,
       p_action: "enable",
