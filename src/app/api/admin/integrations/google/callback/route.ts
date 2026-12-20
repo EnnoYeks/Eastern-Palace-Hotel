@@ -143,13 +143,23 @@ export async function GET(request: Request) {
     }
 
     const tokens = (await tokenResponse.json()) as GoogleTokenResponse;
+    const grantedScopes =
+      typeof tokens.scope === "string"
+        ? tokens.scope.split(" ").filter(Boolean)
+        : [];
+    const allowedScopes = new Set([
+      "openid",
+      "email",
+      "https://www.googleapis.com/auth/userinfo.email",
+      REQUIRED_SCOPE,
+    ]);
     if (
       typeof tokens.access_token !== "string" ||
       typeof tokens.refresh_token !== "string" ||
-      typeof tokens.scope !== "string" ||
       typeof tokens.token_type !== "string" ||
       tokens.token_type.toLowerCase() !== "bearer" ||
-      !tokens.scope.split(" ").includes(REQUIRED_SCOPE)
+      !grantedScopes.includes(REQUIRED_SCOPE) ||
+      grantedScopes.some((scope) => !allowedScopes.has(scope))
     ) {
       return redirectToIntegrations("required_scope_missing");
     }
@@ -192,7 +202,7 @@ export async function GET(request: Request) {
       "google_calendar",
       {
         refresh_token: tokens.refresh_token,
-        granted_scope: tokens.scope,
+        granted_scope: grantedScopes.join(" "),
       },
     );
 
@@ -208,7 +218,7 @@ export async function GET(request: Request) {
           p_actor_user_id: auth.staff.userId,
           p_account_email: userInfo.email,
           p_calendar_id: "primary",
-          p_scopes: tokens.scope.split(" "),
+          p_scopes: grantedScopes,
           p_ciphertext_base64: encrypted.ciphertextBase64,
           p_iv_base64: encrypted.ivBase64,
           p_auth_tag_base64: encrypted.authTagBase64,
