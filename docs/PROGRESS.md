@@ -45,7 +45,7 @@ Last updated: 2026-12-20
 
 ## Next actions
 
-1. Complete review and CI for the database-connected notification worker; keep the adapter registry empty and dispatch disabled.
+1. Complete full CI and merge PR #28 only after all required checks pass; keep the adapter registry empty and dispatch disabled.
 2. Build the admin Integrations Hub with independently switchable provider connections and connection-health visibility. Keep all external providers disabled until hotel approval and credentials exist.
 3. Add Google Calendar outbound projection for staff-approved confirmed reservations; calendar remains a projection, never the inventory authority. Preserve the planned Outlook/iCalendar adapter contract.
 4. Add runtime role-isolation and concurrent-allocation tests, then complete accessibility, visual and real-device performance audits.
@@ -71,5 +71,6 @@ Last updated: 2026-12-20
 - PR #22: external integrations and notification architecture — merged; documents Google Calendar/Outlook, iCalendar, email and WhatsApp adapters, transactional outbox, idempotent delivery and privacy/security boundaries.
 - PR #24: transactional notification outbox and delivery lifecycle — merged; all 16 CI steps passed.
 - PR #25: provider-neutral notification delivery worker — merged as `3a49ecec69bc852825398e71af987e71675f60be`; all 16 CI steps passed on final head `cae35f613ca375024b7c959fbd0c9873620ae4a4`.
-- PR #26: channel-scoped notification claim RPC and pgTAP coverage — open; CI running.
-- PR #27: service-only PostgREST notification store and protected provider-disabled dispatch contract — in progress.
+- PR #26: channel-scoped notification claim RPC and pgTAP coverage — merged as `e4d48a4a65e54e5e5d995275f81bff47992ecf64`; all 16 CI steps passed, including 81 pgTAP assertions.
+- PR #27: initial notification worker database-store attempt — closed and superseded because it targeted a feature branch and did not receive the required base-branch CI run.
+- PR #28: service-only PostgREST notification store and protected provider-disabled dispatch endpoint — open; formatting corrected, full CI rerun required before merge.
