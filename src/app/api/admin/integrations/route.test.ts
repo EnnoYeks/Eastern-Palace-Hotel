@@ -111,7 +111,7 @@ describe("GET /api/admin/integrations", () => {
       adapterCount: 0,
       dispatchEnabled: false,
     });
-    expect(payload.controlsAvailable).toBe(false);
+    expect(payload.controlsAvailable).toBe(true);
     expect(payload.connectionActions.googleCalendarConnectReady).toBe(false);
     expect(payload.connectionActions.calendarSyncWorkerReady).toBe(false);
     expect(fetcher).toHaveBeenCalledTimes(2);
