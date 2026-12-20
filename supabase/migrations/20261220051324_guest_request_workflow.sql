@@ -88,8 +88,8 @@ begin
     or length(trim(p_full_name)) > 120
     or (nullif(trim(coalesce(p_email, '')), '') is null
         and nullif(trim(coalesce(p_phone_e164, '')), '') is null)
-    or (p_email is not null and p_email !~* '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$')
-    or (p_phone_e164 is not null and p_phone_e164 !~ '^\\+[1-9][0-9]{7,14}$')
+    or (p_email is not null and p_email !~* '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$')
+    or (p_phone_e164 is not null and p_phone_e164 !~ '^[+][1-9][0-9]{7,14}$')
     or length(coalesce(p_guest_message, '')) > 1000
     or p_public_reference !~ '^EPH-[0-9A-HJKMNP-TV-Z]{16}$'
     or p_idempotency_hash !~ '^[a-f0-9]{64}$'
