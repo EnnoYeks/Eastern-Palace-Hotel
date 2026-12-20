@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Project status
 
-**Current stage:** Stage 4 — secure manual reservation request backend merged; guest and staff reservation experiences are next. PR #16 is merged as `e876677dd87f905761156860f8f91626da368ba0`. Stage 3 public pages are merged in PR #10 (`c60418aa7fd3befe3caef1ecb51c13a72cc829fe`); the core schema is merged in PR #13 (`59307cbf1a6120f2d1bd60077d872ebe30079a15`), and integrity coverage is merged in PR #15 (`a4d7b6390e4f6ea360a30366b98d1ae9e71ac7d3`). This remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
+**Current stage:** Stage 4 — guest reservation experience merged; staff reservation workflow is next. PR #18 merged as `f6514bad409947f169226cc95eb2459c7d5c661a`. The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
 
 | Area | Status | Evidence / next step |
 |---|---|---|
@@ -12,17 +12,15 @@ Last updated: 2026-12-20
 | Stage 0 exit gate | NOT PASSED | Management approvals and production readiness items remain open. |
 | Stage 1 application foundation | MERGED | PRs #5 and #6 merged to main. |
 | Stage 2 design system | MERGED | PRs #7–#9 merged; automated checks passed on PR #8 final head. Manual accessibility, visual and real-device performance checks remain open. |
-| Stage 2 responsive primitives and homepage adoption | MERGED | PR #8 merged as `6297bacc`. Responsive navigation, status notice, skeleton, homepage adoption and mobile navigation E2E coverage are in main. |
-| Stage 3 public pages | MERGED | PR #10 merged as `c60418aa7fd3befe3caef1ecb51c13a72cc829fe`; public route shells and shared layout are in main. Manual accessibility, visual and real-device performance checks remain open. |
-| Stage 4 database contract | IMPLEMENTED | `docs/database.md` records the property-scoped schema, reservation lifecycle, RLS, pricing and DB test requirements from Master Brief v2. |
-| Stage 4 SQL migrations | MERGED; INITIAL CI PASSED | PR #13 merged after the local Supabase stack started, migration applied, pgTAP contract tests passed, and all quality checks passed. This is the initial schema foundation, not a complete reservation workflow. |
-| Stage 4 database integrity coverage | MERGED | PR #15 merged as `a4d7b6390e4f6ea360a30366b98d1ae9e71ac7d3`; all CI steps passed, including local migration and 23 pgTAP assertions. Runtime role-isolation and concurrent allocation behavior still need dedicated tests. |
-| Stage 4 pricing engine | MERGED | PR #12 merged after all 13 CI steps passed. Pure decimal-safe quote calculator and unit tests; no rates, taxes or service charges are activated or assumed. |
-| Stage 4 guest request backend | MERGED; CI PASSED | PR #16 merged as `e876677dd87f905761156860f8f91626da368ba0`. Adds atomic Path 2 request creation, Turnstile verification, origin validation, payload-bound idempotency, keyed rate limiting, hashed guest status tokens and a minimal status API. No room is assigned or inventory held. Endpoints remain disabled until approved configuration and active room categories exist. |
-| Stage 4 guest reservation experience | IN PROGRESS | Adds an accessible responsive request form, active non-placeholder room-category read endpoint, Turnstile integration, request acknowledgement and private status page. Adds a database-backed rate limit for status lookups. Both UI and API require explicit privacy-notice approval; Turnstile and room-category reads are not loaded before approval. Pending CI and security review. |
-| PR #16 automated verification | PASSED | Run #84 on final PR head `d6f0c189c1b477b3bfd00818c93a202ba88cfc09` passed local Supabase startup, migration/pgTAP contract tests, formatting, lint, TypeScript, unit tests, Playwright E2E and production build. |
+| Stage 3 public pages | MERGED | PR #10 merged; manual accessibility, visual and real-device performance checks remain open. |
+| Stage 4 database contract and SQL migrations | MERGED | PR #11 documented the contract; PR #13 merged the initial schema and RLS foundation. |
+| Stage 4 database integrity coverage | MERGED | PR #15 expanded pgTAP coverage; runtime role-isolation and concurrent allocation behavior still need dedicated tests. |
+| Stage 4 pricing engine | MERGED | PR #12 added deterministic quote calculation. No rates, taxes or service charges are activated or assumed. |
+| Stage 4 guest request backend | MERGED | PR #16 added atomic Path 2 request creation, Turnstile verification, origin validation, payload-bound idempotency, keyed rate limiting, hashed guest status tokens and a minimal status API. No room is assigned or inventory held. Endpoints remain disabled until approved configuration and active room categories exist. |
+| Stage 4 guest reservation experience | MERGED; CI PASSED | PR #18 merged as `f6514bad409947f169226cc95eb2459c7d5c661a`. Adds responsive accessible manual request form, active room-category read endpoint, Turnstile integration, request acknowledgement, private status page and database-backed status lookup rate limiting. Privacy approval and required service configuration remain explicit gates. |
+| PR #18 automated verification | PASSED | CI run #108 passed local Supabase startup and database contract tests, formatting, lint, TypeScript, unit tests, Playwright E2E and production build on final PR head `146ee45a699c99385b2d50be726f67024fab630a`. |
 | Dependency lockfile | BLOCKED | CI still generates a temporary lockfile; commit and review a package-lock.json before relying on reproducible dependency resolution. |
-| Accessibility | PARTIALLY IMPLEMENTED | Focus styles, labels, semantic navigation, reduced-motion handling and mobile menu coverage exist. Automated WCAG/axe and manual assistive-technology checks remain outstanding. |
+| Accessibility | PARTIALLY IMPLEMENTED | Semantic navigation, labels, focus styles and reduced-motion handling exist. Automated WCAG/axe and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | No real-device or throttled-network measurements yet. |
 | SEO | PARTIALLY IMPLEMENTED | Base metadata exists; page-specific metadata, sitemap, robots and structured data remain future work. |
 | Cloudflare compatibility | PARTIALLY VERIFIED | Verify app-specific compatibility and Worker build before deployment. |
@@ -38,26 +36,27 @@ Last updated: 2026-12-20
 - Development target remains US$0 recurring spend; free tiers are prototype candidates, not production guarantees.
 - All changes use feature branches and PRs; never push directly to main.
 - No paid plan, domain, production service or real guest data is authorized.
+- A guest request is not a booking; no physical room is assigned and inventory is not held by the current guest flow.
 - Do not describe the prototype as a production booking platform or claim management-dependent facts are verified.
 
 ## Next actions
 
-1. Build the premium guest request form and private status-link experience without displaying unverified rates or implying a request is a booking.
-2. Build the staff request inbox and permission-checked accept/decline/alternative workflow; confirm allocations transactionally.
-3. Add notification outbox delivery, expiry/reminder processing and runtime role-isolation/concurrency tests.
-4. Complete accessibility, visual and real-device performance audits; address the dependency lockfile and Cloudflare compatibility before deployment.
-5. Keep management-dependent decisions and the Stage 0 exit gate open.
+1. Build the staff request inbox and permission-checked accept/decline/alternative workflow; confirm allocations transactionally and respect the approved inventory policy.
+2. Add notification outbox delivery, expiry/reminder processing and runtime role-isolation/concurrency tests.
+3. Complete accessibility, visual and real-device performance audits; address the dependency lockfile and Cloudflare compatibility before deployment.
+4. Keep management-dependent decisions and the Stage 0 exit gate open.
 
 ## Pull request history
 
 - PRs #1–#4: merged.
-- PR #5: Stage 1 application foundation — merged.
-- PR #6: post-merge TypeScript CI corrections — merged.
-- PR #7: Stage 2 design-system foundations — merged; all CI checks passed.
-- PR #8: responsive primitives, homepage adoption and mobile navigation E2E coverage — merged; final CI passed all 13 workflow steps.
+- PRs #5–#6: Stage 1 foundation and TypeScript CI corrections — merged.
+- PRs #7–#9: Stage 2 design system and progress records — merged.
 - PR #10: Stage 3 public website — merged.
-- PR #12: deterministic Stage 4 pricing engine — merged after all 13 CI steps passed.
-- PR #13: Stage 4 core database schema and pgTAP CI — merged as `59307cbf1a6120f2d1bd60077d872ebe30079a15`; all CI steps passed.
-- PR #14: progress record for PR #13 merge and CI verification — merged.
-- PR #15: expanded Stage 4 database integrity pgTAP assertions — merged as `a4d7b6390e4f6ea360a30366b98d1ae9e71ac7d3`; all 16 CI steps passed.
-- PR #16: atomic guest reservation request backend — merged as `e876677dd87f905761156860f8f91626da368ba0`; all CI checks passed on the final PR head.
+- PR #11: Stage 4 database contract documentation — merged.
+- PR #12: deterministic Stage 4 pricing engine — merged.
+- PR #13: Stage 4 core database schema and pgTAP checks — merged.
+- PR #14: progress record for PR #13 — merged.
+- PR #15: expanded Stage 4 database integrity tests — merged.
+- PR #16: atomic guest reservation request backend — merged.
+- PR #17: progress record — merged.
+- PR #18: premium guest reservation request experience — merged as `f6514bad409947f169226cc95eb2459c7d5c661a`; all 16 CI job steps passed on final PR head.
