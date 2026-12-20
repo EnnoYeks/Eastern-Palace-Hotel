@@ -155,11 +155,18 @@ export function StaffConsole() {
 
   const checkSession = useCallback(async () => {
     try {
-      const result = await requestJson<{
+      let result: {
         authenticated: boolean;
         role?: Role;
         nextStep?: "mfa" | "enroll";
-      }>("/api/admin/auth/session");
+      };
+      try {
+        result = await requestJson("/api/admin/auth/session");
+      } catch (cause) {
+        if (!(cause instanceof Error) || !cause.message.toLowerCase().includes("session")) throw cause;
+        await requestJson("/api/admin/auth/refresh", { method: "POST", body: "{}" });
+        result = await requestJson("/api/admin/auth/session");
+      }
       if (result.authenticated && result.role) {
         setRole(result.role);
         setStep("inbox");
