@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getServerEnv } from "@/lib/env";
 import { createPostgrestNotificationStore } from "@/lib/notifications/postgrest-store";
 import { dispatchNotificationBatch } from "@/lib/notifications/worker";
+import { createWhatsAppNotificationAdapter } from "@/lib/notifications/whatsapp-adapter";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,12 +58,28 @@ export async function POST(request: Request) {
       serviceKey,
     });
 
-    // Provider adapters are intentionally empty until the hotel approves
-    // provider accounts, credentials, consent rules and message templates.
-    // The dispatch engine returns before claiming rows when no adapter exists.
+    // The deployment kill switch and approved notice gate adapter creation.
+    // The adapter independently checks the property owner-control before
+    // registration and before each send, then verifies consent and templates.
+    const whatsappAdapter =
+      env.WHATSAPP_OUTBOUND_ENABLED === "true" &&
+      env.WHATSAPP_CONSENT_NOTICE_APPROVED === "true" &&
+      env.WHATSAPP_CONSENT_NOTICE_VERSION &&
+      env.RESERVATION_PROPERTY_ID &&
+      env.NEXT_PUBLIC_SUPABASE_URL
+        ? await createWhatsAppNotificationAdapter({
+            supabaseUrl: env.NEXT_PUBLIC_SUPABASE_URL,
+            serviceKey,
+            propertyId: env.RESERVATION_PROPERTY_ID,
+            apiVersion: env.WHATSAPP_API_VERSION || "",
+            consentNoticeApproved: true,
+            consentNoticeVersion: env.WHATSAPP_CONSENT_NOTICE_VERSION,
+          })
+        : null;
+
     const summary = await dispatchNotificationBatch({
       store,
-      adapters: {},
+      adapters: whatsappAdapter ? { whatsapp: whatsappAdapter } : {},
       limit: 20,
     });
 
