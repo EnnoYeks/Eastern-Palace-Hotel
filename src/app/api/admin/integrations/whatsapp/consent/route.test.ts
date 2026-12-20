@@ -14,15 +14,23 @@ const staff = {
   role: "reception" as const,
 };
 
-function request(body: unknown = {
-  waId: "256700000000",
-  consentConfirmed: true,
-}) {
-  return new Request("https://hotel.example/api/admin/integrations/whatsapp/consent", {
-    method: "POST",
-    headers: { origin: "https://hotel.example", "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
+function request(
+  body: unknown = {
+    waId: "256700000000",
+    consentConfirmed: true,
+  },
+) {
+  return new Request(
+    "https://hotel.example/api/admin/integrations/whatsapp/consent",
+    {
+      method: "POST",
+      headers: {
+        origin: "https://hotel.example",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+    },
+  );
 }
 
 describe("POST /api/admin/integrations/whatsapp/consent", () => {
@@ -57,20 +65,28 @@ describe("POST /api/admin/integrations/whatsapp/consent", () => {
   });
 
   it("requires explicit guest confirmation and a valid WhatsApp number", async () => {
-    const response = await POST(request({ waId: "bad", consentConfirmed: false }));
+    const response = await POST(
+      request({ waId: "bad", consentConfirmed: false }),
+    );
     expect(response.status).toBe(400);
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("records the staff attestation and approved notice version", async () => {
-    const fetcher = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ status: "opted_in" }), { status: 200 }),
-    );
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ status: "opted_in" }), { status: 200 }),
+      );
     vi.stubGlobal("fetch", fetcher);
     const response = await POST(request());
     expect(response.status).toBe(200);
-    expect(requireStaff).toHaveBeenCalledWith(expect.any(Request), { maxMfaAgeSeconds: 300 });
-    expect(String(fetcher.mock.calls[0][0])).toContain("record_whatsapp_contact_consent");
+    expect(requireStaff).toHaveBeenCalledWith(expect.any(Request), {
+      maxMfaAgeSeconds: 300,
+    });
+    expect(String(fetcher.mock.calls[0][0])).toContain(
+      "record_whatsapp_contact_consent",
+    );
     expect(JSON.parse(String(fetcher.mock.calls[0][1].body))).toEqual({
       p_property_id: staff.propertyId,
       p_actor_user_id: staff.userId,

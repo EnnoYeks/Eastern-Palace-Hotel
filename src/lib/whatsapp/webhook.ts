@@ -60,7 +60,9 @@ export type WhatsAppWebhookEvents = {
   statuses: WhatsAppMessageStatus[];
 };
 
-export function parseWhatsAppWebhookEvents(rawBody: Buffer): WhatsAppWebhookEvents {
+export function parseWhatsAppWebhookEvents(
+  rawBody: Buffer,
+): WhatsAppWebhookEvents {
   if (rawBody.length === 0 || rawBody.length > MAX_BODY_BYTES) {
     throw new Error("Webhook payload size is invalid.");
   }
@@ -81,21 +83,35 @@ export function parseWhatsAppWebhookEvents(rawBody: Buffer): WhatsAppWebhookEven
   const messages: WhatsAppInboundMessage[] = [];
   const statuses: WhatsAppMessageStatus[] = [];
   const supported = new Set([
-    "text", "image", "audio", "video", "document", "location", "interactive",
+    "text",
+    "image",
+    "audio",
+    "video",
+    "document",
+    "location",
+    "interactive",
   ]);
   for (const entry of payload.entry) {
     if (!isRecord(entry) || !Array.isArray(entry.changes)) continue;
     for (const change of entry.changes) {
-      if (!isRecord(change) || change.field !== "messages" || !isRecord(change.value)) continue;
+      if (
+        !isRecord(change) ||
+        change.field !== "messages" ||
+        !isRecord(change.value)
+      )
+        continue;
       const value = change.value;
       const metadata = isRecord(value.metadata) ? value.metadata : {};
       const phoneNumberId = metadata.phone_number_id;
-      if (typeof phoneNumberId !== "string" || !ID.test(phoneNumberId)) continue;
+      if (typeof phoneNumberId !== "string" || !ID.test(phoneNumberId))
+        continue;
       const contacts = Array.isArray(value.contacts) ? value.contacts : [];
       const profileName =
         contacts
           .map((contact) =>
-            isRecord(contact) && isRecord(contact.profile) && typeof contact.profile.name === "string"
+            isRecord(contact) &&
+            isRecord(contact.profile) &&
+            typeof contact.profile.name === "string"
               ? contact.profile.name.slice(0, 120)
               : null,
           )
@@ -112,10 +128,17 @@ export function parseWhatsAppWebhookEvents(rawBody: Buffer): WhatsAppWebhookEven
             typeof item.timestamp !== "string" ||
             !/^\d{1,12}$/.test(item.timestamp) ||
             typeof item.type !== "string"
-          ) continue;
-          const type = (supported.has(item.type) ? item.type : "unknown") as WhatsAppInboundMessage["type"];
+          )
+            continue;
+          const type = (
+            supported.has(item.type) ? item.type : "unknown"
+          ) as WhatsAppInboundMessage["type"];
           let text: string | null = null;
-          if (type === "text" && isRecord(item.text) && typeof item.text.body === "string") {
+          if (
+            type === "text" &&
+            isRecord(item.text) &&
+            typeof item.text.body === "string"
+          ) {
             text = item.text.body.slice(0, 4096);
           }
           messages.push({
@@ -140,11 +163,15 @@ export function parseWhatsAppWebhookEvents(rawBody: Buffer): WhatsAppWebhookEven
             !PHONE.test(item.recipient_id) ||
             typeof item.timestamp !== "string" ||
             !/^\d{1,12}$/.test(item.timestamp) ||
-            !["sent", "delivered", "read", "failed"].includes(String(item.status))
-          ) continue;
+            !["sent", "delivered", "read", "failed"].includes(
+              String(item.status),
+            )
+          )
+            continue;
           const error = Array.isArray(item.errors) ? item.errors[0] : null;
           const rawCode =
-            isRecord(error) && (typeof error.code === "number" || typeof error.code === "string")
+            isRecord(error) &&
+            (typeof error.code === "number" || typeof error.code === "string")
               ? String(error.code)
               : "";
           statuses.push({
@@ -162,13 +189,17 @@ export function parseWhatsAppWebhookEvents(rawBody: Buffer): WhatsAppWebhookEven
   return { messages, statuses };
 }
 
-export function parseWhatsAppWebhook(rawBody: Buffer): WhatsAppInboundMessage[] {
+export function parseWhatsAppWebhook(
+  rawBody: Buffer,
+): WhatsAppInboundMessage[] {
   return parseWhatsAppWebhookEvents(rawBody).messages;
 }
 
 export function isWhatsAppOptOutMessage(text: string | null): boolean {
   if (!text) return false;
-  return ["stop", "unsubscribe", "cancel", "end", "quit"].includes(text.trim().toLowerCase());
+  return ["stop", "unsubscribe", "cancel", "end", "quit"].includes(
+    text.trim().toLowerCase(),
+  );
 }
 
 export function isValidWhatsAppVerification(input: {

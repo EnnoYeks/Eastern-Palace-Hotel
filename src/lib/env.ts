@@ -51,7 +51,10 @@ const schema = z.object({
     .regex(/^v[0-9]{1,3}\.[0-9]+$/)
     .optional(),
   WHATSAPP_CONSENT_NOTICE_APPROVED: z.enum(["true", "false"]).default("false"),
-  WHATSAPP_CONSENT_NOTICE_VERSION: z.string().regex(/^[A-Za-z0-9._-]{1,40}$/).optional(),
+  WHATSAPP_CONSENT_NOTICE_VERSION: z
+    .string()
+    .regex(/^[A-Za-z0-9._-]{1,40}$/)
+    .optional(),
   R2_ACCOUNT_ID: z.string().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),
   R2_SECRET_ACCESS_KEY: z.string().optional(),

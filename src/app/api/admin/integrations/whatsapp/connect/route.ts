@@ -35,11 +35,15 @@ export async function POST(request: Request) {
   const auth = await requireStaff(request, { maxMfaAgeSeconds: 300 });
   if (!auth.staff) return auth.response;
   if (auth.staff.role !== "owner" && auth.staff.role !== "manager") {
-    return unavailable("Only hotel owners and managers can connect WhatsApp.", 403);
+    return unavailable(
+      "Only hotel owners and managers can connect WhatsApp.",
+      403,
+    );
   }
 
   const contentLength = Number(request.headers.get("content-length") || "0");
-  if (contentLength > 12_000) return unavailable("Connection request is too large.", 413);
+  if (contentLength > 12_000)
+    return unavailable("Connection request is too large.", 413);
 
   let body: unknown;
   try {
@@ -49,7 +53,10 @@ export async function POST(request: Request) {
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return unavailable("Enter a valid Meta access token and phone number ID.", 400);
+    return unavailable(
+      "Enter a valid Meta access token and phone number ID.",
+      400,
+    );
   }
 
   const apiVersion = process.env.WHATSAPP_API_VERSION;
@@ -58,7 +65,10 @@ export async function POST(request: Request) {
   const serviceKey =
     process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!apiVersion || !encryptionKey || !baseUrl || !serviceKey) {
-    return unavailable("WhatsApp connection is not configured or approved.", 503);
+    return unavailable(
+      "WhatsApp connection is not configured or approved.",
+      503,
+    );
   }
 
   try {
@@ -71,7 +81,10 @@ export async function POST(request: Request) {
       },
     );
     if (!verifyResponse.ok) {
-      return unavailable("Meta could not verify this business phone number and access token.", 422);
+      return unavailable(
+        "Meta could not verify this business phone number and access token.",
+        422,
+      );
     }
 
     const verified: unknown = await verifyResponse.json();
@@ -81,7 +94,10 @@ export async function POST(request: Request) {
       !("id" in verified) ||
       verified.id !== parsed.data.phoneNumberId
     ) {
-      return unavailable("Meta returned a different phone number identity.", 422);
+      return unavailable(
+        "Meta returned a different phone number identity.",
+        422,
+      );
     }
     const record = verified as {
       id: string;
@@ -89,17 +105,22 @@ export async function POST(request: Request) {
       display_phone_number?: unknown;
     };
     const accountLabel =
-      typeof record.verified_name === "string" && record.verified_name.length <= 120
+      typeof record.verified_name === "string" &&
+      record.verified_name.length <= 120
         ? record.verified_name
         : typeof record.display_phone_number === "string"
           ? record.display_phone_number.slice(0, 120)
           : "Verified WhatsApp Business number";
 
-    const encrypted = encryptIntegrationSecrets(auth.staff.propertyId, "whatsapp", {
-      access_token: parsed.data.accessToken,
-      phone_number_id: parsed.data.phoneNumberId,
-      api_version: apiVersion,
-    });
+    const encrypted = encryptIntegrationSecrets(
+      auth.staff.propertyId,
+      "whatsapp",
+      {
+        access_token: parsed.data.accessToken,
+        phone_number_id: parsed.data.phoneNumberId,
+        api_version: apiVersion,
+      },
+    );
 
     const saved = await fetch(
       baseUrl + "/rest/v1/rpc/complete_whatsapp_business_connection",
@@ -121,11 +142,20 @@ export async function POST(request: Request) {
       },
     );
     if (!saved.ok) {
-      return unavailable("The verified WhatsApp connection could not be saved.", 503);
+      return unavailable(
+        "The verified WhatsApp connection could not be saved.",
+        503,
+      );
     }
-    const result = (await saved.json()) as { status?: unknown; error?: unknown };
+    const result = (await saved.json()) as {
+      status?: unknown;
+      error?: unknown;
+    };
     if (result.status !== "connected" || result.error) {
-      return unavailable("The verified WhatsApp connection could not be saved.", 503);
+      return unavailable(
+        "The verified WhatsApp connection could not be saved.",
+        503,
+      );
     }
 
     return NextResponse.json(
@@ -133,6 +163,9 @@ export async function POST(request: Request) {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
-    return unavailable("WhatsApp connection verification is temporarily unavailable.", 503);
+    return unavailable(
+      "WhatsApp connection verification is temporarily unavailable.",
+      503,
+    );
   }
 }

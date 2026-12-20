@@ -182,7 +182,9 @@ export function IntegrationsConsole() {
         accountLabel?: string;
       };
       if (!response.ok) {
-        throw new Error(result.error || "WhatsApp Business could not be connected.");
+        throw new Error(
+          result.error || "WhatsApp Business could not be connected.",
+        );
       }
       setWhatsappAccessToken("");
       setWhatsappNotice(
@@ -448,10 +450,7 @@ export function IntegrationsConsole() {
                     integration.status !== "connected" &&
                     integration.status !== "disabled" ? (
                       data.connectionActions.whatsappConnectReady ? (
-                        <form
-                          className="staff-form"
-                          onSubmit={connectWhatsApp}
-                        >
+                        <form className="staff-form" onSubmit={connectWhatsApp}>
                           <label className="staff-field">
                             Meta access token
                             <input

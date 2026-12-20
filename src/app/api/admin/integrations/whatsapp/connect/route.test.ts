@@ -14,15 +14,23 @@ const owner = {
   role: "owner" as const,
 };
 
-function request(body: unknown = {
-  accessToken: "synthetic-meta-access-token-long-enough",
-  phoneNumberId: "123456789",
-}) {
-  return new Request("https://hotel.example/api/admin/integrations/whatsapp/connect", {
-    method: "POST",
-    headers: { origin: "https://hotel.example", "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
+function request(
+  body: unknown = {
+    accessToken: "synthetic-meta-access-token-long-enough",
+    phoneNumberId: "123456789",
+  },
+) {
+  return new Request(
+    "https://hotel.example/api/admin/integrations/whatsapp/connect",
+    {
+      method: "POST",
+      headers: {
+        origin: "https://hotel.example",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+    },
+  );
 }
 
 describe("POST /api/admin/integrations/whatsapp/connect", () => {
@@ -32,7 +40,10 @@ describe("POST /api/admin/integrations/whatsapp/connect", () => {
     hasSameOrigin.mockReturnValue(true);
     requireStaff.mockResolvedValue({ staff: owner });
     vi.stubEnv("WHATSAPP_API_VERSION", "v27.0");
-    vi.stubEnv("INTEGRATION_ENCRYPTION_KEY", Buffer.alloc(32, 7).toString("base64"));
+    vi.stubEnv(
+      "INTEGRATION_ENCRYPTION_KEY",
+      Buffer.alloc(32, 7).toString("base64"),
+    );
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://database.example");
     vi.stubEnv("SUPABASE_SECRET_KEY", "sb_secret_test_key");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
@@ -56,45 +67,69 @@ describe("POST /api/admin/integrations/whatsapp/connect", () => {
     requireStaff.mockResolvedValue({ staff: { ...owner, role: "reception" } });
     const response = await POST(request());
     expect(response.status).toBe(403);
-    expect(requireStaff).toHaveBeenCalledWith(expect.any(Request), { maxMfaAgeSeconds: 300 });
+    expect(requireStaff).toHaveBeenCalledWith(expect.any(Request), {
+      maxMfaAgeSeconds: 300,
+    });
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("rejects malformed credentials without calling Meta", async () => {
-    const response = await POST(request({ accessToken: "short", phoneNumberId: "bad id" }));
+    const response = await POST(
+      request({ accessToken: "short", phoneNumberId: "bad id" }),
+    );
     expect(response.status).toBe(400);
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("verifies the Meta phone identity and persists only an encrypted secret envelope", async () => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({
-        id: "123456789",
-        verified_name: "Eastern Palace",
-        display_phone_number: "+256700000000",
-      }), { status: 200, headers: { "Content-Type": "application/json" } }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ status: "connected" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: "123456789",
+            verified_name: "Eastern Palace",
+            display_phone_number: "+256700000000",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: "connected" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
     vi.stubGlobal("fetch", fetcher);
 
     const response = await POST(request());
     const payload = await response.json();
 
     expect(response.status).toBe(200);
-    expect(payload).toMatchObject({ ok: true, status: "connected", accountLabel: "Eastern Palace" });
+    expect(payload).toMatchObject({
+      ok: true,
+      status: "connected",
+      accountLabel: "Eastern Palace",
+    });
     expect(fetcher).toHaveBeenCalledTimes(2);
     const metaCall = fetcher.mock.calls[0];
     expect(String(metaCall[0])).toContain("graph.facebook.com/v27.0/123456789");
-    expect(new Headers(metaCall[1]?.headers).get("Authorization")).toBe("Bearer synthetic-meta-access-token-long-enough");
+    expect(new Headers(metaCall[1]?.headers).get("Authorization")).toBe(
+      "Bearer synthetic-meta-access-token-long-enough",
+    );
     const saveCall = fetcher.mock.calls[1];
-    expect(String(saveCall[0])).toContain("complete_whatsapp_business_connection");
+    expect(String(saveCall[0])).toContain(
+      "complete_whatsapp_business_connection",
+    );
     const savedBody = JSON.parse(String(saveCall[1]?.body));
     expect(savedBody.p_property_id).toBe(owner.propertyId);
     expect(savedBody.p_ciphertext_base64).toBeTruthy();
-    expect(savedBody.p_ciphertext_base64).not.toContain("synthetic-meta-access-token");
-    expect(saveCall[1].body).not.toContain("synthetic-meta-access-token-long-enough");
+    expect(savedBody.p_ciphertext_base64).not.toContain(
+      "synthetic-meta-access-token",
+    );
+    expect(saveCall[1].body).not.toContain(
+      "synthetic-meta-access-token-long-enough",
+    );
   });
 
   it("does not persist credentials when Meta rejects verification", async () => {
