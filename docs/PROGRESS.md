@@ -72,3 +72,12 @@ The project remains a no-cost development prototype using synthetic data only. S
 - PR #37: disabled-by-default Google Calendar sync worker — merged; no scheduler or credentials.
 - PR #38: owner/manager calendar sync enable/pause controls — merged; sync remains disabled until approved credentials and scheduling exist.
 - PR #39: WhatsApp Business Platform — open draft on `feat/whatsapp-business-platform`. Includes signed inbound webhook, private message persistence, status reconciliation, STOP opt-out, owner/manager fresh-MFA Meta account connection, encrypted token storage, consent-recording API, read-only property-scoped staff conversation viewer, and a property-scoped template registry with owner/manager-only draft registration and Meta status sync. Status changes come from the connected Meta account; no template is approved by a browser action. Full CI passed on earlier commit `62af95706979fbea2b86c36946adb7044221da73`; Prettier has succeeded on recent WhatsApp commits. Latest PR CI is action-required with no jobs created, and the immediately preceding full CI run is still progressing. Exact-head CI remains outstanding. No provider is activated and no guest messages are sent.
+
+
+### WhatsApp staff consent capture and outbound gating
+- Added `/admin/whatsapp/consent`, which fetches and displays only the exact management-approved notice text/version. It records explicit opt-in with staff identity and rejects stale notice versions.
+- Consent capture remains unavailable unless `WHATSAPP_CONSENT_NOTICE_APPROVED=true`, a valid version and exact notice text (20–2,000 characters) are configured. No default or generated notice is supplied.
+- Outbound enablement, Integrations Hub readiness and protected dispatch now require the same approved notice text/version, in addition to the existing owner controls, provider connection, approved templates and worker secrets.
+- WhatsApp notification dispatch is wired to the provider adapter only behind the deployment kill switch and database owner-control. It remains off by default.
+- Meta delivery receipts are reconciled with the notification outbox, including the early-receipt race where Meta's callback arrives before the worker persists its provider message ID.
+- Latest exact-head full CI remains outstanding. The previous full CI runner hit GitHub `action_required` without creating jobs; no production provider credentials, scheduler or live sends are configured.
