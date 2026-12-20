@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NextResponse } from "next/server";
 import { GET } from "./route";
 
 const { requireStaff } = vi.hoisted(() => ({
@@ -13,8 +14,8 @@ describe("GET /api/admin/integrations", () => {
   });
 
   it("returns the verified authentication response when staff access fails", async () => {
-    const response = new Response(
-      JSON.stringify({ error: "Sign in to continue." }),
+    const response = NextResponse.json(
+      { error: "Sign in to continue." },
       { status: 401 },
     );
     requireStaff.mockResolvedValue({ response });
