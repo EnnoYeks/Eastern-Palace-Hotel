@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 
 const schema = z.object({
   accessToken: z.string().min(20).max(4096),
-  phoneNumberId: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/),
+  phoneNumberId: z.string().regex(/^[0-9]{5,30}$/),
+  businessAccountId: z.string().regex(/^[0-9]{5,30}$/),
 });
 
 function serviceHeaders(key: string): HeadersInit {
@@ -99,6 +100,40 @@ export async function POST(request: Request) {
         422,
       );
     }
+    const businessResponse = await fetch(
+      `https://graph.facebook.com/${apiVersion}/${parsed.data.businessAccountId}/phone_numbers?fields=id&limit=100`,
+      {
+        headers: { Authorization: "Bearer " + parsed.data.accessToken },
+        cache: "no-store",
+        signal: AbortSignal.timeout(12_000),
+      },
+    );
+    if (!businessResponse.ok) {
+      return unavailable(
+        "Meta could not verify this WhatsApp Business Account.",
+        422,
+      );
+    }
+    const businessPayload: unknown = await businessResponse.json();
+    if (
+      typeof businessPayload !== "object" ||
+      businessPayload === null ||
+      !("data" in businessPayload) ||
+      !Array.isArray(businessPayload.data) ||
+      !businessPayload.data.some(
+        (item) =>
+          typeof item === "object" &&
+          item !== null &&
+          "id" in item &&
+          item.id === parsed.data.phoneNumberId,
+      )
+    ) {
+      return unavailable(
+        "The phone number does not belong to the supplied WhatsApp Business Account.",
+        422,
+      );
+    }
+
     const record = verified as {
       id: string;
       verified_name?: unknown;
@@ -118,6 +153,7 @@ export async function POST(request: Request) {
       {
         access_token: parsed.data.accessToken,
         phone_number_id: parsed.data.phoneNumberId,
+        business_account_id: parsed.data.businessAccountId,
         api_version: apiVersion,
       },
     );
@@ -133,6 +169,7 @@ export async function POST(request: Request) {
           p_property_id: auth.staff.propertyId,
           p_actor_user_id: auth.staff.userId,
           p_phone_number_id: parsed.data.phoneNumberId,
+          p_business_account_id: parsed.data.businessAccountId,
           p_account_label: accountLabel,
           p_ciphertext_base64: encrypted.ciphertextBase64,
           p_iv_base64: encrypted.ivBase64,

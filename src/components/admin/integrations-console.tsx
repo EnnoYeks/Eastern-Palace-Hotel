@@ -56,6 +56,7 @@ export function IntegrationsConsole() {
   const [connectionNotice, setConnectionNotice] = useState("");
   const [whatsappAccessToken, setWhatsappAccessToken] = useState("");
   const [whatsappPhoneNumberId, setWhatsappPhoneNumberId] = useState("");
+  const [whatsappBusinessAccountId, setWhatsappBusinessAccountId] = useState("");
   const [whatsappBusy, setWhatsappBusy] = useState(false);
   const [whatsappError, setWhatsappError] = useState("");
   const [whatsappNotice, setWhatsappNotice] = useState("");
@@ -175,6 +176,7 @@ export function IntegrationsConsole() {
         body: JSON.stringify({
           accessToken: whatsappAccessToken,
           phoneNumberId: whatsappPhoneNumberId.trim(),
+          businessAccountId: whatsappBusinessAccountId.trim(),
         }),
       });
       const result = (await response.json().catch(() => ({}))) as {
@@ -481,13 +483,29 @@ export function IntegrationsConsole() {
                               disabled={whatsappBusy}
                             />
                           </label>
+                          <label className="staff-field">
+                            WhatsApp Business Account ID
+                            <input
+                              type="text"
+                              autoComplete="off"
+                              value={whatsappBusinessAccountId}
+                              onChange={(event) =>
+                                setWhatsappBusinessAccountId(event.target.value)
+                              }
+                              pattern="[0-9]{5,30}"
+                              maxLength={30}
+                              required
+                              disabled={whatsappBusy}
+                            />
+                          </label>
                           <button
                             className="staff-outline-button integration-connect-button"
                             type="submit"
                             disabled={
                               whatsappBusy ||
                               whatsappAccessToken.length < 20 ||
-                              whatsappPhoneNumberId.trim().length < 1
+                              whatsappPhoneNumberId.trim().length < 1 ||
+                              whatsappBusinessAccountId.trim().length < 5
                             }
                           >
                             {whatsappBusy

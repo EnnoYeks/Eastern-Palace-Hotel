@@ -18,6 +18,7 @@ function request(
   body: unknown = {
     accessToken: "synthetic-meta-access-token-long-enough",
     phoneNumberId: "123456789",
+    businessAccountId: "987654321",
   },
 ) {
   return new Request(
@@ -95,6 +96,12 @@ describe("POST /api/admin/integrations/whatsapp/connect", () => {
         ),
       )
       .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: [{ id: "123456789" }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
         new Response(JSON.stringify({ status: "connected" }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
@@ -111,18 +118,24 @@ describe("POST /api/admin/integrations/whatsapp/connect", () => {
       status: "connected",
       accountLabel: "Eastern Palace",
     });
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(3);
     const metaCall = fetcher.mock.calls[0];
     expect(String(metaCall[0])).toContain("graph.facebook.com/v27.0/123456789");
     expect(new Headers(metaCall[1]?.headers).get("Authorization")).toBe(
       "Bearer synthetic-meta-access-token-long-enough",
     );
-    const saveCall = fetcher.mock.calls[1];
+    const businessCall = fetcher.mock.calls[1];
+    expect(String(businessCall[0])).toContain("graph.facebook.com/v27.0/987654321/phone_numbers");
+    expect(new Headers(businessCall[1]?.headers).get("Authorization")).toBe(
+      "Bearer synthetic-meta-access-token-long-enough",
+    );
+    const saveCall = fetcher.mock.calls[2];
     expect(String(saveCall[0])).toContain(
       "complete_whatsapp_business_connection",
     );
     const savedBody = JSON.parse(String(saveCall[1]?.body));
     expect(savedBody.p_property_id).toBe(owner.propertyId);
+    expect(savedBody.p_business_account_id).toBe("987654321");
     expect(savedBody.p_ciphertext_base64).toBeTruthy();
     expect(savedBody.p_ciphertext_base64).not.toContain(
       "synthetic-meta-access-token",
@@ -130,6 +143,16 @@ describe("POST /api/admin/integrations/whatsapp/connect", () => {
     expect(saveCall[1].body).not.toContain(
       "synthetic-meta-access-token-long-enough",
     );
+  });
+
+  it("rejects a phone number that is not attached to the supplied business account", async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: "123456789" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [{ id: "different-number" }] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetcher);
+    const response = await POST(request());
+    expect(response.status).toBe(422);
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it("does not persist credentials when Meta rejects verification", async () => {
