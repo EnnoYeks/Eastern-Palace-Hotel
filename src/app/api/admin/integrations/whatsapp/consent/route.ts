@@ -37,7 +37,8 @@ function approvedNotice() {
     !text ||
     text.length < 20 ||
     text.length > 2000
-  ) return null;
+  )
+    return null;
   return { version, text };
 }
 

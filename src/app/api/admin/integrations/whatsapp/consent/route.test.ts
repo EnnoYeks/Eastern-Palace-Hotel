@@ -39,7 +39,10 @@ describe("POST /api/admin/integrations/whatsapp/consent", () => {
     requireStaff.mockReset().mockResolvedValue({ staff });
     vi.stubEnv("WHATSAPP_CONSENT_NOTICE_APPROVED", "true");
     vi.stubEnv("WHATSAPP_CONSENT_NOTICE_VERSION", "hotel-wa-v1");
-    vi.stubEnv("WHATSAPP_CONSENT_NOTICE_TEXT", "Synthetic approved notice text for unit tests only.");
+    vi.stubEnv(
+      "WHATSAPP_CONSENT_NOTICE_TEXT",
+      "Synthetic approved notice text for unit tests only.",
+    );
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
     vi.stubEnv("SUPABASE_SECRET_KEY", "sb_secret_synthetic");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
@@ -52,7 +55,11 @@ describe("POST /api/admin/integrations/whatsapp/consent", () => {
   });
 
   it("returns only the exact approved notice and version to staff", async () => {
-    const response = await GET(new Request("https://hotel.example/api/admin/integrations/whatsapp/consent"));
+    const response = await GET(
+      new Request(
+        "https://hotel.example/api/admin/integrations/whatsapp/consent",
+      ),
+    );
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       notice: "Synthetic approved notice text for unit tests only.",
@@ -63,7 +70,11 @@ describe("POST /api/admin/integrations/whatsapp/consent", () => {
 
   it("fails closed when no approved notice text exists", async () => {
     vi.stubEnv("WHATSAPP_CONSENT_NOTICE_TEXT", "");
-    const response = await GET(new Request("https://hotel.example/api/admin/integrations/whatsapp/consent"));
+    const response = await GET(
+      new Request(
+        "https://hotel.example/api/admin/integrations/whatsapp/consent",
+      ),
+    );
     expect(response.status).toBe(503);
     expect(fetch).not.toHaveBeenCalled();
   });
