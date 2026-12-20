@@ -20,9 +20,9 @@ function jsonError(message: string, status: number, retryAfter?: number) {
 function getClientIp(request: Request): string {
   const headers = request.headers;
   return (
-    headers.get("cf-connecting-ip") ||
+    headers.get("cf-connecting-ip")?.slice(0, 128) ||
     headers.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 128) ||
-    headers.get("x-real-ip") ||
+    headers.get("x-real-ip")?.slice(0, 128) ||
     "unknown"
   );
 }
@@ -221,6 +221,9 @@ export async function POST(request: Request) {
       quoteStatus?: string;
     };
 
+    if (result.error === "invalid_request") {
+      return jsonError("Check the request details and try again.", 400);
+    }
     if (result.error === "rate_limited") {
       return jsonError(
         "Too many requests. Please wait before trying again.",
