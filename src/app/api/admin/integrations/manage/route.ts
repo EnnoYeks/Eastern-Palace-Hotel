@@ -7,7 +7,18 @@ export const dynamic = "force-dynamic";
 
 const schema = z.object({
   providerKey: z.enum(["email", "whatsapp", "google_calendar"]),
-  action: z.enum(["disable", "disconnect"]),
+  action: z.enum(["disable", "disconnect", "enable_sync", "disable_sync"]),
+}).superRefine((value, context) => {
+  if (
+    (value.action === "enable_sync" || value.action === "disable_sync") &&
+    value.providerKey !== "google_calendar"
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["providerKey"],
+      message: "Calendar sync actions are only valid for Google Calendar.",
+    });
+  }
 });
 
 function serviceHeaders(key: string): HeadersInit {
@@ -101,6 +112,12 @@ export async function POST(request: Request) {
         { status: 409, headers: { "Cache-Control": "no-store" } },
       );
     }
+    if (result.error === "credential_missing") {
+      return NextResponse.json(
+        { error: "The encrypted Google Calendar credentials are missing. Reconnect the account first." },
+        { status: 409, headers: { "Cache-Control": "no-store" } },
+      );
+    }
     if (result.error === "forbidden") {
       return NextResponse.json(
         { error: "Your management permissions could not be verified." },
@@ -118,7 +135,11 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { ok: true, status: result.status },
+      {
+        ok: true,
+        status: result.status,
+        syncEnabled: result.sync_enabled === true,
+      },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
