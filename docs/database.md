@@ -52,6 +52,22 @@ pending_blocks_inventory remains false until management approves whether pending
 ### Path 1: deferred
 When approved, the operation must execute atomically in PostgreSQL: expire stale holds, lock/select a candidate room, create a 10–15 minute held allocation, and rely on the exclusion constraint as the final concurrency guard.
 
+## Guest reservation request implementation
+
+The first Path 2 backend slice is implemented in the guest-request migration and Next.js route handlers:
+
+- `POST /api/reservations/requests` validates dates, guest counts, contact details and room-category UUIDs with Zod, requires a same-origin request and a valid Cloudflare Turnstile result, and sends the mutation to one PostgreSQL transaction.
+- The transaction checks that the requested room type is active and can accommodate the submitted guest count. It rejects past dates, stays longer than 365 nights, and any property configuration that enables pending-inventory blocking before that behavior is implemented.
+- The transaction creates the guest, pending reservation, append-only event and idempotency response together. No physical room is assigned and no inventory is held.
+- Idempotency keys are client-generated UUID v4 values; only their SHA-256 hashes are stored for 24 hours. A retry returns the original response rather than creating another reservation.
+- The database rate limiter allows five requests per keyed IP fingerprint per 15-minute window. Raw IP addresses are not persisted; expired fingerprints are opportunistically removed after one day.
+- Guest status tokens are deterministically derived with HMAC from the property and idempotency key, so safe retries reproduce the same token. Only the SHA-256 token hash is stored. The raw token is returned in a URL fragment, not a query string, and expires 24 hours after checkout in the property's Africa/Kampala timezone.
+- `POST /api/reservations/status` accepts the token and returns only the public reference, status and stay dates. It does not return guest contact details.
+- The server prefers a Supabase `sb_secret_*` key and sends it on the `apikey` header only; the legacy service-role JWT is supported as a migration fallback. Neither key is exposed to the browser.
+- Until approved rates and currency are configured, the reservation stores a `pending_management_quote` snapshot and a null currency code. No price is displayed or inferred.
+
+The endpoints remain disabled until `RESERVATION_PROPERTY_ID`, Supabase server credentials, Turnstile keys, `GUEST_REQUEST_SECRET` (at least 32 characters), and an active room type are configured. The guest-facing form, status-page UI, staff request inbox/actions, notifications, and expiry/reminder worker are not yet implemented. This backend slice is not a live booking service.
+
 ## Double-booking protection
 Enable btree_gist. Enforce CHECK (status NOT IN ('held','confirmed') OR room_id IS NOT NULL) on stay_allocations. Add a GiST exclusion constraint on equal room_id and overlapping stay_range, limited to non-null rooms with status held or confirmed. Add property/date indexes and a concurrency test proving only one overlapping confirmation succeeds. Pending category-level requests do not participate unless management explicitly enables inventory blocking and a physical allocation is created.
 
