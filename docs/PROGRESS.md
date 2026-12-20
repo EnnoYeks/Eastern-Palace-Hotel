@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Current status
 
-**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and owner/manager Integrations Hub are merged. PRs #1–#38 are merged. WhatsApp Business Platform work is in draft PR #39 on `feat/whatsapp-business-platform`. The branch now includes signed inbound webhooks, private inbox persistence, delivery-status reconciliation, STOP opt-out, owner/manager Meta connection, encrypted token storage, an approval-gated consent-recording API, a property-scoped staff conversation viewer, and a template registry that accepts draft metadata without granting approval.
+**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and owner/manager Integrations Hub are merged. PRs #1–#38 are merged. WhatsApp Business Platform work is in draft PR #39 on `feat/whatsapp-business-platform`. The branch now includes signed inbound webhooks, private inbox persistence, delivery-status reconciliation, STOP opt-out, owner/manager Meta connection, encrypted token storage, an approval-gated consent-recording API, a property-scoped staff conversation viewer, and a template registry UI/API that accepts draft metadata without granting approval.
 
 The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open. No hotel operational facts, production services, provider credentials, real guest data, paid plans or domain purchases are authorised.
 
