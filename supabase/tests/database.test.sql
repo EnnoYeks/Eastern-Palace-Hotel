@@ -330,19 +330,19 @@ select ok(
   'anonymous clients cannot read notification delivery records'
 );
 select ok(
-  to_regprocedure('public.claim_notification_deliveries(integer)') is not null,
+  to_regprocedure('public.claim_notification_deliveries(integer,text[])') is not null,
   'notification worker claim function exists'
 );
 select ok(
-  not has_function_privilege('anon', 'public.claim_notification_deliveries(integer)', 'EXECUTE'),
+  not has_function_privilege('anon', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
   'anonymous clients cannot claim notification deliveries'
 );
 select ok(
-  not has_function_privilege('authenticated', 'public.claim_notification_deliveries(integer)', 'EXECUTE'),
+  not has_function_privilege('authenticated', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
   'browser-authenticated clients cannot claim notification deliveries'
 );
 select ok(
-  has_function_privilege('service_role', 'public.claim_notification_deliveries(integer)', 'EXECUTE'),
+  has_function_privilege('service_role', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
   'only the server service role can claim notification deliveries'
 );
 select ok(
@@ -411,7 +411,7 @@ select ok(
 );
 select ok(
   position('skip locked' in lower(pg_get_functiondef(
-    'public.claim_notification_deliveries(integer)'::regprocedure
+    'public.claim_notification_deliveries(integer,text[])'::regprocedure
   ))) > 0,
   'notification claims use skip-locked row leasing for concurrent workers'
 );
@@ -441,7 +441,7 @@ select ok(
   'notification claim function requires an explicit channel allowlist'
 );
 select ok(
-  to_regprocedure('public.claim_notification_deliveries(integer)') is null,
+  to_regprocedure('public.claim_notification_deliveries(integer,text[])') is null,
   'the unfiltered notification claim function has been removed'
 );
 select ok(
@@ -457,7 +457,7 @@ select ok(
   'only the server service role can claim channel-scoped notification deliveries'
 );
 select ok(
-  position('channel = any (p_channels)' in lower(pg_get_functiondef(
+  position('= any(p_channels)' in lower(pg_get_functiondef(
     'public.claim_notification_deliveries(integer,text[])'::regprocedure
   ))) > 0,
   'the claim query filters eligible deliveries inside the database transaction'
