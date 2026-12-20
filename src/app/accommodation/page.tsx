@@ -19,6 +19,9 @@ export default function AccommodationPage() {
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
         <GuestReservationForm
           turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          privacyNoticeApproved={
+            process.env.GUEST_PRIVACY_NOTICE_APPROVED === "true"
+          }
         />
         <aside className="space-y-5 lg:sticky lg:top-8">
           <div className="ui-surface p-6">
