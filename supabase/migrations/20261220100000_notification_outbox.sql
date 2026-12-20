@@ -224,6 +224,7 @@ declare
   v_status text;
 begin
   if p_delivery_id is null or p_lock_token is null
+    or p_outcome is null
     or p_outcome not in ('delivered', 'retry', 'suppressed', 'dead')
     or (p_provider_message_id is not null and length(p_provider_message_id) > 200)
     or (p_error_code is not null and p_error_code !~ '^[a-z0-9_.-]{1,80}$')
