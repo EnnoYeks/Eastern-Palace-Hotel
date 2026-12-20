@@ -154,7 +154,11 @@ begin
     or p_lock_token is null
     or p_outcome is null
     or p_outcome not in ('synced', 'retry', 'cancelled', 'dead')
-    or (p_provider_event_id is not null and p_provider_event_id !~ '^[a-z0-9_-]{1,200}
+    or (p_provider_event_id is not null and (
+      length(p_provider_event_id) > 200
+      or p_provider_event_id !~ '^[a-z0-9_-]+'
+      or p_provider_event_id ~ '[^a-z0-9_-]'
+    ))
     or (p_error_code is not null and p_error_code !~ '^[a-z0-9_.-]{1,80}$')
     or (p_outcome = 'retry' and (
       p_retry_at is null
