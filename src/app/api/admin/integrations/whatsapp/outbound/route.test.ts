@@ -36,6 +36,10 @@ describe("WhatsApp outbound management", () => {
     vi.stubEnv("WHATSAPP_OUTBOUND_ENABLED", "false");
     vi.stubEnv("WHATSAPP_CONSENT_NOTICE_APPROVED", "false");
     vi.stubEnv("WHATSAPP_CONSENT_NOTICE_VERSION", "");
+    vi.stubEnv("NOTIFICATION_WORKER_ENABLED", "false");
+    vi.stubEnv("NOTIFICATION_WORKER_SECRET", "");
+    vi.stubEnv("WHATSAPP_API_VERSION", "v27.0");
+    vi.stubEnv("INTEGRATION_ENCRYPTION_KEY", Buffer.alloc(32, 7).toString("base64"));
     vi.stubGlobal("fetch", vi.fn());
   });
   afterEach(() => {
@@ -74,6 +78,8 @@ describe("WhatsApp outbound management", () => {
     vi.stubEnv("WHATSAPP_OUTBOUND_ENABLED", "true");
     vi.stubEnv("WHATSAPP_CONSENT_NOTICE_APPROVED", "true");
     vi.stubEnv("WHATSAPP_CONSENT_NOTICE_VERSION", "hotel-privacy-v1");
+    vi.stubEnv("NOTIFICATION_WORKER_ENABLED", "true");
+    vi.stubEnv("NOTIFICATION_WORKER_SECRET", "s".repeat(32));
     vi.mocked(fetch).mockResolvedValueOnce(
       new Response(JSON.stringify({ status: "updated", enabled: true }), {
         status: 200,

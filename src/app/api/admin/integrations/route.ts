@@ -311,6 +311,9 @@ export async function GET(request: Request) {
       process.env.WHATSAPP_OUTBOUND_ENABLED === "true" &&
       process.env.WHATSAPP_CONSENT_NOTICE_APPROVED === "true" &&
       Boolean(process.env.WHATSAPP_CONSENT_NOTICE_VERSION) &&
+      process.env.NOTIFICATION_WORKER_ENABLED === "true" &&
+      Boolean(process.env.NOTIFICATION_WORKER_SECRET) &&
+      whatsappConnectReady() &&
       registry.get("whatsapp")?.status === "connected" &&
       approvedTemplates.length > 0;
 
@@ -339,10 +342,10 @@ export async function GET(request: Request) {
         role: auth.staff.role,
         notificationEngine: {
           status: "foundation_ready",
-          adapterCount: 0,
-          dispatchEnabled: false,
+          adapterCount: whatsappOutboundEnabled && whatsappOutboundReady ? 1 : 0,
+          dispatchEnabled: process.env.NOTIFICATION_WORKER_ENABLED === "true",
           message:
-            "The durable notification queue is in place. No delivery adapters or scheduler are active.",
+            "The durable notification queue is in place. WhatsApp delivery requires the deployment kill switch, owner control and consent checks; no scheduler is active.",
         },
         integrations,
         auditEvents,
