@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(146);
+select plan(150);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1019,6 +1019,50 @@ select ok(
     'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
   ))) > 0,
   'disabling or disconnecting a provider disables calendar projection'
+);
+
+select ok(
+  to_regprocedure('public.mark_google_calendar_connection_error(uuid,text)') is not null,
+  'Google Calendar worker can mark a provider connection as requiring attention'
+);
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.mark_google_calendar_connection_error(uuid,text)',
+    'EXECUTE'
+  )
+  and not has_function_privilege(
+    'authenticated',
+    'public.mark_google_calendar_connection_error(uuid,text)',
+    'EXECUTE'
+  )
+  and has_function_privilege(
+    'service_role',
+    'public.mark_google_calendar_connection_error(uuid,text)',
+    'EXECUTE'
+  ),
+  'only the server service role can record Google Calendar worker failures'
+);
+select ok(
+  position('status = ''error''' in lower(pg_get_functiondef(
+    'public.mark_google_calendar_connection_error(uuid,text)'::regprocedure
+  ))) > 0
+  and position('sync_enabled = false' in lower(pg_get_functiondef(
+    'public.mark_google_calendar_connection_error(uuid,text)'::regprocedure
+  ))) > 0
+  and position('last_error_code' in lower(pg_get_functiondef(
+    'public.mark_google_calendar_connection_error(uuid,text)'::regprocedure
+  ))) > 0,
+  'terminal provider errors disable projection and mark the connection for attention'
+);
+select ok(
+  position('integration_audit_events' in pg_get_functiondef(
+    'public.mark_google_calendar_connection_error(uuid,text)'::regprocedure
+  )) > 0
+  and position('safe_error_code' in pg_get_functiondef(
+    'public.mark_google_calendar_connection_error(uuid,text)'::regprocedure
+  )) > 0,
+  'terminal provider errors append a safe integration audit event'
 );
 
 select * from finish();
