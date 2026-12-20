@@ -14,9 +14,9 @@ Last updated: 2026-12-20
 | Stage 2 design system | MERGED | PRs #7–#9 merged; automated checks passed on PR #8 final head. Manual accessibility, visual and real-device performance checks remain open. |
 | Stage 2 responsive primitives and homepage adoption | MERGED | PR #8 merged as `6297bacc`. Responsive navigation, status notice, skeleton, homepage adoption and mobile navigation E2E coverage are in main. |
 | Stage 3 public pages | MERGED | PR #10 merged as `c60418aa7fd3befe3caef1ecb51c13a72cc829fe`; public route shells and shared layout are in main. Manual accessibility, visual and real-device performance checks remain open. |
-| Stage 4 database contract | IMPLEMENTED BUT UNTESTED | `docs/database.md` records the property-scoped schema, reservation lifecycle, RLS, pricing and DB test requirements from Master Brief v2. Documentation only; no SQL migration has been generated or applied. |
-| Stage 4 SQL migrations | BLOCKED | Supabase CLI is not installed in the available runtime and outbound network access is unavailable; no migration has been generated or applied. No Eastern Palace Hotel Supabase project exists. |
-| Stage 4 pricing engine | IMPLEMENTED — CI PENDING | Pure decimal-safe quote calculator and unit tests added on `feat/stage-4-pricing-engine`. No rates, taxes or service charges are activated or assumed; CI verification is pending. |
+| Stage 4 database contract | IMPLEMENTED BUT UNTESTED | `docs/database.md` records the property-scoped schema, reservation lifecycle, RLS, pricing and DB test requirements from Master Brief v2. |
+| Stage 4 SQL migrations | IMPLEMENTED — PG TAP ASSERTION FIXED; CI RERUN PENDING | CI now validates Supabase config, starts the local stack and applies the core migration. The first pgTAP run exposed an unsupported `has_constraint()` function; PR #13 now checks `pg_constraint` directly with pgTAP `ok()`. Rerun and pass all checks before merge. |
+| Stage 4 pricing engine | MERGED | PR #12 merged after all 13 CI steps passed. Pure decimal-safe quote calculator and unit tests; no rates, taxes or service charges are activated or assumed. |
 | PR #8 automated verification | PASSED | Clean install, Supabase config validation, Prettier, lint, TypeScript, unit tests, Playwright E2E and production build all passed on the final PR head. |
 | Dependency lockfile | BLOCKED | CI still generates a temporary lockfile; commit and review a package-lock.json before relying on reproducible dependency resolution. |
 | Accessibility | PARTIALLY IMPLEMENTED | Focus styles, labels, semantic navigation, reduced-motion handling and mobile menu coverage exist. Automated WCAG/axe and manual assistive-technology checks remain outstanding. |
@@ -39,11 +39,10 @@ Last updated: 2026-12-20
 
 ## Next actions
 
-1. Generate the Stage 4 migration with `supabase migration new` in a local Supabase CLI workspace.
-2. Implement the property-scoped core schema, safe defaults, RLS and double-booking exclusion constraint.
-3. Add pgTAP/SQL tests for RLS, property isolation, checkout-exclusive dates, idempotency and allocation concurrency.
-4. Generate TypeScript database types and run local DB tests, lint, typecheck, unit tests, E2E and build.
-5. Keep management-dependent decisions and the Stage 0 exit gate open.
+1. Rerun GitHub Actions after replacing the unsupported pgTAP assertion; verify migration and all database tests before merge.
+2. Expand database tests to cover property isolation, checkout-exclusive dates, idempotency and allocation concurrency.
+3. Generate TypeScript database types and integrate server-side data access after the schema is verified.
+4. Keep management-dependent decisions and the Stage 0 exit gate open.
 
 ## Pull request history
 
@@ -53,5 +52,5 @@ Last updated: 2026-12-20
 - PR #7: Stage 2 design-system foundations — merged; all CI checks passed.
 - PR #8: responsive primitives, homepage adoption and mobile navigation E2E coverage — merged; final CI passed all 13 workflow steps.
 - PR #10: Stage 3 public website — merged.
-- Stage 4: database contract and boundary ADR on `feat/stage-4-database-foundation`; SQL implementation is not yet claimed.
-- Stage 4 pricing engine: `feat/stage-4-pricing-engine`; pure calculation and unit tests added; CI pending.
+- PR #12: deterministic Stage 4 pricing engine — merged after all 13 CI steps passed.
+- PR #13: Stage 4 core database schema and pgTAP CI — open; local Supabase startup and migration now pass; unsupported pgTAP assertion corrected; rerun pending.

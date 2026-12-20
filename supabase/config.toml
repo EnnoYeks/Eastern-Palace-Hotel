@@ -26,9 +26,7 @@ additional_redirect_urls = ["http://localhost:3000/**"]
 jwt_expiry = 3600
 
 [local_smtp]
-enabled = true
-port = 54324
-smtp_port = 54325
+enabled = false
 
 [storage]
 enabled = true
