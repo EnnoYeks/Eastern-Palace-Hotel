@@ -79,7 +79,11 @@ describe("dispatchNotificationBatch", () => {
 
     const result = await dispatchNotificationBatch({
       store,
-      adapters: { email: { send: async () => ({ kind: "retry", errorCode: "timeout" }) } },
+      adapters: {
+        email: {
+          send: async () => ({ kind: "retry", errorCode: "timeout" }),
+        },
+      },
       now: () => now,
       random: () => 0.5,
     });
@@ -101,7 +105,11 @@ describe("dispatchNotificationBatch", () => {
 
     const result = await dispatchNotificationBatch({
       store,
-      adapters: { email: { send: async () => ({ kind: "retry", errorCode: "timeout" }) } },
+      adapters: {
+        email: {
+          send: async () => ({ kind: "retry", errorCode: "timeout" }),
+        },
+      },
     });
 
     expect(finish).toHaveBeenCalledWith(
@@ -128,7 +136,10 @@ describe("dispatchNotificationBatch", () => {
     });
 
     expect(finish).toHaveBeenCalledWith(
-      expect.objectContaining({ outcome: "retry", errorCode: "provider_unavailable" }),
+      expect.objectContaining({
+        outcome: "retry",
+        errorCode: "provider_unavailable",
+      }),
     );
     expect(result.retried).toBe(1);
   });
