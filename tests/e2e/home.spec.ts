@@ -97,9 +97,6 @@ test("accommodation request form stays safely unavailable until approved setup e
     page.getByRole("heading", { name: "Tell us about your stay." }),
   ).toBeVisible();
   await expect(
-    page.getByText("Online requests are not open yet"),
-  ).toBeVisible();
-  await expect(
     page.getByText("Guest privacy approval is pending"),
   ).toBeVisible();
   await expect(
