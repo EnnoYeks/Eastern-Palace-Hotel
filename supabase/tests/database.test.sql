@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(72);
+select plan(81);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -330,19 +330,19 @@ select ok(
   'anonymous clients cannot read notification delivery records'
 );
 select ok(
-  to_regprocedure('public.claim_notification_deliveries(integer)') is not null,
+  to_regprocedure('public.claim_notification_deliveries(integer,text[])') is not null,
   'notification worker claim function exists'
 );
 select ok(
-  not has_function_privilege('anon', 'public.claim_notification_deliveries(integer)', 'EXECUTE'),
+  not has_function_privilege('anon', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
   'anonymous clients cannot claim notification deliveries'
 );
 select ok(
-  not has_function_privilege('authenticated', 'public.claim_notification_deliveries(integer)', 'EXECUTE'),
+  not has_function_privilege('authenticated', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
   'browser-authenticated clients cannot claim notification deliveries'
 );
 select ok(
-  has_function_privilege('service_role', 'public.claim_notification_deliveries(integer)', 'EXECUTE'),
+  has_function_privilege('service_role', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
   'only the server service role can claim notification deliveries'
 );
 select ok(
@@ -411,7 +411,7 @@ select ok(
 );
 select ok(
   position('skip locked' in lower(pg_get_functiondef(
-    'public.claim_notification_deliveries(integer)'::regprocedure
+    'public.claim_notification_deliveries(integer,text[])'::regprocedure
   ))) > 0,
   'notification claims use skip-locked row leasing for concurrent workers'
 );
@@ -433,6 +433,82 @@ select ok(
       and position('lock_token is null' in lower(pg_get_constraintdef(oid))) > 0
   ),
   'delivery lease columns cannot remain partially populated'
+);
+
+
+select ok(
+  to_regprocedure('public.claim_notification_deliveries(integer,text[])') is not null,
+  'notification claim function requires an explicit channel allowlist'
+);
+select ok(
+  to_regprocedure('public.claim_notification_deliveries(integer)') is null,
+  'the unfiltered notification claim function has been removed'
+);
+select ok(
+  not has_function_privilege('anon', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
+  'anonymous clients cannot claim channel-scoped notification deliveries'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
+  'browser-authenticated clients cannot claim channel-scoped notification deliveries'
+);
+select ok(
+  has_function_privilege('service_role', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
+  'only the server service role can claim channel-scoped notification deliveries'
+);
+select ok(
+  position('p_channels' in lower(pg_get_functiondef(
+    'public.claim_notification_deliveries(integer,text[])'::regprocedure
+  ))) > 0,
+  'the claim query filters eligible deliveries inside the database transaction'
+);
+select ok(
+  position('cardinality(p_channels)' in lower(pg_get_functiondef(
+    'public.claim_notification_deliveries(integer,text[])'::regprocedure
+  ))) > 0,
+  'the claim function rejects empty, oversized or malformed channel allowlists'
+);
+
+
+insert into public.notification_outbox (
+  id, property_id, source_type, source_id, event_type
+) values (
+  '00000000-0000-4000-8000-000000000010',
+  '00000000-0000-4000-8000-000000000001',
+  'enquiry',
+  '00000000-0000-4000-8000-000000000011',
+  'enquiry_received'
+);
+insert into public.notification_deliveries (
+  id, property_id, outbox_id, channel, template_key
+) values
+  ('00000000-0000-4000-8000-000000000012',
+   '00000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000010',
+   'email', 'test_email_delivery'),
+  ('00000000-0000-4000-8000-000000000013',
+   '00000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000010',
+   'whatsapp', 'test_whatsapp_delivery'),
+  ('00000000-0000-4000-8000-000000000014',
+   '00000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000010',
+   'staff', 'test_staff_delivery');
+
+set local role service_role;
+select is(
+  (select count(*)::bigint
+   from public.claim_notification_deliveries(10, array['email']::text[])
+   where id = '00000000-0000-4000-8000-000000000012'),
+  1::bigint,
+  'claiming the email channel leases the fixture email delivery'
+);
+reset role;
+select is(
+  (select status from public.notification_deliveries
+   where id = '00000000-0000-4000-8000-000000000013'),
+  'queued',
+  'disabled WhatsApp delivery remains queued and unleased'
 );
 
 select * from finish();
