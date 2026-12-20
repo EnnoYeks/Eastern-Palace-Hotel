@@ -1,0 +1,28 @@
+name: Temporary secret vault formatter
+on:
+  push:
+    branches:
+      - feat/integration-secret-vault
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/integration-secret-vault
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npx prettier --write src/lib/env.ts src/lib/env.test.ts src/lib/integrations/secret-vault.ts src/lib/integrations/secret-vault.test.ts
+      - name: Commit formatting and remove temporary workflow
+        run: |
+          rm .github/workflows/format-integrations.yml
+          git config user.name "Enno Yeks"
+          git config user.email "ennoyeks@gmail.com"
+          git add src/lib/env.ts src/lib/env.test.ts src/lib/integrations/secret-vault.ts src/lib/integrations/secret-vault.test.ts .github/workflows/format-integrations.yml
+          git commit -m "Format integration secret vault"
+          git push origin HEAD:feat/integration-secret-vault
