@@ -27,6 +27,13 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Validate local Supabase configuration
         run: npm run supabase:config:validate
+      - name: Start local Supabase stack
+        run: npm run supabase:start
+      - name: Run database contract tests
+        run: npx supabase test db
+      - name: Stop local Supabase stack
+        if: always()
+        run: npx supabase stop --no-backup
       - name: Format check
         run: npm run format:check
       - name: Lint
