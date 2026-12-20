@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(72);
+select plan(79);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -433,6 +433,40 @@ select ok(
       and position('lock_token is null' in lower(pg_get_constraintdef(oid))) > 0
   ),
   'delivery lease columns cannot remain partially populated'
+);
+
+
+select ok(
+  to_regprocedure('public.claim_notification_deliveries(integer,text[])') is not null,
+  'notification claim function requires an explicit channel allowlist'
+);
+select ok(
+  to_regprocedure('public.claim_notification_deliveries(integer)') is null,
+  'the unfiltered notification claim function has been removed'
+);
+select ok(
+  not has_function_privilege('anon', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
+  'anonymous clients cannot claim channel-scoped notification deliveries'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
+  'browser-authenticated clients cannot claim channel-scoped notification deliveries'
+);
+select ok(
+  has_function_privilege('service_role', 'public.claim_notification_deliveries(integer,text[])', 'EXECUTE'),
+  'only the server service role can claim channel-scoped notification deliveries'
+);
+select ok(
+  position('channel = any (p_channels)' in lower(pg_get_functiondef(
+    'public.claim_notification_deliveries(integer,text[])'::regprocedure
+  ))) > 0,
+  'the claim query filters eligible deliveries inside the database transaction'
+);
+select ok(
+  position('cardinality(p_channels)' in lower(pg_get_functiondef(
+    'public.claim_notification_deliveries(integer,text[])'::regprocedure
+  ))) > 0,
+  'the claim function rejects empty, oversized or malformed channel allowlists'
 );
 
 select * from finish();
