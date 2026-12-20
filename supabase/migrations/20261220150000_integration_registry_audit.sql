@@ -55,7 +55,6 @@ create table public.integration_audit_events (
   metadata jsonb not null default '{}'::jsonb
     check (
       jsonb_typeof(metadata) = 'object'
-      and jsonb_object_length(metadata) <= 10
       and octet_length(metadata::text) <= 2048
     ),
   created_at timestamptz not null default now()
