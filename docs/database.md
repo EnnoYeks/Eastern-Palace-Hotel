@@ -68,6 +68,22 @@ The first Path 2 backend slice is implemented in the guest-request migration and
 
 The endpoints remain disabled until `RESERVATION_PROPERTY_ID`, Supabase server credentials, Turnstile keys, `GUEST_REQUEST_SECRET` (at least 32 characters), and an active room type are configured. The guest-facing form, status-page UI, staff request inbox/actions, notifications, and expiry/reminder worker are not yet implemented. This backend slice is not a live booking service.
 
+## Staff reservation inbox and decisions
+
+The staff request workflow is server-mediated and property-scoped:
+
+- Staff access tokens are verified against Supabase Auth before their subject is trusted. Membership is loaded from the server-only staff-role table, never from user-editable auth metadata.
+- Owner and manager sessions must carry the verified `aal2` assurance claim. Reception may process requests at the configured staff assurance level; content editors have no reservation-inbox access.
+- The inbox returns only the guest contact and reservation fields needed for reception work. Every query is constrained to the configured property and responses are non-cacheable.
+- Room candidates are calculated against active rooms, room blocks and held/confirmed allocations for the exact requested stay. This is an advisory snapshot only; the final write always rechecks.
+- Acceptance requires a physical room of the requested active category. The reservation status change, confirmed stay allocation, append-only event and audit log are committed in one PostgreSQL transaction.
+- The exclusion constraint remains the final concurrent-allocation guard. A conflict returns a recoverable conflict response rather than confirming a second guest.
+- Decline and alternative-offer actions move the request to `not_available`; the event history distinguishes `staff_declined` from `alternative_offered`. Alternative text is recorded for staff follow-up and is not represented as a guest notification.
+- Staff mutations require an idempotency key bound to the normalized action payload. A repeated identical action returns its original result; key reuse with different details is rejected.
+- The transaction independently checks that the actor has an owner, manager or reception role for the same property. The API also verifies the signed staff session and owner/manager MFA assurance.
+
+The staff API is not a complete admin console. Staff sign-in/MFA enrollment UI, inbox presentation, guest notification delivery and operational expiry/reminder processing remain separate work. No hosted Supabase project or staff accounts are provisioned.
+
 ## Double-booking protection
 Enable btree_gist. Enforce CHECK (status NOT IN ('held','confirmed') OR room_id IS NOT NULL) on stay_allocations. Add a GiST exclusion constraint on equal room_id and overlapping stay_range, limited to non-null rooms with status held or confirmed. Add property/date indexes and a concurrency test proving only one overlapping confirmation succeeds. Pending category-level requests do not participate unless management explicitly enables inventory blocking and a physical allocation is created.
 
