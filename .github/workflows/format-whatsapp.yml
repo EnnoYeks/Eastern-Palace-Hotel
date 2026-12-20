@@ -30,7 +30,9 @@ jobs:
           src/app/api/admin/integrations/whatsapp/connect/route.test.ts
           src/app/api/admin/integrations/whatsapp/connect/route.ts
           src/app/api/admin/integrations/whatsapp/consent/route.test.ts
-          src/app/api/admin/integrations/whatsapp/consent/route.ts
+          src/app/api/admin/integrations/whatsapp/consent/route.ts src/app/admin/whatsapp/consent/page.tsx src/components/admin/whatsapp-consent.tsx
+          src/app/admin/whatsapp/consent/page.tsx
+          src/components/admin/whatsapp-consent.tsx
           src/app/api/webhooks/whatsapp/route.test.ts
           src/app/api/webhooks/whatsapp/route.ts
           src/app/admin/integrations/page.tsx

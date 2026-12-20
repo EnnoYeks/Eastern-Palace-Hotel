@@ -164,6 +164,12 @@ export function WhatsAppTemplates() {
             </Link>
             <Link
               className="ui-button ui-button-secondary"
+              href="/admin/whatsapp/consent"
+            >
+              Consent capture
+            </Link>
+            <Link
+              className="ui-button ui-button-secondary"
               href="/admin/integrations"
             >
               Integrations

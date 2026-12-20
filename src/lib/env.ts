@@ -8,6 +8,10 @@ const optionalSecret = z.preprocess(
   (value) => (value === "" ? undefined : value),
   z.string().min(32).optional(),
 );
+const optionalText = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.string().trim().min(20).max(2000).optional(),
+);
 const optionalEncryptionKey = z.preprocess(
   (value) => (value === "" ? undefined : value),
   z
@@ -52,6 +56,7 @@ const schema = z.object({
     .regex(/^v[0-9]{1,3}\.[0-9]+$/)
     .optional(),
   WHATSAPP_CONSENT_NOTICE_APPROVED: z.enum(["true", "false"]).default("false"),
+  WHATSAPP_CONSENT_NOTICE_TEXT: optionalText,
   WHATSAPP_CONSENT_NOTICE_VERSION: z
     .string()
     .regex(/^[A-Za-z0-9._-]{1,40}$/)

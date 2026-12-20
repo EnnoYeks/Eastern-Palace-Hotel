@@ -107,12 +107,14 @@ export function WhatsAppInbox() {
               webhook.
             </p>
           </div>
-          <Link
-            className="ui-button ui-button-secondary"
-            href="/admin/integrations"
-          >
-            Integrations
-          </Link>
+          <nav aria-label="WhatsApp administration">
+            <Link className="ui-button ui-button-secondary" href="/admin/whatsapp/consent">
+              Record consent
+            </Link>
+            <Link className="ui-button ui-button-secondary" href="/admin/integrations">
+              Integrations
+            </Link>
+          </nav>
         </header>
         <div className="wa-inbox-grid">
           <section className="wa-conversation-list" aria-label="Conversations">

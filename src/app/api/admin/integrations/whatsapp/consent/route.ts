@@ -27,6 +27,36 @@ function failure(message: string, status: number) {
   );
 }
 
+function approvedNotice() {
+  const version = process.env.WHATSAPP_CONSENT_NOTICE_VERSION;
+  const text = process.env.WHATSAPP_CONSENT_NOTICE_TEXT?.trim();
+  if (
+    process.env.WHATSAPP_CONSENT_NOTICE_APPROVED !== "true" ||
+    !version ||
+    !/^[A-Za-z0-9._-]{1,40}$/.test(version) ||
+    !text ||
+    text.length < 20 ||
+    text.length > 2000
+  ) return null;
+  return { version, text };
+}
+
+export async function GET(request: Request) {
+  const auth = await requireStaff(request);
+  if (!auth.staff) return auth.response;
+  const notice = approvedNotice();
+  if (!notice) {
+    return failure(
+      "The hotel has not supplied and approved the WhatsApp consent notice.",
+      503,
+    );
+  }
+  return NextResponse.json(
+    { notice: notice.text, version: notice.version },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
 export async function POST(request: Request) {
   if (!hasSameOrigin(request))
     return failure("Request origin is not allowed.", 403);
@@ -34,16 +64,10 @@ export async function POST(request: Request) {
   const auth = await requireStaff(request, { maxMfaAgeSeconds: 300 });
   if (!auth.staff) return auth.response;
 
-  if (process.env.WHATSAPP_CONSENT_NOTICE_APPROVED !== "true") {
+  const notice = approvedNotice();
+  if (!notice) {
     return failure(
-      "The hotel has not approved a WhatsApp consent notice.",
-      503,
-    );
-  }
-  const noticeVersion = process.env.WHATSAPP_CONSENT_NOTICE_VERSION;
-  if (!noticeVersion || !/^[A-Za-z0-9._-]{1,40}$/.test(noticeVersion)) {
-    return failure(
-      "The approved WhatsApp consent notice version is not configured.",
+      "The hotel has not supplied and approved the WhatsApp consent notice.",
       503,
     );
   }
@@ -81,7 +105,7 @@ export async function POST(request: Request) {
           p_property_id: auth.staff.propertyId,
           p_actor_user_id: auth.staff.userId,
           p_wa_id: parsed.data.waId,
-          p_consent_text_version: noticeVersion,
+          p_consent_text_version: notice.version,
         }),
       },
     );

@@ -22,6 +22,13 @@ export default function IntegrationsPage() {
         </Link>
         <Link
           className="ui-button ui-button-secondary"
+          href="/admin/whatsapp/consent"
+          style={{ marginLeft: "0.75rem" }}
+        >
+          Record guest consent
+        </Link>
+        <Link
+          className="ui-button ui-button-secondary"
           href="/admin/whatsapp/templates"
           style={{ marginLeft: "0.75rem" }}
         >

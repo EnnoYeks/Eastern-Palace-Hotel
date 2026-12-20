@@ -22,7 +22,7 @@ The project remains a no-cost development prototype using synthetic data only. S
 | WhatsApp Business inbound and staff inbox | IN IMPLEMENTATION | PR #39 draft. Signed Meta webhook, private idempotent persistence, delivery status reconciliation, STOP opt-out, secure account connection, encrypted credentials, consent API and property-scoped staff inbox viewer. Exact-head CI validation is pending for the newest inbox UI commit. |
 | WhatsApp template registry | IMPLEMENTED, META-VERIFIED | Property-scoped registry, owner/manager-only registration UI/API, service-only status sync against the connected WABA, audit events and review-state locking. Missing or disabled Meta templates are paused; no UI action can approve templates manually. |
 | WhatsApp outbound messaging | IMPLEMENTED, DEFAULT-OFF | Worker adapter only sends Meta-verified zero-parameter utility templates to guests with current explicit opt-in. Both a deployment kill switch and owner/manager fresh-MFA control are required. No scheduler or live provider credentials are configured. |
-| WhatsApp consent notice and staff capture UI | BLOCKED BY APPROVAL | API is gated by `WHATSAPP_CONSENT_NOTICE_APPROVED` and a notice version. Hotel-approved wording is not available, so no notice is invented or shown. |
+| WhatsApp consent notice and staff capture UI | IMPLEMENTED, APPROVAL-GATED | Staff page displays only the exact notice supplied through `WHATSAPP_CONSENT_NOTICE_TEXT` after management approval, then records explicit opt-in with staff identity and notice version. No default wording is supplied. |
 | Accessibility | PARTIALLY IMPLEMENTED | Semantic structure, labels, focus styles and reduced-motion support exist. Automated axe/WCAG and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | Real-device and throttled-network measurements remain outstanding. |
 | SEO | PARTIALLY IMPLEMENTED | Page metadata and noindex boundaries exist. Sitemap, robots and structured data remain future work. |
@@ -49,7 +49,7 @@ The project remains a no-cost development prototype using synthetic data only. S
 ## Next actions
 
 1. Obtain hotel-approved consent notice wording and configure the hotel-owned Meta app/account before any live activation. The code remains disabled by default.
-2. Obtain owner-approved WhatsApp consent notice wording before enabling the staff consent capture UI.
+2. Obtain owner-approved WhatsApp consent notice wording and configure its exact version/text before enabling staff consent capture or outbound delivery.
 3. Run full CI on the exact final PR #39 head; keep it draft until implementation and review are complete.
 4. Complete runtime role-isolation, concurrent-allocation, accessibility, visual and real-device performance audits.
 5. Verify Cloudflare Worker compatibility before any deployment. Keep the Stage 0 management gate open.
