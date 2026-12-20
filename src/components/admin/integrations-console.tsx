@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 
 type Integration = {
@@ -26,6 +26,7 @@ type IntegrationsPayload = {
     message: string;
   };
   integrations: Integration[];
+  whatsappOutboundEnabled: boolean;
   auditEvents: {
     id: string;
     provider: string;
@@ -37,6 +38,9 @@ type IntegrationsPayload = {
   connectionActions: {
     googleCalendarConnectReady: boolean;
     calendarSyncWorkerReady: boolean;
+    whatsappWebhookReady: boolean;
+    whatsappConnectReady: boolean;
+    whatsappOutboundReady: boolean;
   };
   controlsAvailable: boolean;
   controlsMessage: string;
@@ -52,6 +56,13 @@ export function IntegrationsConsole() {
   const [connectionBusy, setConnectionBusy] = useState(false);
   const [connectionError, setConnectionError] = useState("");
   const [connectionNotice, setConnectionNotice] = useState("");
+  const [whatsappAccessToken, setWhatsappAccessToken] = useState("");
+  const [whatsappPhoneNumberId, setWhatsappPhoneNumberId] = useState("");
+  const [whatsappBusinessAccountId, setWhatsappBusinessAccountId] =
+    useState("");
+  const [whatsappBusy, setWhatsappBusy] = useState(false);
+  const [whatsappError, setWhatsappError] = useState("");
+  const [whatsappNotice, setWhatsappNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -154,6 +165,50 @@ export function IntegrationsConsole() {
     }
   }
 
+  async function connectWhatsApp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setWhatsappBusy(true);
+    setWhatsappError("");
+    setWhatsappNotice("");
+    try {
+      const response = await fetch("/api/admin/integrations/whatsapp/connect", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accessToken: whatsappAccessToken,
+          phoneNumberId: whatsappPhoneNumberId.trim(),
+          businessAccountId: whatsappBusinessAccountId.trim(),
+        }),
+      });
+      const result = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        accountLabel?: string;
+      };
+      if (!response.ok) {
+        throw new Error(
+          result.error || "WhatsApp Business could not be connected.",
+        );
+      }
+      setWhatsappAccessToken("");
+      setWhatsappNotice(
+        (result.accountLabel || "WhatsApp Business") +
+          " was verified and connected. Message delivery remains disabled.",
+      );
+      window.location.reload();
+    } catch (cause) {
+      setWhatsappError(
+        cause instanceof Error
+          ? cause.message
+          : "WhatsApp Business could not be connected.",
+      );
+    } finally {
+      setWhatsappBusy(false);
+      setWhatsappAccessToken("");
+    }
+  }
+
   async function manageIntegration(
     providerKey: string,
     action: "disable" | "disconnect" | "enable_sync" | "disable_sync",
@@ -190,6 +245,49 @@ export function IntegrationsConsole() {
         cause instanceof Error
           ? cause.message
           : "The integration action failed.",
+      );
+    } finally {
+      setActionBusy("");
+    }
+  }
+
+  async function manageWhatsAppOutbound(enable: boolean) {
+    if (
+      enable &&
+      !window.confirm(
+        "Enable WhatsApp template notifications for guests who have recorded opt-in? Only Meta-verified utility templates with no parameters can be sent. You can pause delivery here at any time.",
+      )
+    )
+      return;
+
+    setActionBusy(
+      enable ? "whatsapp:enable_outbound" : "whatsapp:disable_outbound",
+    );
+    setActionError("");
+    try {
+      const response = await fetch(
+        "/api/admin/integrations/whatsapp/outbound",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: enable ? "enable" : "disable" }),
+        },
+      );
+      const result = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      if (!response.ok)
+        throw new Error(
+          result.error || "WhatsApp delivery settings could not be changed.",
+        );
+      window.location.reload();
+    } catch (cause) {
+      setActionError(
+        cause instanceof Error
+          ? cause.message
+          : "WhatsApp delivery settings could not be changed.",
       );
     } finally {
       setActionBusy("");
@@ -389,6 +487,100 @@ export function IntegrationsConsole() {
                           : "Calendar projection is paused. No events are being sent."}
                       </p>
                     ) : null}
+                    {integration.id === "whatsapp" ? (
+                      <p className="integration-sync-note" role="status">
+                        {data.connectionActions.whatsappWebhookReady
+                          ? "Inbound webhook is configured. Outbound messaging remains disabled until an approved sender, templates, consent policy and delivery adapter are verified."
+                          : "Inbound webhook is not configured. No WhatsApp messages are currently received or sent."}
+                      </p>
+                    ) : null}
+                    {integration.id === "whatsapp" &&
+                    integration.status !== "connected" &&
+                    integration.status !== "disabled" ? (
+                      data.connectionActions.whatsappConnectReady ? (
+                        <form className="staff-form" onSubmit={connectWhatsApp}>
+                          <label className="staff-field">
+                            Meta access token
+                            <input
+                              type="password"
+                              autoComplete="off"
+                              value={whatsappAccessToken}
+                              onChange={(event) =>
+                                setWhatsappAccessToken(event.target.value)
+                              }
+                              minLength={20}
+                              maxLength={4096}
+                              required
+                              disabled={whatsappBusy}
+                            />
+                          </label>
+                          <label className="staff-field">
+                            WhatsApp phone number ID
+                            <input
+                              type="text"
+                              autoComplete="off"
+                              value={whatsappPhoneNumberId}
+                              onChange={(event) =>
+                                setWhatsappPhoneNumberId(event.target.value)
+                              }
+                              pattern="[A-Za-z0-9_-]{1,200}"
+                              maxLength={200}
+                              required
+                              disabled={whatsappBusy}
+                            />
+                          </label>
+                          <label className="staff-field">
+                            WhatsApp Business Account ID
+                            <input
+                              type="text"
+                              autoComplete="off"
+                              value={whatsappBusinessAccountId}
+                              onChange={(event) =>
+                                setWhatsappBusinessAccountId(event.target.value)
+                              }
+                              pattern="[0-9]{5,30}"
+                              maxLength={30}
+                              required
+                              disabled={whatsappBusy}
+                            />
+                          </label>
+                          <button
+                            className="staff-outline-button integration-connect-button"
+                            type="submit"
+                            disabled={
+                              whatsappBusy ||
+                              whatsappAccessToken.length < 20 ||
+                              whatsappPhoneNumberId.trim().length < 1 ||
+                              whatsappBusinessAccountId.trim().length < 5
+                            }
+                          >
+                            {whatsappBusy
+                              ? "Verifying with Meta…"
+                              : "Verify and connect WhatsApp"}
+                          </button>
+                          <p className="integration-sync-note">
+                            The token is submitted directly to the hotel server,
+                            encrypted before storage and never shown again.
+                            Connecting does not enable outbound messages.
+                          </p>
+                          {whatsappError ? (
+                            <p className="integrations-error" role="alert">
+                              {whatsappError}
+                            </p>
+                          ) : null}
+                          {whatsappNotice ? (
+                            <p className="integrations-notice" role="status">
+                              {whatsappNotice}
+                            </p>
+                          ) : null}
+                        </form>
+                      ) : (
+                        <p className="integration-pending-note">
+                          Secure connection setup is pending server-side
+                          configuration. No WhatsApp account is connected.
+                        </p>
+                      )
+                    ) : null}
                     <p className="integration-detail">
                       {integration.status === "connected"
                         ? "Verified account: " +
@@ -500,6 +692,40 @@ export function IntegrationsConsole() {
                           OAuth setup pending. No provider account is connected.
                         </p>
                       )
+                    ) : null}
+                    {integration.id === "whatsapp" &&
+                    integration.status === "connected" ? (
+                      <div className="integration-actions">
+                        {data.whatsappOutboundEnabled ? (
+                          <button
+                            className="staff-quiet-button"
+                            type="button"
+                            onClick={() => void manageWhatsAppOutbound(false)}
+                            disabled={actionBusy !== ""}
+                          >
+                            {actionBusy === "whatsapp:disable_outbound"
+                              ? "Pausing delivery…"
+                              : "Pause outbound messages"}
+                          </button>
+                        ) : data.connectionActions.whatsappOutboundReady ? (
+                          <button
+                            className="staff-outline-button"
+                            type="button"
+                            onClick={() => void manageWhatsAppOutbound(true)}
+                            disabled={actionBusy !== ""}
+                          >
+                            {actionBusy === "whatsapp:enable_outbound"
+                              ? "Enabling delivery…"
+                              : "Enable outbound messages"}
+                          </button>
+                        ) : (
+                          <p className="integration-pending-note">
+                            Outbound delivery is locked until the hotel-approved
+                            consent notice, server safety switch and a
+                            Meta-verified utility template are ready.
+                          </p>
+                        )}
+                      </div>
                     ) : null}
                     <div className="integration-card-footer">
                       <span>

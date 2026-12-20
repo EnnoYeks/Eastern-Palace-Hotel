@@ -55,7 +55,7 @@ Build a property-scoped Integrations Hub backed by provider adapters and a trans
 1. **Foundation:** define provider-neutral event contracts, outbox schema, delivery status model, audit events and feature flags. Keep live providers disabled.
 2. **Staff workspace:** add an Integrations Hub showing connection state, permissions, last sync, errors and safe disconnect/retry actions.
 3. **Calendar:** implement Google Calendar outbound sync for confirmed reservations and approved staff events; add Outlook adapter and iCal export after the first connector is stable.
-4. **Communications:** add email and WhatsApp adapters, templates, opt-in controls, inbound webhook processing and staff conversation history. WhatsApp remains disabled until Meta and hotel approvals are complete.
+4. **Communications:** add WhatsApp Business inbound webhook processing, private conversation/message persistence, consent management, approved-template outbound adapter, delivery-status reconciliation and staff conversation tools. The first inbound webhook/inbox database foundation is in progress; all live processing remains disabled until Meta and hotel approvals are complete. Email remains on the provider-neutral adapter path.
 5. **Later:** consider OTA/iCal inbound room blocks and payment-provider webhooks only after operational mapping and management approval.
 
 ## Consequences

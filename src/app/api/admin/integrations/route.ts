@@ -147,6 +147,36 @@ function googleCalendarOAuthReady(): boolean {
   }
 }
 
+function whatsappWebhookReady(): boolean {
+  return (
+    process.env.WHATSAPP_WEBHOOK_ENABLED === "true" &&
+    Boolean(process.env.WHATSAPP_APP_SECRET) &&
+    Boolean(process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN) &&
+    Boolean(process.env.WHATSAPP_PHONE_NUMBER_ID) &&
+    Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+    Boolean(process.env.RESERVATION_PROPERTY_ID) &&
+    Boolean(
+      process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY,
+    )
+  );
+}
+
+function whatsappConnectReady(): boolean {
+  const key = process.env.INTEGRATION_ENCRYPTION_KEY;
+  const serviceKey =
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (
+    !process.env.WHATSAPP_API_VERSION ||
+    !key ||
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !serviceKey
+  ) {
+    return false;
+  }
+  const decoded = Buffer.from(key, "base64");
+  return decoded.length === 32 && decoded.toString("base64") === key;
+}
+
 function calendarSyncWorkerReady(): boolean {
   const serviceKey =
     process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -203,20 +233,47 @@ export async function GET(request: Request) {
   });
 
   try {
-    const [registryRows, auditRows] = await Promise.all([
-      readRows<RegistryRow>(
-        baseUrl,
-        "integration_connections",
-        registryQuery,
-        headers,
-      ),
-      readRows<AuditRow>(
-        baseUrl,
-        "integration_audit_events",
-        auditQuery,
-        headers,
-      ),
-    ]);
+    const controlsQuery = new URLSearchParams({
+      select: "enabled",
+      property_id: "eq." + auth.staff.propertyId,
+      limit: "1",
+    });
+    const approvedTemplateQuery = new URLSearchParams({
+      select: "id",
+      property_id: "eq." + auth.staff.propertyId,
+      status: "eq.approved",
+      category: "eq.utility",
+      parameter_count: "eq.0",
+      limit: "1",
+    });
+
+    const [registryRows, auditRows, controlRows, approvedTemplates] =
+      await Promise.all([
+        readRows<RegistryRow>(
+          baseUrl,
+          "integration_connections",
+          registryQuery,
+          headers,
+        ),
+        readRows<AuditRow>(
+          baseUrl,
+          "integration_audit_events",
+          auditQuery,
+          headers,
+        ),
+        readRows<{ enabled?: unknown }>(
+          baseUrl,
+          "whatsapp_delivery_controls",
+          controlsQuery,
+          headers,
+        ),
+        readRows<{ id?: unknown }>(
+          baseUrl,
+          "whatsapp_templates",
+          approvedTemplateQuery,
+          headers,
+        ),
+      ]);
 
     const registry = new Map(
       registryRows
@@ -249,6 +306,22 @@ export async function GET(request: Request) {
       };
     });
 
+    const whatsappOutboundEnabled =
+      controlRows.length === 1 && controlRows[0].enabled === true;
+    const whatsappOutboundReady =
+      process.env.WHATSAPP_OUTBOUND_ENABLED === "true" &&
+      process.env.WHATSAPP_CONSENT_NOTICE_APPROVED === "true" &&
+      /^[A-Za-z0-9._-]{1,40}$/.test(
+        process.env.WHATSAPP_CONSENT_NOTICE_VERSION || "",
+      ) &&
+      (process.env.WHATSAPP_CONSENT_NOTICE_TEXT?.trim().length ?? 0) >= 20 &&
+      (process.env.WHATSAPP_CONSENT_NOTICE_TEXT?.trim().length ?? 0) <= 2000 &&
+      process.env.NOTIFICATION_WORKER_ENABLED === "true" &&
+      (process.env.NOTIFICATION_WORKER_SECRET?.length ?? 0) >= 32 &&
+      whatsappConnectReady() &&
+      registry.get("whatsapp")?.status === "connected" &&
+      approvedTemplates.length > 0;
+
     const auditEvents = auditRows
       .filter(
         (row) =>
@@ -274,16 +347,21 @@ export async function GET(request: Request) {
         role: auth.staff.role,
         notificationEngine: {
           status: "foundation_ready",
-          adapterCount: 0,
-          dispatchEnabled: false,
+          adapterCount:
+            whatsappOutboundEnabled && whatsappOutboundReady ? 1 : 0,
+          dispatchEnabled: process.env.NOTIFICATION_WORKER_ENABLED === "true",
           message:
-            "The durable notification queue is in place. No delivery adapters or scheduler are active.",
+            "The durable notification queue is in place. WhatsApp delivery requires the deployment kill switch, owner control and consent checks; no scheduler is active.",
         },
         integrations,
         auditEvents,
+        whatsappOutboundEnabled,
         connectionActions: {
           googleCalendarConnectReady: googleCalendarOAuthReady(),
           calendarSyncWorkerReady: calendarSyncWorkerReady(),
+          whatsappWebhookReady: whatsappWebhookReady(),
+          whatsappConnectReady: whatsappConnectReady(),
+          whatsappOutboundReady,
         },
         controlsAvailable: true,
         controlsMessage:

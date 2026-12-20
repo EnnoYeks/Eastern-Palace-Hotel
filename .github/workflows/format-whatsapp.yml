@@ -1,0 +1,71 @@
+# Re-run Prettier after provider-secret envelope normalization.
+# Keep the formatter scoped to the WhatsApp integration branch.
+name: Format WhatsApp branch files
+
+on:
+  push:
+    branches:
+      - feat/whatsapp-business-platform
+    paths:
+      - .github/workflows/format-whatsapp.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: whatsapp-branch-format
+  cancel-in-progress: false
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Format with the repository-pinned Prettier
+        run: >-
+          npx --yes prettier@3.10.3 --write
+          src/app/api/admin/integrations/whatsapp/connect/route.test.ts
+          src/app/api/admin/integrations/whatsapp/connect/route.ts
+          src/app/api/admin/integrations/whatsapp/consent/route.test.ts
+          src/app/api/admin/integrations/whatsapp/consent/route.ts
+          src/app/admin/whatsapp/consent/page.tsx
+          src/components/admin/whatsapp-consent.tsx
+          src/app/api/webhooks/whatsapp/route.test.ts
+          src/app/api/webhooks/whatsapp/route.ts
+          src/app/admin/integrations/page.tsx
+          src/app/api/admin/whatsapp/conversations/route.test.ts
+          src/app/api/admin/whatsapp/conversations/route.ts
+          src/app/api/admin/whatsapp/templates/route.test.ts
+          src/app/api/admin/whatsapp/templates/route.ts
+          src/app/api/admin/integrations/whatsapp/templates/sync/route.test.ts
+          src/app/api/admin/integrations/whatsapp/templates/sync/route.ts
+          src/app/api/admin/integrations/whatsapp/outbound/route.test.ts
+          src/app/api/admin/integrations/whatsapp/outbound/route.ts
+          src/app/api/admin/integrations/route.test.ts
+          src/app/api/admin/integrations/route.ts
+          src/app/api/internal/notifications/dispatch/route.ts
+          src/app/api/internal/notifications/dispatch/route.test.ts
+          src/lib/env.test.ts
+          src/lib/notifications/whatsapp-adapter.test.ts
+          src/lib/notifications/whatsapp-adapter.ts
+          src/components/admin/whatsapp-inbox.tsx
+          src/app/admin/whatsapp/templates/page.tsx
+          src/components/admin/whatsapp-templates.tsx
+          src/components/admin/integrations-console.tsx
+          src/lib/env.ts
+          src/lib/whatsapp/webhook.test.ts
+          src/lib/whatsapp/webhook.ts
+      - name: Commit formatted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/app/api/admin/integrations/whatsapp/connect/route.test.ts src/app/api/admin/integrations/whatsapp/connect/route.ts src/app/api/admin/integrations/whatsapp/consent/route.test.ts src/app/api/admin/integrations/whatsapp/consent/route.ts src/app/api/webhooks/whatsapp/route.test.ts src/app/api/webhooks/whatsapp/route.ts src/components/admin/integrations-console.tsx src/lib/env.ts src/lib/whatsapp/webhook.test.ts src/lib/whatsapp/webhook.ts src/app/admin/integrations/page.tsx src/app/api/admin/whatsapp/conversations/route.test.ts src/app/api/admin/whatsapp/conversations/route.ts src/app/api/admin/whatsapp/templates/route.test.ts src/app/api/admin/whatsapp/templates/route.ts src/app/api/admin/integrations/whatsapp/templates/sync/route.test.ts src/app/api/admin/integrations/whatsapp/templates/sync/route.ts src/app/api/admin/integrations/whatsapp/outbound/route.test.ts src/app/api/admin/integrations/whatsapp/outbound/route.ts src/app/api/admin/integrations/route.test.ts src/app/api/admin/integrations/route.ts src/app/api/internal/notifications/dispatch/route.ts src/app/api/internal/notifications/dispatch/route.test.ts src/lib/env.test.ts src/lib/notifications/whatsapp-adapter.test.ts src/lib/notifications/whatsapp-adapter.ts src/components/admin/whatsapp-inbox.tsx src/app/admin/whatsapp/consent/page.tsx src/components/admin/whatsapp-consent.tsx src/app/admin/whatsapp/templates/page.tsx src/components/admin/whatsapp-templates.tsx
+          if ! git diff --cached --quiet; then
+            git commit -m "Format WhatsApp integration files"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
