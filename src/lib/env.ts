@@ -43,7 +43,7 @@ const schema = z.object({
   WHATSAPP_APP_SECRET: optionalSecret,
   WHATSAPP_WEBHOOK_VERIFY_TOKEN: optionalSecret,
   WHATSAPP_PHONE_NUMBER_ID: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/).optional(),
-  WHATSAPP_API_VERSION: z.string().regex(/^v[0-9]{1,3}\\.[0-9]+$/).optional(),
+  WHATSAPP_API_VERSION: z.string().regex(/^v[0-9]{1,3}\.[0-9]+$/).optional(),
   R2_ACCOUNT_ID: z.string().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),
   R2_SECRET_ACCESS_KEY: z.string().optional(),
