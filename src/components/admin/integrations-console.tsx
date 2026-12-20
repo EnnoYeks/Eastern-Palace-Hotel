@@ -38,6 +38,7 @@ type IntegrationsPayload = {
     googleCalendarConnectReady: boolean;
     calendarSyncWorkerReady: boolean;
     whatsappWebhookReady: boolean;
+    whatsappConnectReady: boolean;
   };
   controlsAvailable: boolean;
   controlsMessage: string;
