@@ -36,7 +36,11 @@ type ProviderOptions = {
 };
 
 function providerFailure(response: Response): CalendarProviderError {
-  if (response.status === 400 || response.status === 401 || response.status === 403) {
+  if (
+    response.status === 400 ||
+    response.status === 401 ||
+    response.status === 403
+  ) {
     return new CalendarProviderError("reauthorization_required", false);
   }
   if (response.status === 429 || response.status >= 500) {

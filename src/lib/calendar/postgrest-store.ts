@@ -138,11 +138,7 @@ export function createPostgrestCalendarSyncStore(
         { p_item_id: itemId, p_lock_token: lockToken },
       );
       if (payload === null) return null;
-      if (
-        typeof payload !== "object" ||
-        !payload ||
-        Array.isArray(payload)
-      ) {
+      if (typeof payload !== "object" || !payload || Array.isArray(payload)) {
         throw new Error("Calendar sync payload response was invalid.");
       }
       return payload as CalendarEventPayload;

@@ -26,12 +26,11 @@ export type CalendarSyncStore = {
     itemId: string,
     lockToken: string,
   ): Promise<CalendarEventPayload | null>;
-  getSecrets(
-    propertyId: string,
-  ): Promise<EncryptedIntegrationSecrets | null>;
+  getSecrets(propertyId: string): Promise<EncryptedIntegrationSecrets | null>;
   markConnectionError(
     propertyId: string,
-    errorCode: "reauthorization_required" | "credential_missing" | "provider_rejected",
+    errorCode:
+      "reauthorization_required" | "credential_missing" | "provider_rejected",
   ): Promise<void>;
   finish(input: {
     itemId: string;
@@ -77,10 +76,7 @@ const SAFE_ERRORS = new Set([
 ]);
 
 function retryDelayMs(attempt: number): number {
-  return Math.min(
-    30_000 * 2 ** Math.max(0, attempt - 1),
-    6 * 60 * 60 * 1000,
-  );
+  return Math.min(30_000 * 2 ** Math.max(0, attempt - 1), 6 * 60 * 60 * 1000);
 }
 
 export async function dispatchCalendarSyncBatch(input: {
@@ -157,10 +153,7 @@ export async function dispatchCalendarSyncBatch(input: {
           errorCode === "provider_rejected"
         ) {
           try {
-            await input.store.markConnectionError(
-              item.propertyId,
-              errorCode,
-            );
+            await input.store.markConnectionError(item.propertyId, errorCode);
           } catch {
             // The item is still marked dead below; a later admin audit can
             // identify a connection that needs manual review.

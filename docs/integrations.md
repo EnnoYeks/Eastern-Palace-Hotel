@@ -104,7 +104,7 @@ The Integrations Hub reads the property-scoped connection registry and the lates
 - Disconnect deletes the encrypted secret envelope and clears account metadata. Disable preserves the encrypted credential but forces `sync_enabled = false`.
 - Even after a successful OAuth connection, calendar projection remains disabled until a separate management decision enables it. No automatic reservation events are sent merely because OAuth succeeded.
 - The OAuth app, client ID/secret, redirect registration and encryption key remain unconfigured. The connect action is hidden until all configuration checks pass.
-The OAuth callback accepts only the requested identity and `calendar.events.owned` scopes (including Google's equivalent userinfo email scope), rejects any unexpected scope, and refuses to save a connection unless Google returns a non-empty offline refresh token. A failed or incomplete handshake leaves the registry disconnected.
+  The OAuth callback accepts only the requested identity and `calendar.events.owned` scopes (including Google's equivalent userinfo email scope), rejects any unexpected scope, and refuses to save a connection unless Google returns a non-empty offline refresh token. A failed or incomplete handshake leaves the registry disconnected.
 
 ## Google Calendar sync worker
 

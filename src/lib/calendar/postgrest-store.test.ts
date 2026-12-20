@@ -59,9 +59,9 @@ describe("PostgREST calendar sync store", () => {
   });
 
   it("rejects malformed queue leases", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      response([{ id: itemId, property_id: propertyId }]),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(response([{ id: itemId, property_id: propertyId }]));
     const store = createPostgrestCalendarSyncStore({
       supabaseUrl: "https://example.supabase.co",
       serviceKey: "service-role-key",
@@ -121,9 +121,9 @@ describe("PostgREST calendar sync store", () => {
   });
 
   it("marks a provider connection as requiring attention", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      response({ status: "error" }),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(response({ status: "error" }));
     const store = createPostgrestCalendarSyncStore({
       supabaseUrl: "https://example.supabase.co",
       serviceKey: "service-role-key",
@@ -142,9 +142,9 @@ describe("PostgREST calendar sync store", () => {
   });
 
   it("finishes a sync item with its lease token", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      response({ status: "synced" }),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(response({ status: "synced" }));
     const store = createPostgrestCalendarSyncStore({
       supabaseUrl: "https://example.supabase.co",
       serviceKey: "service-role-key",
@@ -173,9 +173,11 @@ describe("PostgREST calendar sync store", () => {
   });
 
   it("does not expose database response bodies in errors", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response("private database details", { status: 500 }),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response("private database details", { status: 500 }),
+      );
     const store = createPostgrestCalendarSyncStore({
       supabaseUrl: "https://example.supabase.co",
       serviceKey: "service-role-key",

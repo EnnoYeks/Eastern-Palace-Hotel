@@ -23,9 +23,14 @@ function response(body: unknown, status = 200): Response {
 
 describe("Google Calendar provider adapter", () => {
   it("refreshes an access token without exposing the refresh token", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      response({ access_token: "synthetic-access-token", token_type: "Bearer" }),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        response({
+          access_token: "synthetic-access-token",
+          token_type: "Bearer",
+        }),
+      );
     const provider = createGoogleCalendarProvider({
       clientId: "hotel-client-id",
       clientSecret: "hotel-client-secret",
@@ -45,9 +50,9 @@ describe("Google Calendar provider adapter", () => {
   });
 
   it("requires reauthorization when Google rejects a refresh token", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      response({ error: "invalid_grant" }, 400),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(response({ error: "invalid_grant" }, 400));
     const provider = createGoogleCalendarProvider({
       clientId: "hotel-client-id",
       clientSecret: "hotel-client-secret",
@@ -63,9 +68,9 @@ describe("Google Calendar provider adapter", () => {
   });
 
   it("updates an existing event with the stable provider event ID", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      response({ id: event.id }),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(response({ id: event.id }));
     const provider = createGoogleCalendarProvider({
       clientId: "hotel-client-id",
       clientSecret: "hotel-client-secret",
@@ -125,9 +130,9 @@ describe("Google Calendar provider adapter", () => {
   });
 
   it("marks authorization and permission failures as reauthorization required", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      response({ error: "forbidden" }, 403),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(response({ error: "forbidden" }, 403));
     const provider = createGoogleCalendarProvider({
       clientId: "hotel-client-id",
       clientSecret: "hotel-client-secret",
@@ -140,9 +145,9 @@ describe("Google Calendar provider adapter", () => {
   });
 
   it("retries temporary Google API failures", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      response({ error: "temporary" }, 503),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(response({ error: "temporary" }, 503));
     const provider = createGoogleCalendarProvider({
       clientId: "hotel-client-id",
       clientSecret: "hotel-client-secret",
