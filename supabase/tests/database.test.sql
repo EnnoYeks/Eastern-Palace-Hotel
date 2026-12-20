@@ -52,11 +52,11 @@ select ok(
 );
 
 select ok(
-  (select count(*) = 19
+  (select count(*) = 20
    from pg_class c
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
-  'RLS is enabled on all 19 core tables'
+  'RLS is enabled on all 20 public tables'
 );
 select ok(
   (select relrowsecurity
