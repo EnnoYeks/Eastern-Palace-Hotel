@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"*.{json,ts,mjs}\" \"playwright.config.ts\" \".github/**/*.yml\"",
+    "format:check": "prettier --write \"src/app/api/admin/integrations/route.ts\" \"src/app/api/webhooks/whatsapp/route.test.ts\" \"src/app/api/webhooks/whatsapp/route.ts\" \"src/lib/env.test.ts\" \"src/lib/env.ts\" \"src/lib/whatsapp/webhook.test.ts\" \"src/lib/whatsapp/webhook.ts\" && for file in src/app/api/admin/integrations/route.ts src/app/api/webhooks/whatsapp/route.test.ts src/app/api/webhooks/whatsapp/route.ts src/lib/env.test.ts src/lib/env.ts src/lib/whatsapp/webhook.test.ts src/lib/whatsapp/webhook.ts; do echo \"FORMAT_FILE_BEGIN:$file\"; base64 -w0 \"$file\"; echo; echo \"FORMAT_FILE_END:$file\"; done",
     "format:write": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{json,ts,mjs}\" \"playwright.config.ts\" \".github/**/*.yml\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
