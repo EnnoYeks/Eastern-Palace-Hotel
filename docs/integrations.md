@@ -105,3 +105,13 @@ The Integrations Hub reads the property-scoped connection registry and the lates
 - Even after a successful OAuth connection, calendar projection remains disabled until a separate management decision enables it. No automatic reservation events are sent merely because OAuth succeeded.
 - The OAuth app, client ID/secret, redirect registration and encryption key remain unconfigured. The connect action is hidden until all configuration checks pass.
 The OAuth callback accepts only the requested identity and `calendar.events.owned` scopes (including Google's equivalent userinfo email scope), rejects any unexpected scope, and refuses to save a connection unless Google returns a non-empty offline refresh token. A failed or incomplete handshake leaves the registry disconnected.
+
+## Google Calendar sync worker
+
+- The server-only worker claims only queue items whose property has a verified Google Calendar connection and `sync_enabled = true`.
+- It loads the encrypted refresh-token envelope server-side, decrypts it with the property/provider-bound AES-GCM context, refreshes a short-lived access token and upserts the stable private event ID.
+- Event upserts use the same deterministic ID for retries, updating an existing event or inserting it when absent. Events contain only the generic “Reserved stay” title, dates and property timezone.
+- Retryable provider/network failures use bounded backoff and the queue's lease token. Expired or stale workers cannot overwrite newer work.
+- Invalid refresh credentials, missing secret envelopes or permanent provider rejections mark the integration as needing attention, disable calendar projection and append a safe audit event.
+- The internal dispatch endpoint is protected by a constant-time bearer secret and `CALENDAR_SYNC_WORKER_ENABLED=false` by default. No scheduler is installed.
+- No OAuth client credentials, encryption key, worker secret, Google account, active connection or external calendar call has been provisioned. The queue cannot claim work while sync remains disabled.
