@@ -66,3 +66,12 @@ Each provider remains independently disabled until management approval, hotel-ow
 ## Live management view
 
 The Integrations Hub reads the property-scoped connection registry and the latest 12 audit events through a server-only service credential after owner/manager authorization. It displays safe connection state, optional account label, last verification time, normalized error code and recent activity. The browser never receives provider tokens, guest records or raw provider error payloads. Registry read failures return a no-store unavailable response rather than falling back to invented connection state.
+
+## Management disable and disconnect
+
+- Owner/manager disable and disconnect actions require a verified AAL2 session with a TOTP assurance timestamp no older than five minutes.
+- The API also enforces same-origin requests and property-scoped staff authorization. The database RPC independently checks that the actor is an owner or manager for the target property.
+- Disable preserves the provider account metadata but prevents its connection from being treated as active.
+- Disconnect clears account identifiers, granted scopes and connection metadata, and writes an append-only audit event in the same database transaction.
+- Browser roles cannot execute the management RPC directly. The application server invokes it only after verifying the staff session.
+- Connect and re-enable remain unavailable until provider-specific handshakes and the encrypted credential vault are implemented. No provider is activated by these actions.
