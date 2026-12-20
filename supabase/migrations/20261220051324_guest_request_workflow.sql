@@ -74,25 +74,6 @@ begin
     return jsonb_build_object('error', 'invalid_request');
   end if;
 
-  select coalesce(ps.pending_blocks_inventory, false)
-    into v_pending_blocks_inventory
-    from public.property_settings ps
-    where ps.property_id = p_property_id;
-
-  if v_pending_blocks_inventory then
-    return jsonb_build_object('error', 'inventory_blocking_not_supported');
-  end if;
-
-  if not exists (
-    select 1 from public.room_types rt
-    where rt.property_id = p_property_id
-      and rt.id = p_room_type_id
-      and rt.active = true
-      and rt.max_guests >= (p_adults + p_children)
-  ) then
-    return jsonb_build_object('error', 'room_type_unavailable');
-  end if;
-
   -- Expired request fingerprints are opportunistically removed. Raw IPs are never stored.
   delete from public.guest_request_rate_limits
     where property_id = p_property_id
@@ -125,6 +106,27 @@ begin
     end if;
 
     return jsonb_build_object('error', 'request_in_progress');
+  end if;
+
+  select coalesce(ps.pending_blocks_inventory, false)
+    into v_pending_blocks_inventory
+    from public.property_settings ps
+    where ps.property_id = p_property_id;
+
+  if v_pending_blocks_inventory then
+    delete from public.idempotency_keys where id = v_idempotency_id;
+    return jsonb_build_object('error', 'inventory_blocking_not_supported');
+  end if;
+
+  if not exists (
+    select 1 from public.room_types rt
+    where rt.property_id = p_property_id
+      and rt.id = p_room_type_id
+      and rt.active = true
+      and rt.max_guests >= (p_adults + p_children)
+  ) then
+    delete from public.idempotency_keys where id = v_idempotency_id;
+    return jsonb_build_object('error', 'room_type_unavailable');
   end if;
 
   -- Only a keyed fingerprint is stored. Raw IP addresses are never persisted.
