@@ -87,10 +87,10 @@ describe("POST /api/admin/integrations/whatsapp/connect", () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
     const metaCall = fetcher.mock.calls[0];
     expect(String(metaCall[0])).toContain("graph.facebook.com/v27.0/123456789");
-    expect(metaCall[1].headers.Authorization).toBe("Bearer synthetic-meta-access-token-long-enough");
+    expect(new Headers(metaCall[1]?.headers).get("Authorization")).toBe("Bearer synthetic-meta-access-token-long-enough");
     const saveCall = fetcher.mock.calls[1];
     expect(String(saveCall[0])).toContain("complete_whatsapp_business_connection");
-    const savedBody = JSON.parse(saveCall[1].body);
+    const savedBody = JSON.parse(String(saveCall[1]?.body));
     expect(savedBody.p_property_id).toBe(owner.propertyId);
     expect(savedBody.p_ciphertext_base64).toBeTruthy();
     expect(savedBody.p_ciphertext_base64).not.toContain("synthetic-meta-access-token");
