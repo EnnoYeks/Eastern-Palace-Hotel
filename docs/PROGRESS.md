@@ -98,5 +98,7 @@ The project remains a no-cost development prototype using synthetic data only. S
 - PR #34: opt-in Google Calendar projection queue — merged; full CI passed.
 - PR #36: gated Google Calendar OAuth connection — merged; full CI passed; no app credentials provisioned.
 - PR #37: disabled-by-default Google Calendar sync worker — merged; full CI passed; no scheduler or credentials.
-- Next: explicit owner/manager calendar sync controls on `feat/calendar-sync-management-controls`.
-The Integrations Hub now distinguishes provider connection readiness from worker readiness. Calendar sync enable is shown only when the verified account, encrypted token envelope and disabled-by-default worker configuration are all ready; the committed state is read back from the database.
+- PR #38: explicit owner/manager calendar sync enable/pause controls — merged; full CI passed; sync remains disabled until approved credentials and worker scheduling are provisioned.
+- PR #39: WhatsApp Business inbound webhook and private inbox foundation — open draft on `feat/whatsapp-business-platform`; signed webhook, private persistence, default-off configuration and tests are implemented. Formatting and lint passed in CI; TypeScript field typing was corrected after CI found a missing response type. Full validation on the latest PR head is still pending. Outbound messaging, secure credential connection, consent enforcement, delivery-status reconciliation and staff inbox UI remain outstanding.
+
+The Integrations Hub distinguishes provider connection readiness from worker readiness. Calendar sync enable is shown only when the verified account, encrypted token envelope and disabled-by-default worker configuration are all ready; the committed state is read back from the database. WhatsApp webhook readiness is exposed separately and does not imply an active connection or outbound messaging.
