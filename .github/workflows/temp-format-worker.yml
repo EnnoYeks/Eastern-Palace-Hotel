@@ -1,0 +1,28 @@
+name: Temporary worker formatter
+on:
+  push:
+    branches:
+      - feat/notification-delivery-worker
+    paths:
+      - .github/workflows/temp-format-worker.yml
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/notification-delivery-worker
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx prettier --write src/lib/notifications/worker.ts
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/notifications/worker.ts
+          git diff --cached --quiet || git commit -m "Apply Prettier formatting to notification worker"
+          git push
