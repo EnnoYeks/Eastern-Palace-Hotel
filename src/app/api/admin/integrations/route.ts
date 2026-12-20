@@ -147,6 +147,18 @@ function googleCalendarOAuthReady(): boolean {
   }
 }
 
+function whatsappWebhookReady(): boolean {
+  return (
+    process.env.WHATSAPP_WEBHOOK_ENABLED === "true" &&
+    Boolean(process.env.WHATSAPP_APP_SECRET) &&
+    Boolean(process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN) &&
+    Boolean(process.env.WHATSAPP_PHONE_NUMBER_ID) &&
+    Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+    Boolean(process.env.RESERVATION_PROPERTY_ID) &&
+    Boolean(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)
+  );
+}
+
 function calendarSyncWorkerReady(): boolean {
   const serviceKey =
     process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
