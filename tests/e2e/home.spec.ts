@@ -129,3 +129,20 @@ test("private guest status link exchanges its fragment token and removes it from
   await expect(page.getByText("EPH-0123456789ABCDEFG")).toBeVisible();
   await expect(page).toHaveURL(/\/status$/);
 });
+
+
+test("private staff workspace presents an accessible sign-in screen", async ({ page }) => {
+  await page.goto("/admin");
+
+  await expect(page).toHaveTitle(/Staff workspace/);
+  await expect(
+    page.getByRole("heading", { name: "A calmer way to run the day." }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Staff email")).toBeVisible();
+  await expect(page.getByLabel("Password")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Continue securely/ }),
+  ).toBeVisible();
+  await expect(page.getByText("Access is limited to authorised hotel staff.")).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});
