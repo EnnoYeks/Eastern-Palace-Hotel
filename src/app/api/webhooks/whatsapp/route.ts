@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   const mode = url.searchParams.get("hub.mode");
   const token = url.searchParams.get("hub.verify_token");
   const challenge = url.searchParams.get("hub.challenge");
-  if (!isValidWhatsAppVerification({ mode, token, challenge, expectedToken: env.WHATSAPP_WEBHOOK_VERIFY_TOKEN }) || challenge.length > 512) {
+  if (!challenge || !isValidWhatsAppVerification({ mode, token, challenge, expectedToken: env.WHATSAPP_WEBHOOK_VERIFY_TOKEN }) || challenge.length > 512) {
     return new Response("Forbidden", { status: 403, headers: { "Cache-Control": "no-store" } });
   }
   return new Response(challenge, { status: 200, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" } });
