@@ -61,7 +61,7 @@ Each provider remains independently disabled until management approval, hotel-ow
 - A provider cannot be marked `connected` without an actor, connection timestamp, successful verification timestamp and external account reference.
 - `integration_audit_events` is append-only, property-scoped and size-bounded. It records safe action/outcome metadata, not tokens or message content.
 - Both tables have RLS enabled and no browser-role grants or policies. Only the server service role can access them, after application authorization.
-- The encrypted secret-vault foundation is now implemented in PR #33. No OAuth callback, provider handshake or live provider is implemented. The encryption key remains unprovisioned, and no provider credentials are stored.
+- The encrypted secret-vault foundation is now implemented in PR #33. The Google Calendar OAuth flow is implemented but remains unavailable until the hotel-owned OAuth app and encryption key are explicitly configured. No OAuth client credentials, encryption key or provider account have been provisioned.
 
 ## Live management view
 
@@ -74,7 +74,7 @@ The Integrations Hub reads the property-scoped connection registry and the lates
 - Disable preserves the provider account metadata but prevents its connection from being treated as active.
 - Disconnect clears account identifiers, granted scopes and connection metadata, and writes an append-only audit event in the same database transaction.
 - Browser roles cannot execute the management RPC directly. The application server invokes it only after verifying the staff session.
-- Connect and re-enable remain unavailable until provider-specific handshakes and the encrypted credential vault are implemented. No provider is activated by these actions.
+- Email and WhatsApp connect/re-enable remain unavailable. Google Calendar connection uses a separate PKCE OAuth handshake, and projection remains disabled even after account verification.
 
 ## Encrypted secret vault foundation
 
@@ -93,3 +93,14 @@ The Integrations Hub reads the property-scoped connection registry and the lates
 - The generated event is an all-day private event titled “Reserved stay”, using check-in and checkout-exclusive dates and the property's timezone. It excludes guest names, contact details, reservation references and room identifiers.
 - A stable provider event ID is derived from the reservation UUID for idempotent provider upserts.
 - No Google OAuth flow, calendar adapter, scheduler, webhook, provider credentials or external calendar call is active. The hotel database remains the sole reservation and inventory authority.
+
+## Google Calendar OAuth connection
+
+- The Google Calendar connection flow uses OAuth 2.0 authorization code with PKCE, a random one-time state value and short-lived HttpOnly/Secure/SameSite=Lax cookies scoped to the callback route.
+- Both initiation and callback require a fresh five-minute TOTP assurance for an owner or manager. The redirect URI must match the configured site origin and exact callback path.
+- Requested scopes are limited to `openid`, `email` and `calendar.events.owned`. The callback rejects unrequested scopes, requires an offline refresh token, verifies the Google account email and makes a Calendar API access check.
+- The refresh token and granted scope are encrypted with AES-256-GCM and stored through the service-only database transaction. Plaintext tokens are never returned to the browser or written to logs.
+- The completion transaction independently checks property-scoped owner/manager membership, stores the encrypted envelope, records the verified account and appends an audit event atomically.
+- Disconnect deletes the encrypted secret envelope and clears account metadata. Disable preserves the encrypted credential but forces `sync_enabled = false`.
+- Even after a successful OAuth connection, calendar projection remains disabled until a separate management decision enables it. No automatic reservation events are sent merely because OAuth succeeded.
+- The OAuth app, client ID/secret, redirect registration and encryption key remain unconfigured. The connect action is hidden until all configuration checks pass.
