@@ -32,6 +32,18 @@ function mockRegistryFetch(
         status,
         headers: { "Content-Type": "application/json" },
       }),
+    )
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify([]), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      }),
+    )
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify([]), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      }),
     );
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
@@ -114,7 +126,9 @@ describe("GET /api/admin/integrations", () => {
     expect(payload.controlsAvailable).toBe(true);
     expect(payload.connectionActions.googleCalendarConnectReady).toBe(false);
     expect(payload.connectionActions.calendarSyncWorkerReady).toBe(false);
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(payload.whatsappOutboundEnabled).toBe(false);
+    expect(payload.connectionActions.whatsappOutboundReady).toBe(false);
+    expect(fetcher).toHaveBeenCalledTimes(4);
     expect(String(fetcher.mock.calls[0][0])).toContain(
       "property_id=eq." + owner.propertyId,
     );

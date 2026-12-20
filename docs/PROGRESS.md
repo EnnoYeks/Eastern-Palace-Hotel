@@ -21,7 +21,7 @@ The project remains a no-cost development prototype using synthetic data only. S
 | Google Calendar connection and sync controls | MERGED | PRs #34, #36–#38 merged. OAuth and sync remain unconfigured/disabled until hotel approval and credentials. |
 | WhatsApp Business inbound and staff inbox | IN IMPLEMENTATION | PR #39 draft. Signed Meta webhook, private idempotent persistence, delivery status reconciliation, STOP opt-out, secure account connection, encrypted credentials, consent API and property-scoped staff inbox viewer. Exact-head CI validation is pending for the newest inbox UI commit. |
 | WhatsApp template registry | IMPLEMENTED, META-VERIFIED | Property-scoped registry, owner/manager-only registration UI/API, service-only status sync against the connected WABA, audit events and review-state locking. Missing or disabled Meta templates are paused; no UI action can approve templates manually. |
-| WhatsApp outbound messaging | BLOCKED BY APPROVAL | No verified Meta template status sync, outbound adapter or enable control yet. Implement only with owner-approved templates, consent notice, hotel account and credentials. |
+| WhatsApp outbound messaging | IMPLEMENTED, DEFAULT-OFF | Worker adapter only sends Meta-verified zero-parameter utility templates to guests with current explicit opt-in. Both a deployment kill switch and owner/manager fresh-MFA control are required. No scheduler or live provider credentials are configured. |
 | WhatsApp consent notice and staff capture UI | BLOCKED BY APPROVAL | API is gated by `WHATSAPP_CONSENT_NOTICE_APPROVED` and a notice version. Hotel-approved wording is not available, so no notice is invented or shown. |
 | Accessibility | PARTIALLY IMPLEMENTED | Semantic structure, labels, focus styles and reduced-motion support exist. Automated axe/WCAG and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | Real-device and throttled-network measurements remain outstanding. |
@@ -48,7 +48,7 @@ The project remains a no-cost development prototype using synthetic data only. S
 
 ## Next actions
 
-1. Implement the outbound adapter and owner-controlled send enable/pause control. Sending must require a Meta-verified utility template and current recorded guest opt-in.
+1. Obtain hotel-approved consent notice wording and configure the hotel-owned Meta app/account before any live activation. The code remains disabled by default.
 2. Obtain owner-approved WhatsApp consent notice wording before enabling the staff consent capture UI.
 3. Run full CI on the exact final PR #39 head; keep it draft until implementation and review are complete.
 4. Complete runtime role-isolation, concurrent-allocation, accessibility, visual and real-device performance audits.

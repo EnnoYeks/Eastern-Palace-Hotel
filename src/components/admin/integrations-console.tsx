@@ -26,6 +26,7 @@ type IntegrationsPayload = {
     message: string;
   };
   integrations: Integration[];
+  whatsappOutboundEnabled: boolean;
   auditEvents: {
     id: string;
     provider: string;
@@ -39,6 +40,7 @@ type IntegrationsPayload = {
     calendarSyncWorkerReady: boolean;
     whatsappWebhookReady: boolean;
     whatsappConnectReady: boolean;
+    whatsappOutboundReady: boolean;
   };
   controlsAvailable: boolean;
   controlsMessage: string;
@@ -244,6 +246,34 @@ export function IntegrationsConsole() {
           ? cause.message
           : "The integration action failed.",
       );
+    } finally {
+      setActionBusy("");
+    }
+  }
+
+  async function manageWhatsAppOutbound(enable: boolean) {
+    if (
+      enable &&
+      !window.confirm(
+        "Enable WhatsApp template notifications for guests who have recorded opt-in? Only Meta-verified utility templates with no parameters can be sent. You can pause delivery here at any time.",
+      )
+    ) return;
+
+    setActionBusy(enable ? "whatsapp:enable_outbound" : "whatsapp:disable_outbound");
+    setActionError("");
+    try {
+      const response = await fetch("/api/admin/integrations/whatsapp/outbound", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: enable ? "enable" : "disable" }),
+      });
+      const result = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) throw new Error(result.error || "WhatsApp delivery settings could not be changed.");
+      window.location.reload();
+    } catch (cause) {
+      setActionError(cause instanceof Error ? cause.message : "WhatsApp delivery settings could not be changed.");
     } finally {
       setActionBusy("");
     }
@@ -647,6 +677,38 @@ export function IntegrationsConsole() {
                           OAuth setup pending. No provider account is connected.
                         </p>
                       )
+                    ) : null}
+                    {integration.id === "whatsapp" &&
+                    integration.status === "connected" ? (
+                      <div className="integration-actions">
+                        {data.whatsappOutboundEnabled ? (
+                          <button
+                            className="staff-quiet-button"
+                            type="button"
+                            onClick={() => void manageWhatsAppOutbound(false)}
+                            disabled={actionBusy !== ""}
+                          >
+                            {actionBusy === "whatsapp:disable_outbound"
+                              ? "Pausing delivery…"
+                              : "Pause outbound messages"}
+                          </button>
+                        ) : data.connectionActions.whatsappOutboundReady ? (
+                          <button
+                            className="staff-outline-button"
+                            type="button"
+                            onClick={() => void manageWhatsAppOutbound(true)}
+                            disabled={actionBusy !== ""}
+                          >
+                            {actionBusy === "whatsapp:enable_outbound"
+                              ? "Enabling delivery…"
+                              : "Enable outbound messages"}
+                          </button>
+                        ) : (
+                          <p className="integration-pending-note">
+                            Outbound delivery is locked until the hotel-approved consent notice, server safety switch and a Meta-verified utility template are ready.
+                          </p>
+                        )}
+                      </div>
                     ) : null}
                     <div className="integration-card-footer">
                       <span>

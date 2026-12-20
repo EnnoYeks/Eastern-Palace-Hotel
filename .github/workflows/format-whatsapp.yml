@@ -40,6 +40,10 @@ jobs:
           src/app/api/admin/whatsapp/templates/route.ts
           src/app/api/admin/integrations/whatsapp/templates/sync/route.test.ts
           src/app/api/admin/integrations/whatsapp/templates/sync/route.ts
+          src/app/api/admin/integrations/whatsapp/outbound/route.test.ts
+          src/app/api/admin/integrations/whatsapp/outbound/route.ts
+          src/lib/notifications/whatsapp-adapter.test.ts
+          src/lib/notifications/whatsapp-adapter.ts
           src/components/admin/whatsapp-inbox.tsx
           src/app/admin/whatsapp/templates/page.tsx
           src/components/admin/whatsapp-templates.tsx
@@ -51,7 +55,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/app/api/admin/integrations/whatsapp/connect/route.test.ts src/app/api/admin/integrations/whatsapp/connect/route.ts src/app/api/admin/integrations/whatsapp/consent/route.test.ts src/app/api/admin/integrations/whatsapp/consent/route.ts src/app/api/webhooks/whatsapp/route.test.ts src/app/api/webhooks/whatsapp/route.ts src/components/admin/integrations-console.tsx src/lib/env.ts src/lib/whatsapp/webhook.test.ts src/lib/whatsapp/webhook.ts src/app/admin/integrations/page.tsx src/app/api/admin/whatsapp/conversations/route.test.ts src/app/api/admin/whatsapp/conversations/route.ts src/app/api/admin/whatsapp/templates/route.test.ts src/app/api/admin/whatsapp/templates/route.ts src/app/api/admin/integrations/whatsapp/templates/sync/route.test.ts src/app/api/admin/integrations/whatsapp/templates/sync/route.ts src/components/admin/whatsapp-inbox.tsx src/app/admin/whatsapp/templates/page.tsx src/components/admin/whatsapp-templates.tsx
+          git add src/app/api/admin/integrations/whatsapp/connect/route.test.ts src/app/api/admin/integrations/whatsapp/connect/route.ts src/app/api/admin/integrations/whatsapp/consent/route.test.ts src/app/api/admin/integrations/whatsapp/consent/route.ts src/app/api/webhooks/whatsapp/route.test.ts src/app/api/webhooks/whatsapp/route.ts src/components/admin/integrations-console.tsx src/lib/env.ts src/lib/whatsapp/webhook.test.ts src/lib/whatsapp/webhook.ts src/app/admin/integrations/page.tsx src/app/api/admin/whatsapp/conversations/route.test.ts src/app/api/admin/whatsapp/conversations/route.ts src/app/api/admin/whatsapp/templates/route.test.ts src/app/api/admin/whatsapp/templates/route.ts src/app/api/admin/integrations/whatsapp/templates/sync/route.test.ts src/app/api/admin/integrations/whatsapp/templates/sync/route.ts src/app/api/admin/integrations/whatsapp/outbound/route.test.ts src/app/api/admin/integrations/whatsapp/outbound/route.ts src/lib/notifications/whatsapp-adapter.test.ts src/lib/notifications/whatsapp-adapter.ts src/components/admin/whatsapp-inbox.tsx src/app/admin/whatsapp/templates/page.tsx src/components/admin/whatsapp-templates.tsx
           if ! git diff --cached --quiet; then
             git commit -m "Format WhatsApp integration files"
             git push origin "HEAD:${GITHUB_REF_NAME}"

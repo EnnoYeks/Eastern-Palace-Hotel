@@ -233,7 +233,21 @@ export async function GET(request: Request) {
   });
 
   try {
-    const [registryRows, auditRows] = await Promise.all([
+    const controlsQuery = new URLSearchParams({
+      select: "enabled",
+      property_id: "eq." + auth.staff.propertyId,
+      limit: "1",
+    });
+    const approvedTemplateQuery = new URLSearchParams({
+      select: "id",
+      property_id: "eq." + auth.staff.propertyId,
+      status: "eq.approved",
+      category: "eq.utility",
+      parameter_count: "eq.0",
+      limit: "1",
+    });
+
+    const [registryRows, auditRows, controlRows, approvedTemplates] = await Promise.all([
       readRows<RegistryRow>(
         baseUrl,
         "integration_connections",
@@ -244,6 +258,18 @@ export async function GET(request: Request) {
         baseUrl,
         "integration_audit_events",
         auditQuery,
+        headers,
+      ),
+      readRows<{ enabled?: unknown }>(
+        baseUrl,
+        "whatsapp_delivery_controls",
+        controlsQuery,
+        headers,
+      ),
+      readRows<{ id?: unknown }>(
+        baseUrl,
+        "whatsapp_templates",
+        approvedTemplateQuery,
         headers,
       ),
     ]);
@@ -279,6 +305,15 @@ export async function GET(request: Request) {
       };
     });
 
+    const whatsappOutboundEnabled =
+      controlRows.length === 1 && controlRows[0].enabled === true;
+    const whatsappOutboundReady =
+      process.env.WHATSAPP_OUTBOUND_ENABLED === "true" &&
+      process.env.WHATSAPP_CONSENT_NOTICE_APPROVED === "true" &&
+      Boolean(process.env.WHATSAPP_CONSENT_NOTICE_VERSION) &&
+      registry.get("whatsapp")?.status === "connected" &&
+      approvedTemplates.length > 0;
+
     const auditEvents = auditRows
       .filter(
         (row) =>
@@ -311,11 +346,13 @@ export async function GET(request: Request) {
         },
         integrations,
         auditEvents,
+        whatsappOutboundEnabled,
         connectionActions: {
           googleCalendarConnectReady: googleCalendarOAuthReady(),
           calendarSyncWorkerReady: calendarSyncWorkerReady(),
           whatsappWebhookReady: whatsappWebhookReady(),
           whatsappConnectReady: whatsappConnectReady(),
+          whatsappOutboundReady,
         },
         controlsAvailable: true,
         controlsMessage:

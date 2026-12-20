@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(195);
+select plan(198);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1235,6 +1235,11 @@ select ok(to_regprocedure('public.complete_whatsapp_business_connection(uuid,uui
 select ok(to_regprocedure('public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)') is not null, 'Meta template status sync RPC exists');
 select ok(not has_function_privilege('anon', 'public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)', 'EXECUTE') and not has_function_privilege('authenticated', 'public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)', 'EXECUTE') and has_function_privilege('service_role', 'public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)', 'EXECUTE'), 'only service role can persist Meta-verified template status');
 select ok(position('staff_roles' in lower(pg_get_functiondef('public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)'::regprocedure))) > 0 and position('meta_verified' in lower(pg_get_functiondef('public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)'::regprocedure))) > 0, 'template status sync is audited and staff-authorized');
+
+
+select has_table('public', 'whatsapp_delivery_controls', 'WhatsApp outbound delivery control table exists');
+select ok((select relrowsecurity from pg_class where oid = 'public.whatsapp_delivery_controls'::regclass), 'WhatsApp outbound controls enforce RLS');
+select ok(to_regprocedure('public.manage_whatsapp_outbound_delivery(uuid,uuid,text)') is not null and not has_function_privilege('anon', 'public.manage_whatsapp_outbound_delivery(uuid,uuid,text)', 'EXECUTE') and not has_function_privilege('authenticated', 'public.manage_whatsapp_outbound_delivery(uuid,uuid,text)', 'EXECUTE') and has_function_privilege('service_role', 'public.manage_whatsapp_outbound_delivery(uuid,uuid,text)', 'EXECUTE'), 'only service role can change WhatsApp outbound controls');
 
 select * from finish();
 rollback;

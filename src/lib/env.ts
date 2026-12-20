@@ -40,6 +40,7 @@ const schema = z.object({
   CALENDAR_SYNC_WORKER_ENABLED: z.enum(["true", "false"]).default("false"),
   CALENDAR_SYNC_WORKER_SECRET: optionalSecret,
   WHATSAPP_WEBHOOK_ENABLED: z.enum(["true", "false"]).default("false"),
+  WHATSAPP_OUTBOUND_ENABLED: z.enum(["true", "false"]).default("false"),
   WHATSAPP_APP_SECRET: optionalSecret,
   WHATSAPP_WEBHOOK_VERIFY_TOKEN: optionalSecret,
   WHATSAPP_PHONE_NUMBER_ID: z

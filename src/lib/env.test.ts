@@ -23,6 +23,7 @@ describe("server environment", () => {
     expect(env.GUEST_PRIVACY_NOTICE_APPROVED).toBe("false");
     expect(env.NOTIFICATION_WORKER_ENABLED).toBe("false");
     expect(env.NOTIFICATION_WORKER_SECRET).toBeUndefined();
+    expect(env.WHATSAPP_OUTBOUND_ENABLED).toBe("false");
   });
 
   it("keeps notification dispatch disabled unless explicitly enabled", () => {
@@ -53,6 +54,12 @@ describe("server environment", () => {
         NOTIFICATION_WORKER_SECRET: "s".repeat(32),
       }).NOTIFICATION_WORKER_SECRET,
     ).toBe("s".repeat(32));
+  });
+
+  it("keeps WhatsApp outbound messaging disabled until explicitly enabled", () => {
+    expect(getServerEnv({ NODE_ENV: "test" }).WHATSAPP_OUTBOUND_ENABLED).toBe("false");
+    expect(getServerEnv({ NODE_ENV: "test", WHATSAPP_OUTBOUND_ENABLED: "true" }).WHATSAPP_OUTBOUND_ENABLED).toBe("true");
+    expect(() => getServerEnv({ NODE_ENV: "test", WHATSAPP_OUTBOUND_ENABLED: "yes" })).toThrow();
   });
 
   it("keeps WhatsApp webhook processing disabled until explicitly enabled", () => {
