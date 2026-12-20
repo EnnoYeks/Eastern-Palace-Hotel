@@ -1950,3 +1950,107 @@ button {
     scroll-behavior: auto;
   }
 }
+
+.integration-state.is-connected {
+  border-color: rgb(125 190 145 / 35%);
+  color: #a9d6b6;
+}
+.integration-state.is-connected > span,
+.integrations-audit-outcome.is-success {
+  background: #83c69a;
+}
+.integration-state.is-pending {
+  border-color: rgb(214 177 113 / 35%);
+  color: #d9bc8d;
+}
+.integration-state.is-pending > span {
+  background: #d9bc8d;
+}
+.integration-state.is-disabled {
+  color: #a6aaa4;
+}
+.integration-state.is-error {
+  border-color: rgb(220 125 125 / 40%);
+  color: #e6a2a2;
+}
+.integration-state.is-error > span,
+.integrations-audit-outcome.is-failed,
+.integrations-audit-outcome.is-denied {
+  background: #d98282;
+}
+.integration-verified {
+  margin: 0.5rem 0 0;
+  color: #9bc4a4;
+  font-size: 0.62rem;
+}
+.integrations-audit {
+  margin-top: 2.2rem;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 2%);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+.integrations-audit-list {
+  display: grid;
+  gap: 0;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.integrations-audit-list li {
+  display: grid;
+  grid-template-columns: 0.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  border-top: 1px solid rgb(255 255 255 / 7%);
+  padding: 0.85rem 0;
+}
+.integrations-audit-outcome {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #929890;
+}
+.integrations-audit-list li > div {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.integrations-audit-list strong {
+  color: #e2e1d9;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.integrations-audit-list li > div > span,
+.integrations-audit-list time {
+  color: #929890;
+  font-size: 0.62rem;
+}
+.integrations-audit-list code {
+  grid-column: 2 / -1;
+  color: #e6a2a2;
+  font-size: 0.62rem;
+}
+.integrations-audit-empty {
+  border-top: 1px solid rgb(255 255 255 / 7%);
+  padding: 1.1rem 0 0.2rem;
+}
+.integrations-audit-empty strong {
+  color: #d2d3cc;
+  font-size: 0.75rem;
+}
+.integrations-audit-empty p {
+  margin: 0.35rem 0 0;
+  color: #929890;
+  font-size: 0.68rem;
+  line-height: 1.6;
+}
+@media (max-width: 600px) {
+  .integrations-audit-list li {
+    grid-template-columns: 0.45rem minmax(0, 1fr);
+  }
+  .integrations-audit-list time {
+    grid-column: 2;
+  }
+}

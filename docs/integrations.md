@@ -21,10 +21,12 @@ The notification outbox and provider-neutral worker are implemented. The worker 
 - The API requires a verified staff session through the shared server-side staff authorization boundary.
 - Only owner and manager roles can read integration status. Owner/manager access requires AAL2 through the existing staff authorization check.
 - Status responses are non-cacheable and contain no credentials, tokens, guest records or provider account identifiers.
+- The management status API reads provider connection metadata and recent audit events from the property-scoped registry. The UI never receives credentials or provider tokens.
 - The initial page does not expose credential entry or activation controls.
 - Provider secrets must remain server-side. OAuth tokens must be encrypted at rest, scoped to the minimum access needed, and revocable by hotel management.
 - Connection changes must require owner/manager authorization with recent MFA, same-origin protection, explicit audit events and safe secret handling.
 - No connection should be labelled active until a real provider handshake and health check have succeeded.
+- The live dashboard displays only safe account labels, verification timestamps, normalized error codes and a bounded recent audit feed; it does not expose guest records or provider secrets.
 
 ## Provider-specific guardrails
 
@@ -60,3 +62,7 @@ Each provider remains independently disabled until management approval, hotel-ow
 - `integration_audit_events` is append-only, property-scoped and size-bounded. It records safe action/outcome metadata, not tokens or message content.
 - Both tables have RLS enabled and no browser-role grants or policies. Only the server service role can access them, after application authorization.
 - No credential vault, OAuth callback, provider handshake, enable/disable action or live provider is implemented by this schema. Secret storage requires a separately reviewed encrypted server-side design.
+
+## Live management view
+
+The Integrations Hub reads the property-scoped connection registry and the latest 12 audit events through a server-only service credential after owner/manager authorization. It displays safe connection state, optional account label, last verification time, normalized error code and recent activity. The browser never receives provider tokens, guest records or raw provider error payloads. Registry read failures return a no-store unavailable response rather than falling back to invented connection state.

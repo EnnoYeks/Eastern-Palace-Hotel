@@ -7,7 +7,10 @@ type Integration = {
   id: string;
   name: string;
   provider: string;
-  status: "not_connected";
+  status: "not_connected" | "pending" | "connected" | "disabled" | "error";
+  accountLabel: string | null;
+  lastVerifiedAt: string | null;
+  lastErrorCode: string | null;
   summary: string;
   detail: string;
   requirements: string[];
@@ -22,6 +25,14 @@ type IntegrationsPayload = {
     message: string;
   };
   integrations: Integration[];
+  auditEvents: {
+    id: string;
+    provider: string;
+    action: string;
+    outcome: string;
+    errorCode: string | null;
+    createdAt: string;
+  }[];
   controlsAvailable: boolean;
   controlsMessage: string;
 };
@@ -234,7 +245,7 @@ export function IntegrationsConsole() {
                       </div>
                       <span className="integration-state">
                         <span aria-hidden="true" />
-                        Not connected
+                        {integration.status.replaceAll("_", " ")}
                       </span>
                     </div>
                     <p className="integration-provider">
@@ -242,7 +253,22 @@ export function IntegrationsConsole() {
                     </p>
                     <h3>{integration.name}</h3>
                     <p className="integration-summary">{integration.summary}</p>
-                    <p className="integration-detail">{integration.detail}</p>
+                    <p className="integration-detail">
+                      {integration.status === "connected"
+                        ? "Verified account: " +
+                          (integration.accountLabel || "Provider verified")
+                        : integration.status === "error"
+                          ? "Connection error: " +
+                            (integration.lastErrorCode ||
+                              "verification_required")
+                          : integration.detail}
+                    </p>
+                    {integration.lastVerifiedAt ? (
+                      <p className="integration-verified">
+                        Last verified{" "}
+                        {new Date(integration.lastVerifiedAt).toLocaleString()}
+                      </p>
+                    ) : null}
                     <div className="integration-requirements">
                       <h4>Before activation</h4>
                       <ul>
@@ -252,7 +278,13 @@ export function IntegrationsConsole() {
                       </ul>
                     </div>
                     <div className="integration-card-footer">
-                      <span>Awaiting management approval</span>
+                      <span>
+                        {integration.status === "connected"
+                          ? "Provider verified"
+                          : integration.status === "disabled"
+                            ? "Connection disabled"
+                            : "Awaiting management approval"}
+                      </span>
                       <span
                         className="integration-lock"
                         aria-label="Connection locked"
@@ -263,6 +295,55 @@ export function IntegrationsConsole() {
                   </article>
                 ))}
               </div>
+
+              <section
+                className="integrations-audit"
+                aria-labelledby="integrations-audit-title"
+              >
+                <div className="integrations-section-heading">
+                  <div>
+                    <p className="eyebrow">SECURITY HISTORY</p>
+                    <h2 id="integrations-audit-title">
+                      Recent integration activity
+                    </h2>
+                  </div>
+                  <span className="integrations-count">
+                    {data.auditEvents.length} EVENTS
+                  </span>
+                </div>
+                {data.auditEvents.length ? (
+                  <ol className="integrations-audit-list">
+                    {data.auditEvents.map((event) => (
+                      <li key={event.id}>
+                        <span
+                          className={
+                            "integrations-audit-outcome is-" + event.outcome
+                          }
+                          aria-hidden="true"
+                        />
+                        <div>
+                          <strong>{event.action.replaceAll("_", " ")}</strong>
+                          <span>{event.provider.replaceAll("_", " ")}</span>
+                        </div>
+                        <time dateTime={event.createdAt}>
+                          {new Date(event.createdAt).toLocaleString()}
+                        </time>
+                        {event.errorCode ? (
+                          <code>{event.errorCode}</code>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <div className="integrations-audit-empty">
+                    <strong>No integration changes recorded</strong>
+                    <p>
+                      Connection attempts and management actions will appear
+                      here as they occur.
+                    </p>
+                  </div>
+                )}
+              </section>
 
               <section
                 className="integrations-guardrail"
@@ -301,7 +382,7 @@ export function IntegrationsConsole() {
           ) : null}
           <footer className="staff-footer">
             <span>Eastern Palace Hotel · Private management workspace</span>
-            <span>External services are not active</span>
+            <span>Provider activation remains approval-gated</span>
           </footer>
         </section>
       </div>
