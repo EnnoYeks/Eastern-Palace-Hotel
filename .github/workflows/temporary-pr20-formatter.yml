@@ -1,24 +1,18 @@
 name: Temporary PR 20 formatter
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "src/app/api/admin/reservations/**"
-      - "src/lib/staff/auth.ts"
-      - ".github/workflows/temporary-pr20-formatter.yml"
+  push:
+    branches:
+      - feat/stage-4-staff-reservation-workflow
 
 permissions:
   contents: write
 
 jobs:
   format:
-    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
