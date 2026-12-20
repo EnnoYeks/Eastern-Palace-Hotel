@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Current status
 
-**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and the owner/manager Integrations Hub are merged. PR #29 is merged. The provider-neutral connection registry and append-only integration audit foundation are merged in PR #30. The live registry-backed Integrations Hub and recent audit view are merged in PR #31. Recent-MFA-protected disable/disconnect workflows are merged in PR #32. The encrypted provider secret vault foundation is being implemented on `feat/integration-secret-vault`.
+**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and the owner/manager Integrations Hub are merged. PR #29 is merged. The provider-neutral connection registry and append-only integration audit foundation are merged in PR #30. The live registry-backed Integrations Hub and recent audit view are merged in PR #31. Recent-MFA-protected disable/disconnect workflows are merged in PR #32. The encrypted provider secret vault foundation is merged in PR #33. The opt-in Google Calendar projection queue is being implemented on `feat/calendar-projection-queue`.
 
 The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open. No hotel operational facts, production services, provider credentials, real guest data, paid plans or domain purchases are authorised.
 
@@ -30,7 +30,8 @@ The project remains a no-cost development prototype using synthetic data only. S
 | Integration registry and audit foundation | MERGED | PR #30 merged after all 99 pgTAP assertions and the full 16-stage CI workflow passed. Property-scoped provider metadata and append-only audit history; no secrets stored. |
 | Live Integrations Hub registry view | MERGED | PR #31 merged after full CI passed. Reads property-scoped provider state and recent safe audit events server-side. |
 | Integration disable/disconnect guardrails | MERGED | PR #32 merged after full 16-stage CI passed. Fresh TOTP assurance, owner/manager-only audited disable/disconnect RPC and conditional management controls. Connect/enable remain unavailable. |
-| Encrypted provider secret vault | IN IMPLEMENTATION | Branch `feat/integration-secret-vault`. Adds AES-256-GCM envelope encryption, property/provider-bound authenticated context, a service-role-only ciphertext table and crypto tests. No key or provider credentials provisioned. |
+| Encrypted provider secret vault | MERGED | PR #33 merged after full CI passed. AES-256-GCM envelope encryption, property/provider-bound authenticated context, service-role-only ciphertext table and crypto tests. No key or provider credentials provisioned. |
+| Google Calendar projection queue | IN IMPLEMENTATION | Branch `feat/calendar-projection-queue`. Confirmed-only queue, disabled-by-default sync, lease-based claims and privacy-minimised event payload. No OAuth or provider calls. |
 | Accessibility | PARTIALLY IMPLEMENTED | Semantic structure, labels, focus styles and reduced-motion support exist. Automated axe/WCAG and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | Real-device and throttled-network measurements remain outstanding. |
 | SEO | PARTIALLY IMPLEMENTED | Base/page metadata and noindex boundaries exist. Sitemap, robots and structured data remain future work. |
@@ -90,4 +91,5 @@ The project remains a no-cost development prototype using synthetic data only. S
 - PR #30: provider connection registry and append-only integration audit foundation — merged; 99 pgTAP assertions and full CI passed.
 - PR #31: live registry-backed Integrations Hub and recent audit feed — merged; full CI passed.
 - PR #32: recent-MFA-protected provider disable/disconnect guardrails — merged; full CI passed.
-- Next: encrypted provider secret vault foundation on `feat/integration-secret-vault`.
+- PR #33: encrypted provider secret vault foundation — merged; full CI passed; no key provisioned.
+- Next: opt-in Google Calendar projection queue on `feat/calendar-projection-queue`.
