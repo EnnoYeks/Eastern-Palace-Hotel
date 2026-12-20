@@ -125,3 +125,5 @@ Calendar writes use the deterministic event ID with an update-first upsert; if t
 - The UI asks for explicit confirmation and explains that only staff-confirmed stays are projected. The event payload remains private and excludes guest and room identifiers.
 - Pausing sync keeps the Google account connected but prevents new queue claims. Disabling the provider or disconnecting also forces sync off; disconnect additionally deletes the local encrypted credential envelope.
 - The worker endpoint remains disabled by default and has no scheduler. Turning on the per-property sync switch alone does not activate the worker or provision provider access.
+
+Calendar sync controls are exposed only when the verified Google Calendar account and worker configuration are both ready. The enable action requires a fresh owner/manager TOTP check, explicit browser confirmation, a connected registry row and an encrypted refresh-token envelope. The pause action stops queue claims without disconnecting the Google account. Both changes are audited.
