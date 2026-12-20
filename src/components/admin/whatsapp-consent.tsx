@@ -96,8 +96,8 @@ export function WhatsAppConsentConsole() {
             <p className="eyebrow">WHATSAPP BUSINESS · STAFF WORKSPACE</p>
             <h1>Guest consent</h1>
             <p>
-              Record a guest&apos;s explicit agreement to receive hotel updates on
-              WhatsApp. Do this only after the guest has read the approved
+              Record a guest&apos;s explicit agreement to receive hotel updates
+              on WhatsApp. Do this only after the guest has read the approved
               notice and agreed.
             </p>
           </div>

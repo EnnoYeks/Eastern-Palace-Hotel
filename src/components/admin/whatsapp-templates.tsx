@@ -363,8 +363,8 @@ export function WhatsAppTemplates() {
               <div className="wa-template-empty">
                 <strong>No templates registered</strong>
                 <p>
-                  Add a template record after it has been created in the hotel&apos;s
-                  Meta Business account.
+                  Add a template record after it has been created in the
+                  hotel&apos;s Meta Business account.
                 </p>
               </div>
             ) : (
