@@ -43,7 +43,8 @@ const decisionSchema = z
       context.addIssue({
         code: "custom",
         path: ["alternativeOffer"],
-        message: "Alternative details are only valid for an alternative decision.",
+        message:
+          "Alternative details are only valid for an alternative decision.",
       });
     }
   });
@@ -176,7 +177,10 @@ export async function POST(
     };
 
     if (result.error === "forbidden") {
-      return jsonError("You do not have permission to process this request.", 403);
+      return jsonError(
+        "You do not have permission to process this request.",
+        403,
+      );
     }
     if (result.error === "not_found") {
       return jsonError("Reservation not found.", 404);
@@ -184,17 +188,26 @@ export async function POST(
     if (result.error === "already_processed") {
       return jsonError("This request has already been processed.", 409);
     }
-    if (result.error === "room_unavailable" || result.error === "room_conflict") {
+    if (
+      result.error === "room_unavailable" ||
+      result.error === "room_conflict"
+    ) {
       return jsonError(
         "That room is no longer available for these dates. Refresh the inbox and choose another.",
         409,
       );
     }
     if (result.error === "idempotency_key_reused") {
-      return jsonError("This action key was already used for different details.", 409);
+      return jsonError(
+        "This action key was already used for different details.",
+        409,
+      );
     }
     if (result.error === "request_in_progress") {
-      return jsonError("This decision is still processing. Retry with the same key.", 409);
+      return jsonError(
+        "This decision is still processing. Retry with the same key.",
+        409,
+      );
     }
     if (result.error || !result.reservationId) {
       return jsonError("The decision could not be saved.", 503);

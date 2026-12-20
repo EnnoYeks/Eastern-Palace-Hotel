@@ -67,7 +67,10 @@ export async function GET(
       check_out: string;
     }>;
     if (!reservation) return error("Reservation not found.", 404);
-    if (reservation.status !== "pending" || !reservation.requested_room_type_id) {
+    if (
+      reservation.status !== "pending" ||
+      !reservation.requested_room_type_id
+    ) {
       return error("Only pending requests can be assigned a room.", 409);
     }
 
@@ -79,10 +82,11 @@ export async function GET(
       order: "room_code.asc",
       limit: "100",
     });
-    const roomResponse = await fetch(
-      `${baseUrl}/rest/v1/rooms?${roomQuery}`,
-      { headers, cache: "no-store", signal: AbortSignal.timeout(8_000) },
-    );
+    const roomResponse = await fetch(`${baseUrl}/rest/v1/rooms?${roomQuery}`, {
+      headers,
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
     if (!roomResponse.ok) {
       return error("Room availability could not be checked.", 503);
     }
@@ -110,14 +114,16 @@ export async function GET(
       status: "in.(held,confirmed)",
     });
     const [blocksResponse, allocationsResponse] = await Promise.all([
-      fetch(
-        `${baseUrl}/rest/v1/room_blocks?${overlap}`,
-        { headers, cache: "no-store", signal: AbortSignal.timeout(8_000) },
-      ),
-      fetch(
-        `${baseUrl}/rest/v1/stay_allocations?${allocationQuery}`,
-        { headers, cache: "no-store", signal: AbortSignal.timeout(8_000) },
-      ),
+      fetch(`${baseUrl}/rest/v1/room_blocks?${overlap}`, {
+        headers,
+        cache: "no-store",
+        signal: AbortSignal.timeout(8_000),
+      }),
+      fetch(`${baseUrl}/rest/v1/stay_allocations?${allocationQuery}`, {
+        headers,
+        cache: "no-store",
+        signal: AbortSignal.timeout(8_000),
+      }),
     ]);
 
     if (!blocksResponse.ok || !allocationsResponse.ok) {

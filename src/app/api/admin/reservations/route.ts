@@ -37,7 +37,10 @@ export async function GET(request: Request) {
 
   const params = new URL(request.url).searchParams;
   const status = params.get("status") || "pending";
-  if (status !== "all" && !statuses.includes(status as (typeof statuses)[number])) {
+  if (
+    status !== "all" &&
+    !statuses.includes(status as (typeof statuses)[number])
+  ) {
     return NextResponse.json(
       { error: "Choose a valid reservation status." },
       { status: 400, headers: { "Cache-Control": "no-store" } },

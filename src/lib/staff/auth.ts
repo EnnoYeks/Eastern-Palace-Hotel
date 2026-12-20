@@ -85,7 +85,9 @@ export async function requireStaff(request: Request): Promise<StaffResult> {
       },
     );
     if (!userResponse.ok) {
-      return { response: error("Your staff session is invalid or expired.", 401) };
+      return {
+        response: error("Your staff session is invalid or expired.", 401),
+      };
     }
 
     const user = (await userResponse.json()) as { id?: unknown };
@@ -119,17 +121,17 @@ export async function requireStaff(request: Request): Promise<StaffResult> {
       signal: AbortSignal.timeout(8_000),
     });
     if (!roleResponse.ok) {
-      return { response: error("Staff permissions could not be verified.", 503) };
+      return {
+        response: error("Staff permissions could not be verified.", 503),
+      };
     }
 
     const rows = (await roleResponse.json()) as Array<{ role?: unknown }>;
     const role = rows[0]?.role;
-    if (
-      role !== "owner" &&
-      role !== "manager" &&
-      role !== "reception"
-    ) {
-      return { response: error("You do not have access to the staff inbox.", 403) };
+    if (role !== "owner" && role !== "manager" && role !== "reception") {
+      return {
+        response: error("You do not have access to the staff inbox.", 403),
+      };
     }
 
     if ((role === "owner" || role === "manager") && claims.aal !== "aal2") {
@@ -146,7 +148,9 @@ export async function requireStaff(request: Request): Promise<StaffResult> {
       },
     };
   } catch {
-    return { response: error("Staff authentication is temporarily unavailable.", 503) };
+    return {
+      response: error("Staff authentication is temporarily unavailable.", 503),
+    };
   }
 }
 
