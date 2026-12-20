@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(158);
+select plan(169);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1124,6 +1124,126 @@ select ok(
     'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
   ))) > 0,
   'enabling or pausing sync preserves the verified provider connection status'
+);
+
+select ok(
+  to_regprocedure('public.get_calendar_sync_health(uuid,uuid)') is not null,
+  'property-scoped calendar sync health function exists'
+);
+select ok(
+  not has_function_privilege(
+    'anon', 'public.get_calendar_sync_health(uuid,uuid)', 'EXECUTE'
+  )
+  and not has_function_privilege(
+    'authenticated', 'public.get_calendar_sync_health(uuid,uuid)', 'EXECUTE'
+  )
+  and has_function_privilege(
+    'service_role', 'public.get_calendar_sync_health(uuid,uuid)', 'EXECUTE'
+  ),
+  'only the server service role can read calendar sync health'
+);
+select ok(
+  position('staff_roles' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_health(uuid,uuid)'::regprocedure
+  ))) > 0
+  and position('owner' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_health(uuid,uuid)'::regprocedure
+  ))) > 0
+  and position('manager' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_health(uuid,uuid)'::regprocedure
+  ))) > 0,
+  'calendar sync health checks property-scoped management membership'
+);
+select ok(
+  position('queued' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_health(uuid,uuid)'::regprocedure
+  ))) > 0
+  and position('processing' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_health(uuid,uuid)'::regprocedure
+  ))) > 0
+  and position('retry' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_health(uuid,uuid)'::regprocedure
+  ))) > 0
+  and position('dead' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_health(uuid,uuid)'::regprocedure
+  ))) > 0
+  and position('last_synced_at' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_health(uuid,uuid)'::regprocedure
+  ))) > 0,
+  'calendar sync health reports queue state counts and last successful sync'
+);
+select ok(
+  position('reservation_id' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_health(uuid,uuid)'::regprocedure
+  ))) = 0
+  and position('guest' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_health(uuid,uuid)'::regprocedure
+  ))) = 0,
+  'calendar sync health exposes no reservation or guest identifiers'
+);
+select ok(
+  to_regprocedure('public.requeue_dead_calendar_sync_items(uuid,uuid,integer)') is not null,
+  'owner-controlled calendar dead-item requeue function exists'
+);
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)',
+    'EXECUTE'
+  )
+  and not has_function_privilege(
+    'authenticated',
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)',
+    'EXECUTE'
+  )
+  and has_function_privilege(
+    'service_role',
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)',
+    'EXECUTE'
+  ),
+  'only the server service role can requeue calendar sync items'
+);
+select ok(
+  position('staff_roles' in lower(pg_get_functiondef(
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)'::regprocedure
+  ))) > 0
+  and position('owner' in lower(pg_get_functiondef(
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)'::regprocedure
+  ))) > 0
+  and position('manager' in lower(pg_get_functiondef(
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)'::regprocedure
+  ))) > 0,
+  'calendar dead-item requeue checks property-scoped management membership'
+);
+select ok(
+  position('status = ''connected''' in lower(pg_get_functiondef(
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)'::regprocedure
+  ))) > 0
+  and position('sync_enabled = true' in lower(pg_get_functiondef(
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)'::regprocedure
+  ))) > 0,
+  'dead calendar items can be requeued only while a connected provider has sync enabled'
+);
+select ok(
+  position('status = ''queued''' in lower(pg_get_functiondef(
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)'::regprocedure
+  ))) > 0
+  and position('attempts = 0' in lower(pg_get_functiondef(
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)'::regprocedure
+  ))) > 0
+  and position('integration_audit_events' in lower(pg_get_functiondef(
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)'::regprocedure
+  ))) > 0,
+  'calendar requeue resets attempts and appends an audit event atomically'
+);
+select ok(
+  position('p_limit > 50' in lower(pg_get_functiondef(
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)'::regprocedure
+  ))) > 0
+  and position('p_limit < 1' in lower(pg_get_functiondef(
+    'public.requeue_dead_calendar_sync_items(uuid,uuid,integer)'::regprocedure
+  ))) > 0,
+  'calendar dead-item requeue is bounded to batches of 1 through 50'
 );
 
 select * from finish();
