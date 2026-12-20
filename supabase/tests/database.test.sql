@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(71);
+select plan(72);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -423,6 +423,13 @@ select ok(
       and contype = 'c'
   ),
   'notification delivery attempts are bounded by a database constraint'
+);
+
+select ok(
+  position('lock_token is null' in lower(pg_get_constraintdef(
+    'public.notification_deliveries_check'::regclass
+  ))) > 0,
+  'delivery lease columns cannot remain partially populated'
 );
 
 select * from finish();
