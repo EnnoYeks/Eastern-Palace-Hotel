@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(192);
+select plan(195);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1230,6 +1230,11 @@ select ok(position('template_locked' in lower(pg_get_functiondef('public.registe
 select has_column('public', 'integration_connections', 'business_account_ref', 'WhatsApp WABA ID is stored separately from the phone number ID');
 select ok(to_regprocedure('public.complete_whatsapp_business_connection(uuid,uuid,text,text,text,text,text,text,smallint)') is not null, 'WhatsApp connection RPC requires the verified WABA ID');
 select ok(to_regprocedure('public.complete_whatsapp_business_connection(uuid,uuid,text,text,text,text,text,smallint)') is null, 'legacy WhatsApp connection RPC without WABA binding is removed');
+
+
+select ok(to_regprocedure('public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)') is not null, 'Meta template status sync RPC exists');
+select ok(not has_function_privilege('anon', 'public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)', 'EXECUTE') and not has_function_privilege('authenticated', 'public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)', 'EXECUTE') and has_function_privilege('service_role', 'public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)', 'EXECUTE'), 'only service role can persist Meta-verified template status');
+select ok(position('staff_roles' in lower(pg_get_functiondef('public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)'::regprocedure))) > 0 and position('meta_verified' in lower(pg_get_functiondef('public.sync_whatsapp_template_status(uuid,uuid,text,text,text,text,text)'::regprocedure))) > 0, 'template status sync is audited and staff-authorized');
 
 select * from finish();
 rollback;

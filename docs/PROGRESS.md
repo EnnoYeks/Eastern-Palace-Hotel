@@ -20,7 +20,7 @@ The project remains a no-cost development prototype using synthetic data only. S
 | Integrations architecture and notification outbox | MERGED | PRs #22, #24–#26, #28–#33 merged. Provider delivery remains inactive by default. |
 | Google Calendar connection and sync controls | MERGED | PRs #34, #36–#38 merged. OAuth and sync remain unconfigured/disabled until hotel approval and credentials. |
 | WhatsApp Business inbound and staff inbox | IN IMPLEMENTATION | PR #39 draft. Signed Meta webhook, private idempotent persistence, delivery status reconciliation, STOP opt-out, secure account connection, encrypted credentials, consent API and property-scoped staff inbox viewer. Exact-head CI validation is pending for the newest inbox UI commit. |
-| WhatsApp template registry | IMPLEMENTED, DRAFT ONLY | Property-scoped registry, owner/manager-only registration UI/API, service-only RPC and review-state locking. New records remain pending; no UI action can approve or send them. Meta status verification remains outstanding. |
+| WhatsApp template registry | IMPLEMENTED, META-VERIFIED | Property-scoped registry, owner/manager-only registration UI/API, service-only status sync against the connected WABA, audit events and review-state locking. Missing or disabled Meta templates are paused; no UI action can approve templates manually. |
 | WhatsApp outbound messaging | BLOCKED BY APPROVAL | No verified Meta template status sync, outbound adapter or enable control yet. Implement only with owner-approved templates, consent notice, hotel account and credentials. |
 | WhatsApp consent notice and staff capture UI | BLOCKED BY APPROVAL | API is gated by `WHATSAPP_CONSENT_NOTICE_APPROVED` and a notice version. Hotel-approved wording is not available, so no notice is invented or shown. |
 | Accessibility | PARTIALLY IMPLEMENTED | Semantic structure, labels, focus styles and reduced-motion support exist. Automated axe/WCAG and manual assistive-technology checks remain outstanding. |
@@ -48,7 +48,7 @@ The project remains a no-cost development prototype using synthetic data only. S
 
 ## Next actions
 
-1. Implement a verified Meta template-status synchronisation flow and outbound adapter; the registry only stores drafts and cannot approve or send templates.
+1. Implement the outbound adapter and owner-controlled send enable/pause control. Sending must require a Meta-verified utility template and current recorded guest opt-in.
 2. Obtain owner-approved WhatsApp consent notice wording before enabling the staff consent capture UI.
 3. Run full CI on the exact final PR #39 head; keep it draft until implementation and review are complete.
 4. Complete runtime role-isolation, concurrent-allocation, accessibility, visual and real-device performance audits.
@@ -69,4 +69,4 @@ The project remains a no-cost development prototype using synthetic data only. S
 - PR #36: gated Google Calendar OAuth connection — merged; no app credentials provisioned.
 - PR #37: disabled-by-default Google Calendar sync worker — merged; no scheduler or credentials.
 - PR #38: owner/manager calendar sync enable/pause controls — merged; sync remains disabled until approved credentials and scheduling exist.
-- PR #39: WhatsApp Business Platform — open draft on `feat/whatsapp-business-platform`. Includes signed inbound webhook, private message persistence, status reconciliation, STOP opt-out, owner/manager fresh-MFA Meta account connection, encrypted token storage, consent-recording API, read-only property-scoped staff conversation viewer, and a property-scoped template registry with owner/manager-only draft registration. No template is auto-approved or sent. Full CI passed on earlier commit `62af95706979fbea2b86c36946adb7044221da73`; the latest inbox UI commit still needs exact-head CI validation. No provider is activated and no guest messages are sent.
+- PR #39: WhatsApp Business Platform — open draft on `feat/whatsapp-business-platform`. Includes signed inbound webhook, private message persistence, status reconciliation, STOP opt-out, owner/manager fresh-MFA Meta account connection, encrypted token storage, consent-recording API, read-only property-scoped staff conversation viewer, and a property-scoped template registry with owner/manager-only draft registration and Meta status sync. Status changes come from the connected Meta account; no template is approved by a browser action. Full CI passed on earlier commit `62af95706979fbea2b86c36946adb7044221da73`; the latest inbox UI commit still needs exact-head CI validation. No provider is activated and no guest messages are sent.

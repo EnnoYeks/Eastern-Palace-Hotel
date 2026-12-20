@@ -56,6 +56,7 @@ export function WhatsAppTemplates() {
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -110,6 +111,24 @@ export function WhatsAppTemplates() {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function syncFromMeta() {
+    setSyncing(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await requestJson<{ synced: number }>(
+        "/api/admin/integrations/whatsapp/templates/sync",
+        { method: "POST", body: "{}" },
+      );
+      setNotice("Verified Meta status for " + result.synced + " registered template records.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Meta template status sync failed.");
+    } finally {
+      setSyncing(false);
     }
   }
 
@@ -292,6 +311,16 @@ export function WhatsAppTemplates() {
                 <p className="eyebrow">PROPERTY REGISTRY</p>
                 <h2 id="wa-template-list-title">Registered templates</h2>
               </div>
+              {role === "owner" || role === "manager" ? (
+                <button
+                  className="ui-button ui-button-secondary"
+                  type="button"
+                  onClick={() => void syncFromMeta()}
+                  disabled={syncing || loading}
+                >
+                  {syncing ? "Checking Meta…" : "Sync status from Meta"}
+                </button>
+              ) : null}
               <button
                 className="ui-button ui-button-quiet"
                 type="button"
