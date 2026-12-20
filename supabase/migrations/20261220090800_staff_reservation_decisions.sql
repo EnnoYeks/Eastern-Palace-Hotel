@@ -59,7 +59,7 @@ begin
     return jsonb_build_object('error', 'forbidden');
   end if;
 
-  insert into public.idempotency_keys (
+  delete from public.idempotency_keys\n    where property_id = p_property_id\n      and operation = 'staff_reservation_decision'\n      and expires_at <= now();\n\n  insert into public.idempotency_keys (
     property_id, operation, key_hash, request_hash, expires_at
   ) values (
     p_property_id, 'staff_reservation_decision',
