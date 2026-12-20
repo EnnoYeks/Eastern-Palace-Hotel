@@ -1120,10 +1120,10 @@ select ok(
   'calendar sync cannot be enabled for disabled or unverified provider connections'
 );
 select ok(
-  position('maxmfaages econds' in lower(pg_get_functiondef(
+  position('status'', ''connected' in lower(pg_get_functiondef(
     'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
-  ))) = 0,
-  'database sync management does not expose a client-callable MFA bypass'
+  ))) > 0,
+  'enabling or pausing sync preserves the verified provider connection status'
 );
 
 select * from finish();
