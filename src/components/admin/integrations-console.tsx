@@ -263,7 +263,6 @@ export function IntegrationsConsole() {
                               "verification_required")
                           : integration.detail}
                     </p>
-                    \n{" "}
                     {integration.lastVerifiedAt ? (
                       <p className="integration-verified">
                         Last verified{" "}
@@ -279,7 +278,13 @@ export function IntegrationsConsole() {
                       </ul>
                     </div>
                     <div className="integration-card-footer">
-                      <span>Awaiting management approval</span>
+                                            <span>
+                        {integration.status === "connected"
+                          ? "Provider verified"
+                          : integration.status === "disabled"
+                            ? "Connection disabled"
+                            : "Awaiting management approval"}
+                      </span>
                       <span
                         className="integration-lock"
                         aria-label="Connection locked"
@@ -377,7 +382,7 @@ export function IntegrationsConsole() {
           ) : null}
           <footer className="staff-footer">
             <span>Eastern Palace Hotel · Private management workspace</span>
-            <span>External services are not active</span>
+            <span>Provider activation remains approval-gated</span>
           </footer>
         </section>
       </div>
