@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(36);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -9,6 +9,10 @@ select has_table('public', 'stay_allocations', 'stay allocations table exists');
 select has_table('public', 'room_blocks', 'room blocks table exists');
 select has_table('public', 'reservation_events', 'reservation events table exists');
 select has_column('public', 'stay_allocations', 'stay_range', 'stay range is generated');
+select has_column('public', 'reservations', 'requested_room_type_id', 'reservation stores the requested room category');
+select has_column('public', 'reservations', 'guest_status_token_hash', 'only a guest status token hash is stored');
+select has_table('public', 'guest_request_rate_limits', 'guest request rate limit table exists');
+select has_column('public', 'idempotency_keys', 'request_hash', 'idempotency keys bind to request payload hashes');
 select col_not_null('public', 'reservations', 'quote_snapshot', 'quote snapshot is required');
 select ok(
   exists (
@@ -29,12 +33,132 @@ select ok(
 );
 
 select ok(
-  (select count(*) = 18
+  (select count(*) = 19
    from pg_class c
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
-  'RLS is enabled on all 18 core tables'
+  'RLS is enabled on all 19 core tables'
 );
+select ok(
+  (select relrowsecurity
+   from pg_class
+   where oid = 'public.guest_request_rate_limits'::regclass),
+  'guest request rate limits enforce row-level security'
+);
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.create_guest_reservation_request(uuid,uuid,text,text,text,date,date,smallint,smallint,text,text,text,text,timestamptz,text,text)',
+    'EXECUTE'
+  ),
+  'anonymous users cannot execute the reservation mutation function'
+);
+select ok(
+  has_function_privilege(
+    'service_role',
+    'public.create_guest_reservation_request(uuid,uuid,text,text,text,date,date,smallint,smallint,text,text,text,text,timestamptz,text,text)',
+    'EXECUTE'
+  ),
+  'the server-only service role can execute the reservation mutation function'
+);
+insert into public.properties (id, name)
+values ('00000000-0000-4000-8000-000000000001', 'DEV_PLACEHOLDER test property');
+insert into public.room_types (id, property_id, name, max_guests, active)
+values (
+  '00000000-0000-4000-8000-000000000002',
+  '00000000-0000-4000-8000-000000000001',
+  'DEV_PLACEHOLDER test room type',
+  4,
+  true
+);
+
+select is(
+  (public.create_guest_reservation_request(
+    '00000000-0000-4000-8000-000000000001',
+    '00000000-0000-4000-8000-000000000002',
+    'Synthetic Guest',
+    'guest@example.com',
+    null,
+    (current_date + 10)::date,
+    (current_date + 12)::date,
+    2::smallint,
+    1::smallint,
+    'Synthetic request fixture',
+    'EPH-0000000000000001',
+    repeat('a', 64),
+    repeat('b', 64),
+    now() + interval '1 day',
+    repeat('c', 64),
+    repeat('d', 64)
+  )->>'status'),
+  'pending',
+  'manual request transaction creates a pending reservation'
+);
+select is(
+  (public.create_guest_reservation_request(
+    '00000000-0000-4000-8000-000000000001',
+    '00000000-0000-4000-8000-000000000002',
+    'Synthetic Guest',
+    'guest@example.com',
+    null,
+    (current_date + 10)::date,
+    (current_date + 12)::date,
+    2::smallint,
+    1::smallint,
+    'Synthetic request fixture',
+    'EPH-0000000000000002',
+    repeat('a', 64),
+    repeat('b', 64),
+    now() + interval '1 day',
+    repeat('c', 64),
+    repeat('d', 64)
+  )->>'reference'),
+  'EPH-0000000000000001',
+  'same idempotency key returns the original public reference'
+);
+select is(
+  (public.create_guest_reservation_request(
+    '00000000-0000-4000-8000-000000000001',
+    '00000000-0000-4000-8000-000000000002',
+    'Synthetic Guest',
+    'guest@example.com',
+    null,
+    (current_date + 10)::date,
+    (current_date + 12)::date,
+    2::smallint,
+    1::smallint,
+    'Synthetic request fixture',
+    'EPH-0000000000000003',
+    repeat('a', 64),
+    repeat('e', 64),
+    now() + interval '1 day',
+    repeat('c', 64),
+    repeat('d', 64)
+  )->>'error'),
+  'idempotency_key_reused',
+  'reusing an idempotency key with different details is rejected'
+);
+select is(
+  (select count(*)::integer from public.reservations
+   where property_id = '00000000-0000-4000-8000-000000000001'),
+  1,
+  'idempotent retries do not create duplicate reservations'
+);
+select ok(
+  (select currency_code is null
+      and quote_snapshot->>'status' = 'pending_management_quote'
+   from public.reservations
+   where public_reference = 'EPH-0000000000000001'),
+  'request does not invent an unapproved price or currency'
+);
+select is(
+  (select count(*)::integer from public.reservation_events
+   where property_id = '00000000-0000-4000-8000-000000000001'
+     and event_type = 'request_received'),
+  1,
+  'request creation and its event are committed together'
+);
+
 select ok(
   not has_table_privilege('anon', 'public.reservations', 'select'),
   'anonymous users cannot read reservations'
