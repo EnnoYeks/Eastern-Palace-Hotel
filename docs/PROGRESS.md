@@ -39,7 +39,7 @@ Last updated: 2026-12-20
 
 ## Next actions
 
-1. Verify the core migration and pgTAP contract tests in GitHub Actions; fix every failure before merge.
+1. Rerun GitHub Actions after switching to the supported disabled `[local_smtp]` config; verify migration and pgTAP contract tests before merge.
 2. Expand database tests to cover property isolation, checkout-exclusive dates, idempotency and allocation concurrency.
 3. Generate TypeScript database types and integrate server-side data access after the schema is verified.
 4. Keep management-dependent decisions and the Stage 0 exit gate open.
@@ -53,4 +53,4 @@ Last updated: 2026-12-20
 - PR #8: responsive primitives, homepage adoption and mobile navigation E2E coverage — merged; final CI passed all 13 workflow steps.
 - PR #10: Stage 3 public website — merged.
 - PR #12: deterministic Stage 4 pricing engine — merged after all 13 CI steps passed.
-- PR #13: Stage 4 core database schema and pgTAP CI — open; latest change disables unused Inbucket to eliminate the Supabase startup port collision. Full CI and pgTAP verification pending.
+- PR #13: Stage 4 core database schema and pgTAP CI — open; latest change replaces the removed `[inbucket]` section with supported disabled `[local_smtp]`. Full CI and pgTAP verification pending.
