@@ -27,14 +27,23 @@ function serviceHeaders(key: string): Record<string, string> {
   return headers;
 }
 
-function readAssuranceLevel(token: string): string | null {
+function readTokenClaims(
+  token: string,
+): { aal: string; sub: string; exp: number } | null {
   try {
     const payload = token.split(".")[1];
     if (!payload) return null;
     const claims = JSON.parse(
       Buffer.from(payload, "base64url").toString("utf8"),
-    ) as { aal?: unknown };
-    return typeof claims.aal === "string" ? claims.aal : null;
+    ) as { aal?: unknown; sub?: unknown; exp?: unknown };
+    if (
+      typeof claims.aal !== "string" ||
+      typeof claims.sub !== "string" ||
+      typeof claims.exp !== "number"
+    ) {
+      return null;
+    }
+    return { aal: claims.aal, sub: claims.sub, exp: claims.exp };
   } catch {
     return null;
   }
@@ -84,7 +93,16 @@ export async function requireStaff(request: Request): Promise<StaffResult> {
       return { response: error("Your staff session is invalid.", 401) };
     }
 
-    const assurance = readAssuranceLevel(accessToken);
+    const claims = readTokenClaims(accessToken);
+    if (
+      !claims ||
+      claims.sub !== user.id ||
+      claims.exp * 1000 <= Date.now() ||
+      (claims.aal !== "aal1" && claims.aal !== "aal2")
+    ) {
+      return { response: error("Your staff session is invalid.", 401) };
+    }
+
     const rolesUrl = new URL(
       `${supabaseUrl.replace(/\/$/, "")}/rest/v1/staff_roles`,
     );
@@ -114,7 +132,7 @@ export async function requireStaff(request: Request): Promise<StaffResult> {
       return { response: error("You do not have access to the staff inbox.", 403) };
     }
 
-    if ((role === "owner" || role === "manager") && assurance !== "aal2") {
+    if ((role === "owner" || role === "manager") && claims.aal !== "aal2") {
       return {
         response: error("Complete two-factor verification to continue.", 403),
       };
