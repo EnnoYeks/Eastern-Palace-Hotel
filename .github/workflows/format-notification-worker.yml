@@ -1,0 +1,36 @@
+name: Format notification worker files
+
+on:
+  push:
+    branches:
+      - feat/notification-worker-database-store-main
+    paths:
+      - ".github/workflows/format-notification-worker.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/notification-worker-database-store-main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx prettier --write src/lib/env.test.ts src/lib/notifications/postgrest-store.test.ts src/lib/notifications/postgrest-store.ts
+      - name: Commit formatting if needed
+        run: |
+          if git diff --quiet; then
+            echo "Formatting already clean"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/env.test.ts src/lib/notifications/postgrest-store.test.ts src/lib/notifications/postgrest-store.ts
+          git commit -m "Apply Prettier formatting to notification store files"
+          git push origin HEAD:feat/notification-worker-database-store-main
