@@ -52,7 +52,7 @@ select ok(
 );
 
 select ok(
-  (select count(*) = 22
+  (select count(*) = 24
    from pg_class c
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
