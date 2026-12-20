@@ -46,19 +46,17 @@ describe("WhatsApp template registry", () => {
   });
 
   it("lists only the authenticated property's templates and never caches", async () => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValue(
-        new Response(
-          JSON.stringify([
-            {
-              template_name: "reservation_confirmed",
-              status: "pending_review",
-            },
-          ]),
-          { status: 200 },
-        ),
-      );
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify([
+          {
+            template_name: "reservation_confirmed",
+            status: "pending_review",
+          },
+        ]),
+        { status: 200 },
+      ),
+    );
     vi.stubGlobal("fetch", fetcher);
     const response = await GET(
       new Request("https://hotel.example/api/admin/whatsapp/templates"),

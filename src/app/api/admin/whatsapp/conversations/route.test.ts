@@ -41,20 +41,18 @@ describe("GET /api/admin/whatsapp/conversations", () => {
   });
 
   it("lists only conversations belonging to the authenticated property", async () => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValue(
-        new Response(
-          JSON.stringify([
-            {
-              id: "b6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
-              wa_id: "256700000000",
-              profile_name: "Guest",
-            },
-          ]),
-          { status: 200 },
-        ),
-      );
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify([
+          {
+            id: "b6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
+            wa_id: "256700000000",
+            profile_name: "Guest",
+          },
+        ]),
+        { status: 200 },
+      ),
+    );
     vi.stubGlobal("fetch", fetcher);
     const response = await GET(request("?limit=999&offset=-2"));
     const payload = await response.json();
