@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(79);
+select plan(81);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -441,7 +441,7 @@ select ok(
   'notification claim function requires an explicit channel allowlist'
 );
 select ok(
-  to_regprocedure('public.claim_notification_deliveries(integer,text[])') is null,
+  to_regprocedure('public.claim_notification_deliveries(integer)') is null,
   'the unfiltered notification claim function has been removed'
 );
 select ok(
@@ -457,7 +457,7 @@ select ok(
   'only the server service role can claim channel-scoped notification deliveries'
 );
 select ok(
-  position('= any(p_channels)' in lower(pg_get_functiondef(
+  position('p_channels' in lower(pg_get_functiondef(
     'public.claim_notification_deliveries(integer,text[])'::regprocedure
   ))) > 0,
   'the claim query filters eligible deliveries inside the database transaction'
@@ -467,6 +467,47 @@ select ok(
     'public.claim_notification_deliveries(integer,text[])'::regprocedure
   ))) > 0,
   'the claim function rejects empty, oversized or malformed channel allowlists'
+);
+
+
+insert into public.notification_outbox (
+  id, property_id, source_type, source_id, event_type
+) values (
+  '00000000-0000-4000-8000-000000000010',
+  '00000000-0000-4000-8000-000000000001',
+  'enquiry',
+  '00000000-0000-4000-8000-000000000011',
+  'enquiry_received'
+);
+insert into public.notification_deliveries (
+  id, property_id, outbox_id, channel, template_key
+) values
+  ('00000000-0000-4000-8000-000000000012',
+   '00000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000010',
+   'email', 'test_email_delivery'),
+  ('00000000-0000-4000-8000-000000000013',
+   '00000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000010',
+   'whatsapp', 'test_whatsapp_delivery'),
+  ('00000000-0000-4000-8000-000000000014',
+   '00000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000010',
+   'staff', 'test_staff_delivery');
+
+set local role service_role;
+select is(
+  (select count(*)::bigint
+   from public.claim_notification_deliveries(10, array['email']::text[])),
+  1::bigint,
+  'claiming the email channel leases only the email delivery'
+);
+reset role;
+select is(
+  (select status from public.notification_deliveries
+   where id = '00000000-0000-4000-8000-000000000013'),
+  'queued',
+  'disabled WhatsApp delivery remains queued and unleased'
 );
 
 select * from finish();
