@@ -36,6 +36,7 @@ type IntegrationsPayload = {
   }[];
   connectionActions: {
     googleCalendarConnectReady: boolean;
+    calendarSyncWorkerReady: boolean;
   };
   controlsAvailable: boolean;
   controlsMessage: string;
@@ -367,6 +368,10 @@ export function IntegrationsConsole() {
                       <span className="integration-state">
                         <span aria-hidden="true" />
                         {integration.status.replaceAll("_", " ")}
+                        {integration.id === "google_calendar" &&
+                        integration.syncEnabled
+                          ? " · sync enabled"
+                          : ""}
                       </span>
                     </div>
                     <p className="integration-provider">
@@ -374,6 +379,16 @@ export function IntegrationsConsole() {
                     </p>
                     <h3>{integration.name}</h3>
                     <p className="integration-summary">{integration.summary}</p>
+                    {integration.id === "google_calendar" &&
+                    integration.status === "connected" ? (
+                      <p className="integration-sync-note">
+                        {integration.syncEnabled
+                          ? data.connectionActions.calendarSyncWorkerReady
+                            ? "Confirmed stays are queued for manual dispatch. No automatic scheduler is configured."
+                            : "Calendar sync is enabled, but the worker is not ready. No events are being dispatched."
+                          : "Calendar projection is paused. No events are being sent."}
+                      </p>
+                    ) : null}
                     <p className="integration-detail">
                       {integration.status === "connected"
                         ? "Verified account: " +
@@ -405,31 +420,38 @@ export function IntegrationsConsole() {
                       <div className="integration-actions">
                         {integration.status === "connected" &&
                         integration.id === "google_calendar" ? (
-                          <button
-                            className="staff-quiet-button"
-                            type="button"
-                            onClick={() =>
-                              void manageIntegration(
-                                integration.id,
-                                integration.syncEnabled
-                                  ? "disable_sync"
-                                  : "enable_sync",
-                              )
-                            }
-                            disabled={actionBusy !== ""}
-                          >
-                            {actionBusy ===
-                            integration.id +
-                              (integration.syncEnabled
-                                ? ":disable_sync"
-                                : ":enable_sync")
-                              ? integration.syncEnabled
-                                ? "Pausing sync…"
-                                : "Enabling sync…"
-                              : integration.syncEnabled
-                                ? "Pause calendar sync"
-                                : "Enable calendar sync"}
-                          </button>
+                          integration.syncEnabled ||
+                          data.connectionActions.calendarSyncWorkerReady ? (
+                            <button
+                              className="staff-quiet-button"
+                              type="button"
+                              onClick={() =>
+                                void manageIntegration(
+                                  integration.id,
+                                  integration.syncEnabled
+                                    ? "disable_sync"
+                                    : "enable_sync",
+                                )
+                              }
+                              disabled={actionBusy !== ""}
+                            >
+                              {actionBusy ===
+                              integration.id +
+                                (integration.syncEnabled
+                                  ? ":disable_sync"
+                                  : ":enable_sync")
+                                ? integration.syncEnabled
+                                  ? "Pausing sync…"
+                                  : "Enabling sync…"
+                                : integration.syncEnabled
+                                  ? "Pause calendar sync"
+                                  : "Enable calendar sync"}
+                            </button>
+                          ) : (
+                            <p className="integration-pending-note">
+                              Sync worker setup is pending. Calendar projection cannot be enabled yet.
+                            </p>
+                          )
                         ) : integration.status === "connected" ? (
                           <button
                             className="staff-quiet-button"
