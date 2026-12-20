@@ -6,7 +6,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const statusRequestSchema = z.object({
-  token: z.string().min(32).max(128).regex(/^[A-Za-z0-9_-]+$/),
+  token: z
+    .string()
+    .min(32)
+    .max(128)
+    .regex(/^[A-Za-z0-9_-]+$/),
 });
 
 function getSupabaseHeaders(key: string): Record<string, string> {

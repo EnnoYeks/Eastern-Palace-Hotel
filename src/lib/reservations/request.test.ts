@@ -86,9 +86,21 @@ describe("guest request security helpers", () => {
   });
 
   it("derives a stable guest status token for safe idempotent retries", () => {
-    const first = createGuestStatusToken("property", "same-key", "secret-value");
-    const retry = createGuestStatusToken("property", "same-key", "secret-value");
-    const other = createGuestStatusToken("property", "other-key", "secret-value");
+    const first = createGuestStatusToken(
+      "property",
+      "same-key",
+      "secret-value",
+    );
+    const retry = createGuestStatusToken(
+      "property",
+      "same-key",
+      "secret-value",
+    );
+    const other = createGuestStatusToken(
+      "property",
+      "other-key",
+      "secret-value",
+    );
 
     expect(first).toBe(retry);
     expect(first).not.toBe(other);
@@ -97,7 +109,10 @@ describe("guest request security helpers", () => {
   });
 
   it("creates keyed IP fingerprints without retaining raw addresses", () => {
-    const fingerprint = createRequestFingerprint("203.0.113.10", "secret-value");
+    const fingerprint = createRequestFingerprint(
+      "203.0.113.10",
+      "secret-value",
+    );
     expect(fingerprint).toMatch(/^[a-f0-9]{64}$/);
     expect(fingerprint).not.toContain("203.0.113.10");
   });

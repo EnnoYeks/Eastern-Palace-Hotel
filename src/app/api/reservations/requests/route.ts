@@ -161,7 +161,11 @@ export async function POST(request: Request) {
     return jsonError("Security verification is temporarily unavailable.", 503);
   }
 
-  const token = createGuestStatusToken(propertyId, idempotencyKey, requestSecret);
+  const token = createGuestStatusToken(
+    propertyId,
+    idempotencyKey,
+    requestSecret,
+  );
   const idempotencyHashHex = createHash("sha256")
     .update(idempotencyKey)
     .digest("hex");
@@ -244,7 +248,10 @@ export async function POST(request: Request) {
       );
     }
     if (result.error === "idempotency_key_reused") {
-      return jsonError("This idempotency key was already used for different request details.", 409);
+      return jsonError(
+        "This idempotency key was already used for different request details.",
+        409,
+      );
     }
     if (result.error === "request_in_progress") {
       return jsonError(
