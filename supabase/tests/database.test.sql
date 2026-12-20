@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(30);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -12,6 +12,7 @@ select has_column('public', 'stay_allocations', 'stay_range', 'stay range is gen
 select has_column('public', 'reservations', 'requested_room_type_id', 'reservation stores the requested room category');
 select has_column('public', 'reservations', 'guest_status_token_hash', 'only a guest status token hash is stored');
 select has_table('public', 'guest_request_rate_limits', 'guest request rate limit table exists');
+select has_column('public', 'idempotency_keys', 'request_hash', 'idempotency keys bind to request payload hashes');
 select col_not_null('public', 'reservations', 'quote_snapshot', 'quote snapshot is required');
 select ok(
   exists (
@@ -47,7 +48,7 @@ select ok(
 select ok(
   not has_function_privilege(
     'anon',
-    'public.create_guest_reservation_request(uuid,uuid,text,text,text,date,date,smallint,smallint,text,text,text,timestamptz,text,text)',
+    'public.create_guest_reservation_request(uuid,uuid,text,text,text,date,date,smallint,smallint,text,text,text,text,timestamptz,text,text)',
     'EXECUTE'
   ),
   'anonymous users cannot execute the reservation mutation function'
@@ -55,7 +56,7 @@ select ok(
 select ok(
   has_function_privilege(
     'service_role',
-    'public.create_guest_reservation_request(uuid,uuid,text,text,text,date,date,smallint,smallint,text,text,text,timestamptz,text,text)',
+    'public.create_guest_reservation_request(uuid,uuid,text,text,text,date,date,smallint,smallint,text,text,text,text,timestamptz,text,text)',
     'EXECUTE'
   ),
   'the server-only service role can execute the reservation mutation function'
