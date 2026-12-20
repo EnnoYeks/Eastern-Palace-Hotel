@@ -5,12 +5,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const integrations = [
+const providers = [
   {
     id: "email",
     name: "Transactional email",
     provider: "Provider selection pending",
-    status: "not_connected",
     summary: "Reservation updates and guest enquiry replies.",
     detail:
       "The delivery queue is ready, but no email provider, sender identity or delivery adapter has been approved or connected.",
@@ -24,7 +23,6 @@ const integrations = [
     id: "whatsapp",
     name: "WhatsApp Business",
     provider: "Meta WhatsApp Business Platform",
-    status: "not_connected",
     summary: "Guest updates, enquiries and staff-managed conversations.",
     detail:
       "No hotel WhatsApp Business account or phone number is connected. No WhatsApp messages can currently be sent or received by the platform.",
@@ -38,7 +36,6 @@ const integrations = [
     id: "google_calendar",
     name: "Google Calendar",
     provider: "Google Calendar API",
-    status: "not_connected",
     summary: "A staff-facing projection of confirmed stays and operations.",
     detail:
       "Calendar sync is not connected. The hotel database remains the only reservation and room-inventory authority.",
@@ -49,6 +46,68 @@ const integrations = [
     ],
   },
 ] as const;
+
+type RegistryRow = {
+  provider_key?: unknown;
+  status?: unknown;
+  account_label?: unknown;
+  last_verified_at?: unknown;
+  last_error_code?: unknown;
+  updated_at?: unknown;
+};
+
+type AuditRow = {
+  id?: unknown;
+  provider_key?: unknown;
+  action?: unknown;
+  outcome?: unknown;
+  safe_error_code?: unknown;
+  created_at?: unknown;
+};
+
+const validProviders = new Set(providers.map((provider) => provider.id));
+const validStatuses = new Set([
+  "not_connected",
+  "pending",
+  "connected",
+  "disabled",
+  "error",
+]);
+
+function serviceHeaders(key: string): HeadersInit {
+  const headers: Record<string, string> = {
+    apikey: key,
+    "Content-Type": "application/json",
+  };
+  if (!key.startsWith("sb_secret_")) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
+}
+
+async function readRows<T>(
+  baseUrl: string,
+  table: string,
+  query: URLSearchParams,
+  headers: HeadersInit,
+): Promise<T[]> {
+  const response = await fetch(
+    `${baseUrl}/rest/v1/${table}?${query.toString()}`,
+    {
+      headers,
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    },
+  );
+  if (!response.ok) {
+    throw new Error("Integration status is temporarily unavailable.");
+  }
+  const rows: unknown = await response.json();
+  if (!Array.isArray(rows)) {
+    throw new Error("Integration status response was invalid.");
+  }
+  return rows as T[];
+}
 
 export async function GET(request: Request) {
   const auth = await requireStaff(request);
@@ -61,21 +120,122 @@ export async function GET(request: Request) {
     );
   }
 
-  return NextResponse.json(
-    {
-      role: auth.staff.role,
-      notificationEngine: {
-        status: "foundation_ready",
-        adapterCount: 0,
-        dispatchEnabled: false,
-        message:
-          "The durable notification queue is in place. No delivery adapters or scheduler are active.",
+  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const serviceKey =
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!baseUrl || !serviceKey) {
+    return NextResponse.json(
+      { error: "Integration registry is not configured." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const headers = serviceHeaders(serviceKey);
+  const registryQuery = new URLSearchParams({
+    select:
+      "provider_key,status,account_label,last_verified_at,last_error_code,updated_at",
+    property_id: `eq.${auth.staff.propertyId}`,
+    order: "updated_at.desc",
+  });
+  const auditQuery = new URLSearchParams({
+    select: "id,provider_key,action,outcome,safe_error_code,created_at",
+    property_id: `eq.${auth.staff.propertyId}`,
+    order: "created_at.desc",
+    limit: "12",
+  });
+
+  try {
+    const [registryRows, auditRows] = await Promise.all([
+      readRows<RegistryRow>(
+        baseUrl,
+        "integration_connections",
+        registryQuery,
+        headers,
+      ),
+      readRows<AuditRow>(
+        baseUrl,
+        "integration_audit_events",
+        auditQuery,
+        headers,
+      ),
+    ]);
+
+    const registry = new Map(
+      registryRows
+        .filter(
+          (row) =>
+            typeof row.provider_key === "string" &&
+            validProviders.has(row.provider_key) &&
+            typeof row.status === "string" &&
+            validStatuses.has(row.status),
+        )
+        .map((row) => [row.provider_key as string, row]),
+    );
+
+    const integrations = providers.map((provider) => {
+      const row = registry.get(provider.id);
+      const status =
+        typeof row?.status === "string" ? row.status : "not_connected";
+      return {
+        ...provider,
+        status,
+        accountLabel:
+          typeof row?.account_label === "string" ? row.account_label : null,
+        lastVerifiedAt:
+          typeof row?.last_verified_at === "string"
+            ? row.last_verified_at
+            : null,
+        lastErrorCode:
+          typeof row?.last_error_code === "string"
+            ? row.last_error_code
+            : null,
+      };
+    });
+
+    const auditEvents = auditRows
+      .filter(
+        (row) =>
+          typeof row.id === "string" &&
+          typeof row.provider_key === "string" &&
+          validProviders.has(row.provider_key) &&
+          typeof row.action === "string" &&
+          typeof row.outcome === "string" &&
+          typeof row.created_at === "string",
+      )
+      .map((row) => ({
+        id: row.id as string,
+        provider: row.provider_key as string,
+        action: row.action as string,
+        outcome: row.outcome as string,
+        errorCode:
+          typeof row.safe_error_code === "string"
+            ? row.safe_error_code
+            : null,
+        createdAt: row.created_at as string,
+      }));
+
+    return NextResponse.json(
+      {
+        role: auth.staff.role,
+        notificationEngine: {
+          status: "foundation_ready",
+          adapterCount: 0,
+          dispatchEnabled: false,
+          message:
+            "The durable notification queue is in place. No delivery adapters or scheduler are active.",
+        },
+        integrations,
+        auditEvents,
+        controlsAvailable: false,
+        controlsMessage:
+          "Connection controls will appear after hotel management approves provider ownership, credentials, consent rules and operating costs.",
       },
-      integrations,
-      controlsAvailable: false,
-      controlsMessage:
-        "Connection controls will appear after hotel management approves provider ownership, credentials, consent rules and operating costs.",
-    },
-    { headers: { "Cache-Control": "no-store" } },
-  );
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Integration status is temporarily unavailable." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
 }
