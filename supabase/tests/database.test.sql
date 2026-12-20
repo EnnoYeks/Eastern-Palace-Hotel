@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(159);
+select plan(158);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1126,7 +1126,5 @@ select ok(
   'enabling or pausing sync preserves the verified provider connection status'
 );
 
-select ok(
-  
 select * from finish();
 rollback;
