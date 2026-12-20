@@ -1,0 +1,276 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+
+type Integration = {
+  id: string;
+  name: string;
+  provider: string;
+  status: "not_connected";
+  summary: string;
+  detail: string;
+  requirements: string[];
+};
+
+type IntegrationsPayload = {
+  role: "owner" | "manager";
+  notificationEngine: {
+    status: string;
+    adapterCount: number;
+    dispatchEnabled: boolean;
+    message: string;
+  };
+  integrations: Integration[];
+  controlsAvailable: boolean;
+  controlsMessage: string;
+};
+
+export function IntegrationsConsole() {
+  const [data, setData] = useState<IntegrationsPayload | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [signingOut, setSigningOut] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const response = await fetch("/api/admin/integrations", {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+        const result = (await response.json().catch(() => ({}))) as
+          | IntegrationsPayload
+          | { error?: string };
+        if (!response.ok) {
+          throw new Error(
+            "error" in result && result.error
+              ? result.error
+              : "Integrations could not be loaded.",
+          );
+        }
+        if (active) setData(result as IntegrationsPayload);
+      } catch (cause) {
+        if (active) {
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Integrations could not be loaded.",
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await fetch("/api/admin/auth/sign-out", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+    } finally {
+      window.location.assign("/admin");
+    }
+  }
+
+  return (
+    <main className="staff-app-shell">
+      <header className="staff-topbar">
+        <Link
+          className="staff-brand-lockup"
+          href="/admin"
+          aria-label="Eastern Palace staff home"
+        >
+          <div className="staff-mark" aria-hidden="true">
+            EP
+          </div>
+          <div>
+            <p className="eyebrow">Eastern Palace Hotel</p>
+            <span>Staff workspace</span>
+          </div>
+        </Link>
+        <div className="staff-topbar-right">
+          <span className="staff-role-chip">{data?.role || "Management"}</span>
+          <button
+            className="staff-quiet-button"
+            type="button"
+            onClick={signOut}
+            disabled={signingOut}
+          >
+            {signingOut ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
+      </header>
+
+      <div className="staff-workspace">
+        <aside className="staff-sidebar" aria-label="Management navigation">
+          <p className="staff-sidebar-label">WORKSPACE</p>
+          <Link className="staff-side-link" href="/admin">
+            <span aria-hidden="true">▤</span> Reservations
+          </Link>
+          <Link
+            className="staff-side-link is-active"
+            href="/admin/integrations"
+            aria-current="page"
+          >
+            <span aria-hidden="true">◈</span> Integrations
+          </Link>
+          <div className="staff-sidebar-note">
+            <span className="staff-live-dot" aria-hidden="true" />
+            <div>
+              <strong>Management access</strong>
+              <small>Verified staff session</small>
+            </div>
+          </div>
+          <div className="staff-sidebar-footer">
+            <p>External services stay inactive until management approves them.</p>
+          </div>
+        </aside>
+
+        <section
+          className="staff-main integrations-main"
+          aria-labelledby="integrations-title"
+        >
+          <div className="staff-page-heading integrations-heading">
+            <div>
+              <p className="eyebrow">Management · Connections</p>
+              <h1 id="integrations-title">
+                Integrations<span>.</span>
+              </h1>
+              <p>
+                One place to understand the services connected to the hotel,
+                what they do and what is still needed before activation.
+              </p>
+            </div>
+            <Link className="staff-outline-button" href="/admin">
+              ← Reservation inbox
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="staff-empty-state" role="status">
+              <div className="staff-spinner" aria-hidden="true" />
+              <h2>Checking connection status</h2>
+              <p>Verifying your management access and integration settings.</p>
+            </div>
+          ) : error ? (
+            <div className="integrations-error" role="alert">
+              <span className="integrations-status-icon" aria-hidden="true">
+                !
+              </span>
+              <div>
+                <h2>Integrations are unavailable</h2>
+                <p>{error}</p>
+                <Link className="staff-outline-button" href="/admin">
+                  Return to staff sign-in
+                </Link>
+              </div>
+            </div>
+          ) : data ? (
+            <>
+              <section className="integrations-overview" aria-label="Integration overview">
+                <div className="integrations-overview-copy">
+                  <span className="integrations-kicker">SYSTEM FOUNDATION</span>
+                  <h2>Ready for controlled connections.</h2>
+                  <p>{data.notificationEngine.message}</p>
+                </div>
+                <div className="integrations-overview-stats">
+                  <div>
+                    <strong>{data.integrations.length}</strong>
+                    <span>Planned services</span>
+                  </div>
+                  <div>
+                    <strong>{data.notificationEngine.adapterCount}</strong>
+                    <span>Active adapters</span>
+                  </div>
+                  <div>
+                    <strong>{data.notificationEngine.dispatchEnabled ? "On" : "Off"}</strong>
+                    <span>Delivery dispatch</span>
+                  </div>
+                </div>
+              </section>
+
+              <div className="integrations-section-heading">
+                <div>
+                  <p className="eyebrow">SERVICE DIRECTORY</p>
+                  <h2>Hotel connections</h2>
+                </div>
+                <span className="integrations-count">03 SERVICES</span>
+              </div>
+
+              <div className="integrations-grid">
+                {data.integrations.map((integration) => (
+                  <article className="integration-card" key={integration.id}>
+                    <div className="integration-card-top">
+                      <div className={"integration-symbol integration-symbol-" + integration.id} aria-hidden="true">
+                        {integration.id === "email"
+                          ? "✉"
+                          : integration.id === "whatsapp"
+                            ? "◉"
+                            : "▦"}
+                      </div>
+                      <span className="integration-state">
+                        <span aria-hidden="true" />
+                        Not connected
+                      </span>
+                    </div>
+                    <p className="integration-provider">{integration.provider}</p>
+                    <h3>{integration.name}</h3>
+                    <p className="integration-summary">{integration.summary}</p>
+                    <p className="integration-detail">{integration.detail}</p>
+                    <div className="integration-requirements">
+                      <h4>Before activation</h4>
+                      <ul>
+                        {integration.requirements.map((requirement) => (
+                          <li key={requirement}>{requirement}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="integration-card-footer">
+                      <span>Awaiting management approval</span>
+                      <span className="integration-lock" aria-label="Connection locked">
+                        ◈
+                      </span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <section className="integrations-guardrail" aria-labelledby="integrations-guardrail-title">
+                <div className="integrations-guardrail-mark" aria-hidden="true">
+                  ◈
+                </div>
+                <div>
+                  <p className="eyebrow">CONTROL & SECURITY</p>
+                  <h2 id="integrations-guardrail-title">No silent connections. No surprise messages.</h2>
+                  <p>{data.controlsMessage}</p>
+                  <ul>
+                    <li>Provider credentials remain server-side and are never stored in the browser.</li>
+                    <li>WhatsApp requires guest opt-in, approved templates and verified webhook handling.</li>
+                    <li>Calendar events are projections only. The hotel database remains the source of truth.</li>
+                    <li>Every connection change will require owner or manager access with recent two-factor verification.</li>
+                  </ul>
+                </div>
+              </section>
+            </>
+          ) : null}
+          <footer className="staff-footer">
+            <span>Eastern Palace Hotel · Private management workspace</span>
+            <span>External services are not active</span>
+          </footer>
+        </section>
+      </div>
+    </main>
+  );
+}
