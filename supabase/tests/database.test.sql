@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(137);
+select plan(146);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -936,6 +936,89 @@ select ok(
       and position('lock_token is null' in lower(pg_get_constraintdef(oid))) > 0
   ),
   'calendar sync leases cannot remain partially populated'
+);
+
+select ok(
+  to_regprocedure('public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)') is not null,
+  'Google Calendar OAuth completion transaction exists'
+);
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)',
+    'EXECUTE'
+  )
+  and not has_function_privilege(
+    'authenticated',
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)',
+    'EXECUTE'
+  ),
+  'browser roles cannot complete provider OAuth connections'
+);
+select ok(
+  has_function_privilege(
+    'service_role',
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)',
+    'EXECUTE'
+  ),
+  'only the server service role can complete provider OAuth connections'
+);
+select ok(
+  position('staff_roles' in pg_get_functiondef(
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)'::regprocedure
+  )) > 0
+  and position('owner' in pg_get_functiondef(
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)'::regprocedure
+  )) > 0
+  and position('manager' in pg_get_functiondef(
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)'::regprocedure
+  )) > 0,
+  'OAuth completion independently checks property-scoped owner or manager membership'
+);
+select ok(
+  position('integration_secrets' in pg_get_functiondef(
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)'::regprocedure
+  )) > 0
+  and position('integration_connections' in pg_get_functiondef(
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)'::regprocedure
+  )) > 0
+  and position('integration_audit_events' in pg_get_functiondef(
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)'::regprocedure
+  )) > 0,
+  'OAuth completion stores encrypted credentials, verifies the connection and audits it atomically'
+);
+select ok(
+  position('sync_enabled' in pg_get_functiondef(
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)'::regprocedure
+  )) > 0
+  and position('false' in lower(pg_get_functiondef(
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)'::regprocedure
+  ))) > 0,
+  'new Google Calendar connections always leave calendar projection disabled'
+);
+select ok(
+  position('calendar.events.owned' in pg_get_functiondef(
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)'::regprocedure
+  )) > 0
+  and position('p_key_version is distinct from 1' in lower(pg_get_functiondef(
+    'public.complete_google_calendar_connection(uuid,uuid,text,text,text[],text,text,text,smallint)'::regprocedure
+  ))) > 0,
+  'OAuth completion requires the approved least-privilege scope and supported encryption key version'
+);
+select ok(
+  position('refresh_token' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) = 0
+  and position('delete from public.integration_secrets' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'disconnect removes encrypted provider credentials without exposing token values'
+);
+select ok(
+  position('sync_enabled = false' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'disabling or disconnecting a provider disables calendar projection'
 );
 
 select * from finish();

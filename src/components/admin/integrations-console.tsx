@@ -33,6 +33,9 @@ type IntegrationsPayload = {
     errorCode: string | null;
     createdAt: string;
   }[];
+  connectionActions: {
+    googleCalendarConnectReady: boolean;
+  };
   controlsAvailable: boolean;
   controlsMessage: string;
 };
@@ -44,6 +47,9 @@ export function IntegrationsConsole() {
   const [signingOut, setSigningOut] = useState(false);
   const [actionBusy, setActionBusy] = useState("");
   const [actionError, setActionError] = useState("");
+  const [connectionBusy, setConnectionBusy] = useState(false);
+  const [connectionError, setConnectionError] = useState("");
+  const [connectionNotice, setConnectionNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -53,6 +59,30 @@ export function IntegrationsConsole() {
           credentials: "same-origin",
           cache: "no-store",
         });
+        const googleStatus = new URLSearchParams(window.location.search).get(
+          "google",
+        );
+        const notices: Record<string, string> = {
+          connected:
+            "Google Calendar was connected and verified. Sync remains disabled until management enables it.",
+          reauth_required:
+            "The connection took too long. Sign in again and complete fresh authenticator verification.",
+          consent_denied: "Google Calendar access was not granted.",
+          state_invalid:
+            "The Google connection could not be verified. Start again from the Integrations page.",
+          setup_incomplete:
+            "Google Calendar setup is incomplete. No connection was created.",
+          refresh_token_missing:
+            "Google did not return offline access. Reconnect after the OAuth app is approved.",
+          calendar_access_failed:
+            "The Google account does not have the required Calendar access.",
+        };
+        if (active && googleStatus) {
+          setConnectionNotice(
+            notices[googleStatus] ||
+              "Google Calendar connection was not completed.",
+          );
+        }
         const result = (await response.json().catch(() => ({}))) as
           IntegrationsPayload | { error?: string };
         if (!response.ok) {
@@ -80,6 +110,47 @@ export function IntegrationsConsole() {
       active = false;
     };
   }, []);
+
+  async function connectGoogleCalendar() {
+    setConnectionBusy(true);
+    setConnectionError("");
+    try {
+      const response = await fetch("/api/admin/integrations/google/start", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      const result = (await response.json().catch(() => ({}))) as {
+        authorizationUrl?: string;
+        error?: string;
+      };
+      if (!response.ok || !result.authorizationUrl) {
+        throw new Error(
+          result.error || "Google Calendar connection could not start.",
+        );
+      }
+      const authorizationUrl = new URL(result.authorizationUrl);
+      if (
+        authorizationUrl.origin !== "https://accounts.google.com" ||
+        authorizationUrl.pathname !== "/o/oauth2/v2/auth"
+      ) {
+        throw new Error(
+          "Google returned an invalid authorization destination.",
+        );
+      }
+      window.location.href = authorizationUrl.toString();
+    } catch (cause) {
+      setConnectionError(
+        cause instanceof Error
+          ? cause.message
+          : "Google Calendar connection could not start.",
+      );
+    } finally {
+      setConnectionBusy(false);
+    }
+  }
 
   async function manageIntegration(
     providerKey: string,
@@ -226,6 +297,11 @@ export function IntegrationsConsole() {
             </div>
           ) : data ? (
             <>
+              {connectionNotice ? (
+                <div className="integrations-notice" role="status">
+                  {connectionNotice}
+                </div>
+              ) : null}
               <section
                 className="integrations-overview"
                 aria-label="Integration overview"
@@ -345,6 +421,26 @@ export function IntegrationsConsole() {
                         </button>
                       </div>
                     ) : null}
+                    {integration.id === "google_calendar" &&
+                    integration.status !== "connected" &&
+                    integration.status !== "disabled" ? (
+                      data.connectionActions.googleCalendarConnectReady ? (
+                        <button
+                          className="staff-outline-button integration-connect-button"
+                          type="button"
+                          onClick={() => void connectGoogleCalendar()}
+                          disabled={connectionBusy}
+                        >
+                          {connectionBusy
+                            ? "Preparing secure connection…"
+                            : "Connect Google Calendar"}
+                        </button>
+                      ) : (
+                        <p className="integration-pending-note">
+                          OAuth setup pending. No provider account is connected.
+                        </p>
+                      )
+                    ) : null}
                     <div className="integration-card-footer">
                       <span>
                         {integration.status === "connected"
@@ -367,6 +463,12 @@ export function IntegrationsConsole() {
               {actionError ? (
                 <div className="integrations-error" role="alert">
                   <p>{actionError}</p>
+                </div>
+              ) : null}
+
+              {connectionError ? (
+                <div className="integrations-error" role="alert">
+                  <p>{connectionError}</p>
                 </div>
               ) : null}
 

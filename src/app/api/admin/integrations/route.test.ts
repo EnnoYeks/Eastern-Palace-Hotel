@@ -44,6 +44,11 @@ describe("GET /api/admin/integrations", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
     vi.stubEnv("SUPABASE_SECRET_KEY", "sb_secret_test_key");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_SECRET", "");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "");
+    vi.stubEnv("INTEGRATION_ENCRYPTION_KEY", "");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://hotel.example");
   });
 
   afterEach(() => {
@@ -105,6 +110,7 @@ describe("GET /api/admin/integrations", () => {
       dispatchEnabled: false,
     });
     expect(payload.controlsAvailable).toBe(false);
+    expect(payload.connectionActions.googleCalendarConnectReady).toBe(false);
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(String(fetcher.mock.calls[0][0])).toContain(
       "property_id=eq." + owner.propertyId,
