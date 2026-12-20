@@ -1139,5 +1139,6 @@ select ok(not has_table_privilege('anon', 'public.whatsapp_messages', 'SELECT') 
 select ok(has_table_privilege('service_role', 'public.whatsapp_messages', 'SELECT') and has_table_privilege('service_role', 'public.whatsapp_messages', 'INSERT'), 'server service role can access the private WhatsApp inbox');
 select ok(not has_function_privilege('anon', 'public.ingest_whatsapp_message(uuid,text,text,text,text,text,text,timestamptz)', 'EXECUTE'), 'anonymous users cannot ingest WhatsApp messages');
 select ok(has_function_privilege('service_role', 'public.ingest_whatsapp_message(uuid,text,text,text,text,text,text,timestamptz)', 'EXECUTE'), 'only the server service role can ingest WhatsApp messages');
-\nselect * from finish();
+
+select * from finish();
 rollback;
