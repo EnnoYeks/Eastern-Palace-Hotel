@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(117);
+select plan(137);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -52,11 +52,11 @@ select ok(
 );
 
 select ok(
-  (select count(*) = 25
+  (select count(*) = 26
    from pg_class c
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
-  'RLS is enabled on all 25 public tables'
+  'RLS is enabled on all 26 public tables'
 );
 select ok(
   (select relrowsecurity
@@ -780,6 +780,162 @@ select ok(
       and position('provider_key' in lower(pg_get_constraintdef(oid))) > 0
   ),
   'encrypted secret bundles are restricted to supported provider keys'
+);
+
+select has_column(
+  'public', 'integration_connections', 'sync_enabled',
+  'Google Calendar projection is explicitly opt-in'
+);
+select ok(
+  exists (
+    select 1 from pg_attribute a
+    join pg_class c on c.oid = a.attrelid
+    where c.oid = 'public.integration_connections'::regclass
+      and a.attname = 'sync_enabled'
+      and pg_get_expr((select adbin from pg_attrdef where adrelid = c.oid and adnum = a.attnum), c.oid) = 'false'
+  ),
+  'Google Calendar sync defaults to disabled'
+);
+select has_table('public', 'calendar_sync_items', 'calendar projection queue exists');
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.calendar_sync_items'::regclass),
+  'calendar projection queue enforces row-level security'
+);
+select ok(
+  not has_table_privilege('anon', 'public.calendar_sync_items', 'select')
+  and not has_table_privilege('authenticated', 'public.calendar_sync_items', 'select')
+  and not has_table_privilege('authenticated', 'public.calendar_sync_items', 'insert'),
+  'browser roles cannot read or write calendar projection queue records'
+);
+select ok(
+  has_table_privilege('service_role', 'public.calendar_sync_items', 'select')
+  and has_table_privilege('service_role', 'public.calendar_sync_items', 'insert')
+  and has_table_privilege('service_role', 'public.calendar_sync_items', 'update'),
+  'only the server service role can manage calendar projection queue records'
+);
+select ok(
+  exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.reservation_events'::regclass
+      and tgname = 'confirmed_reservation_calendar_projection'
+      and not tgisinternal
+  ),
+  'staff-confirmed reservation events enqueue calendar projection work'
+);
+select ok(
+  position('staff_confirmed' in pg_get_functiondef(
+    'public.capture_calendar_sync_item()'::regprocedure
+  )) > 0
+  and position('return new' in lower(pg_get_functiondef(
+    'public.capture_calendar_sync_item()'::regprocedure
+  ))) > 0,
+  'pending request events are excluded from calendar projection capture'
+);
+select ok(
+  to_regprocedure('public.claim_calendar_sync_items(integer)') is not null,
+  'calendar projection claim function exists'
+);
+select ok(
+  not has_function_privilege(
+    'anon', 'public.claim_calendar_sync_items(integer)', 'EXECUTE'
+  )
+  and not has_function_privilege(
+    'authenticated', 'public.claim_calendar_sync_items(integer)', 'EXECUTE'
+  ),
+  'browser roles cannot claim calendar projection work'
+);
+select ok(
+  has_function_privilege(
+    'service_role', 'public.claim_calendar_sync_items(integer)', 'EXECUTE'
+  ),
+  'only the server service role can claim calendar projection work'
+);
+select ok(
+  position('sync_enabled = true' in lower(pg_get_functiondef(
+    'public.claim_calendar_sync_items(integer)'::regprocedure
+  ))) > 0
+  and position('status = ''connected''' in lower(pg_get_functiondef(
+    'public.claim_calendar_sync_items(integer)'::regprocedure
+  ))) > 0
+  and position('skip locked' in lower(pg_get_functiondef(
+    'public.claim_calendar_sync_items(integer)'::regprocedure
+  ))) > 0,
+  'calendar claims require a connected, explicitly enabled provider and use safe row leasing'
+);
+select ok(
+  to_regprocedure('public.finish_calendar_sync_item(uuid,uuid,text,text,text,timestamptz)') is not null,
+  'calendar projection completion function exists'
+);
+select ok(
+  not has_function_privilege(
+    'authenticated',
+    'public.finish_calendar_sync_item(uuid,uuid,text,text,text,timestamptz)',
+    'EXECUTE'
+  )
+  and has_function_privilege(
+    'service_role',
+    'public.finish_calendar_sync_item(uuid,uuid,text,text,text,timestamptz)',
+    'EXECUTE'
+  ),
+  'only the server service role can finish calendar projection work'
+);
+select ok(
+  to_regprocedure('public.get_calendar_sync_payload(uuid,uuid)') is not null,
+  'privacy-minimised calendar event payload function exists'
+);
+select ok(
+  position('reserved stay' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_payload(uuid,uuid)'::regprocedure
+  ))) > 0
+  and position('r.status = ''confirmed''' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_payload(uuid,uuid)'::regprocedure
+  ))) > 0
+  and position('sync_enabled = true' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_payload(uuid,uuid)'::regprocedure
+  ))) > 0,
+  'calendar event payloads require confirmed reservations and enabled calendar sync'
+);
+select ok(
+  position('guests' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_payload(uuid,uuid)'::regprocedure
+  ))) = 0
+  and position('full_name' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_payload(uuid,uuid)'::regprocedure
+  ))) = 0
+  and position('phone_e164' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_payload(uuid,uuid)'::regprocedure
+  ))) = 0
+  and position('room_code' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_payload(uuid,uuid)'::regprocedure
+  ))) = 0,
+  'calendar event payloads exclude guest identity and room identifiers'
+);
+select ok(
+  position('visibility' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_payload(uuid,uuid)'::regprocedure
+  ))) > 0
+  and position('private' in lower(pg_get_functiondef(
+    'public.get_calendar_sync_payload(uuid,uuid)'::regprocedure
+  ))) > 0,
+  'calendar projection events are private by default'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.calendar_sync_items'::regclass
+      and contype = 'u'
+      and conname = 'calendar_sync_items_property_id_reservation_id_provider_key_key'
+  ),
+  'calendar projection work is idempotent per property and reservation'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.calendar_sync_items'::regclass
+      and contype = 'c'
+      and position('lock_token is null' in lower(pg_get_constraintdef(oid))) > 0
+  ),
+  'calendar sync leases cannot remain partially populated'
 );
 
 select * from finish();
