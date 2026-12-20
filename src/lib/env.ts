@@ -8,6 +8,10 @@ const optionalSecret = z.preprocess(
   (value) => (value === "" ? undefined : value),
   z.string().min(32).optional(),
 );
+const optionalEncryptionKey = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.string().regex(/^[A-Za-z0-9+/]{43}=$/).optional(),
+);
 const optionalUuid = z.preprocess(
   (value) => (value === "" ? undefined : value),
   z.string().uuid().optional(),
@@ -26,6 +30,7 @@ const schema = z.object({
   GUEST_PRIVACY_NOTICE_APPROVED: z.enum(["true", "false"]).default("false"),
   NOTIFICATION_WORKER_ENABLED: z.enum(["true", "false"]).default("false"),
   NOTIFICATION_WORKER_SECRET: optionalSecret,
+  INTEGRATION_ENCRYPTION_KEY: optionalEncryptionKey,
   R2_ACCOUNT_ID: z.string().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),
   R2_SECRET_ACCESS_KEY: z.string().optional(),
