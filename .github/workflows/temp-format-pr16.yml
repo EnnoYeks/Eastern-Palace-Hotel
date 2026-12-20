@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund
       - run: npx prettier --write src/app/api/reservations/requests/route.ts src/app/api/reservations/status/route.ts src/lib/reservations/request.test.ts src/lib/reservations/request.ts
       - name: Commit formatting
         run: |
