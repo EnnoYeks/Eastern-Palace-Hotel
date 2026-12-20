@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Project status
 
-**Current stage:** Stage 4 — database and manual reservation request backend in progress. Stage 3 public pages are merged in PR #10 (`c60418aa7fd3befe3caef1ecb51c13a72cc829fe`); the core schema is merged in PR #13 (`59307cbf1a6120f2d1bd60077d872ebe30079a15`), and integrity coverage is merged in PR #15 (`a4d7b6390e4f6ea360a30366b98d1ae9e71ac7d3`). This remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
+**Current stage:** Stage 4 — secure manual reservation request backend merged; guest and staff reservation experiences are next. PR #16 is merged as `e876677dd87f905761156860f8f91626da368ba0`. Stage 3 public pages are merged in PR #10 (`c60418aa7fd3befe3caef1ecb51c13a72cc829fe`); the core schema is merged in PR #13 (`59307cbf1a6120f2d1bd60077d872ebe30079a15`), and integrity coverage is merged in PR #15 (`a4d7b6390e4f6ea360a30366b98d1ae9e71ac7d3`). This remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
 
 | Area | Status | Evidence / next step |
 |---|---|---|
@@ -18,8 +18,8 @@ Last updated: 2026-12-20
 | Stage 4 SQL migrations | MERGED; INITIAL CI PASSED | PR #13 merged after the local Supabase stack started, migration applied, pgTAP contract tests passed, and all quality checks passed. This is the initial schema foundation, not a complete reservation workflow. |
 | Stage 4 database integrity coverage | MERGED | PR #15 merged as `a4d7b6390e4f6ea360a30366b98d1ae9e71ac7d3`; all CI steps passed, including local migration and 23 pgTAP assertions. Runtime role-isolation and concurrent allocation behavior still need dedicated tests. |
 | Stage 4 pricing engine | MERGED | PR #12 merged after all 13 CI steps passed. Pure decimal-safe quote calculator and unit tests; no rates, taxes or service charges are activated or assumed. |
-| Stage 4 guest request backend | IN PROGRESS | PR #16 adds atomic Path 2 request creation, Turnstile verification, origin validation, idempotency, keyed rate limiting, hashed guest status tokens and a minimal status API. Endpoints remain disabled until approved configuration and active room categories exist. UI, staff inbox/actions, notifications and expiry worker remain outstanding. |
-| PR #8 automated verification | PASSED | Clean install, Supabase config validation, Prettier, lint, TypeScript, unit tests, Playwright E2E and production build all passed on the final PR head. |
+| Stage 4 guest request backend | MERGED; CI PASSED | PR #16 merged as `e876677dd87f905761156860f8f91626da368ba0`. Adds atomic Path 2 request creation, Turnstile verification, origin validation, payload-bound idempotency, keyed rate limiting, hashed guest status tokens and a minimal status API. No room is assigned or inventory held. Endpoints remain disabled until approved configuration and active room categories exist. Guest UI, staff inbox/actions, notifications and expiry worker remain outstanding. |
+| PR #16 automated verification | PASSED | Run #84 on final PR head `d6f0c189c1b477b3bfd00818c93a202ba88cfc09` passed local Supabase startup, migration/pgTAP contract tests, formatting, lint, TypeScript, unit tests, Playwright E2E and production build. |
 | Dependency lockfile | BLOCKED | CI still generates a temporary lockfile; commit and review a package-lock.json before relying on reproducible dependency resolution. |
 | Accessibility | PARTIALLY IMPLEMENTED | Focus styles, labels, semantic navigation, reduced-motion handling and mobile menu coverage exist. Automated WCAG/axe and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | No real-device or throttled-network measurements yet. |
@@ -41,10 +41,10 @@ Last updated: 2026-12-20
 
 ## Next actions
 
-1. Validate PR #16 with local Supabase migration tests, reservation-domain unit tests, formatting, lint, TypeScript, E2E and production build; fix every failure before merge.
-2. Build the guest request form and private status-link UI without displaying unverified rates or implying a request is a booking.
-3. Build the staff request inbox and permission-checked accept/decline/alternative workflow; confirm allocations transactionally.
-4. Add notification outbox delivery, expiry/reminder processing and runtime role-isolation/concurrency tests.
+1. Build the premium guest request form and private status-link experience without displaying unverified rates or implying a request is a booking.
+2. Build the staff request inbox and permission-checked accept/decline/alternative workflow; confirm allocations transactionally.
+3. Add notification outbox delivery, expiry/reminder processing and runtime role-isolation/concurrency tests.
+4. Complete accessibility, visual and real-device performance audits; address the dependency lockfile and Cloudflare compatibility before deployment.
 5. Keep management-dependent decisions and the Stage 0 exit gate open.
 
 ## Pull request history
@@ -59,4 +59,4 @@ Last updated: 2026-12-20
 - PR #13: Stage 4 core database schema and pgTAP CI — merged as `59307cbf1a6120f2d1bd60077d872ebe30079a15`; all CI steps passed.
 - PR #14: progress record for PR #13 merge and CI verification — merged.
 - PR #15: expanded Stage 4 database integrity pgTAP assertions — merged as `a4d7b6390e4f6ea360a30366b98d1ae9e71ac7d3`; all 16 CI steps passed.
-- PR #16: atomic guest reservation request backend — in progress.
+- PR #16: atomic guest reservation request backend — merged as `e876677dd87f905761156860f8f91626da368ba0`; all CI checks passed on the final PR head.
