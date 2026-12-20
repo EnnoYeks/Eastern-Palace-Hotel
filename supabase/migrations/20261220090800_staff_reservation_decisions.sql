@@ -121,7 +121,7 @@ begin
         and rm.id = p_room_id
         and rm.room_type_id = v_reservation.requested_room_type_id
         and rm.status = 'active'
-        and rt.active = true
+        and rt.active = true\n        and rt.max_guests >= (v_reservation.adults + v_reservation.children)
     ) then
       delete from public.idempotency_keys where id = v_idempotency_id;
       return jsonb_build_object('error', 'room_unavailable');
