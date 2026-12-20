@@ -8,11 +8,11 @@ The initial page is a read-only status surface. Connection, enable/disable, cred
 
 ## Current state
 
-| Service | Current status | Activation requirements |
-|---|---|---|
-| Transactional email | Not connected | Hotel-owned provider and sender domain, approved templates, guest communication policy and server-side adapter. |
-| WhatsApp Business Platform | Not connected | Hotel-owned Meta business and number, approved templates, opt-in/opt-out handling, server-side credentials and verified webhooks. |
-| Google Calendar | Not connected | Hotel-owned Google account, approved OAuth app/scopes, encrypted token storage, privacy-minimised event projection and reconciliation. |
+| Service                    | Current status | Activation requirements                                                                                                                |
+| -------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Transactional email        | Not connected  | Hotel-owned provider and sender domain, approved templates, guest communication policy and server-side adapter.                        |
+| WhatsApp Business Platform | Not connected  | Hotel-owned Meta business and number, approved templates, opt-in/opt-out handling, server-side credentials and verified webhooks.      |
+| Google Calendar            | Not connected  | Hotel-owned Google account, approved OAuth app/scopes, encrypted token storage, privacy-minimised event projection and reconciliation. |
 
 The notification outbox and provider-neutral worker are implemented. The worker has no registered adapters and no scheduler. Its dispatch endpoint is disabled by default. The integration registry starts empty and accepts only verified connection states; no email or WhatsApp message is sent, and no calendar connection is active.
 

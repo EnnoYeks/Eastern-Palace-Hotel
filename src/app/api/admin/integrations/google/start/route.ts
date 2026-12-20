@@ -55,7 +55,10 @@ export async function POST(request: Request) {
   try {
     callbackUrl = new URL(redirectUri);
   } catch {
-    return unavailable("Google Calendar redirect configuration is invalid.", 503);
+    return unavailable(
+      "Google Calendar redirect configuration is invalid.",
+      503,
+    );
   }
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (!siteUrl) {
@@ -73,20 +76,24 @@ export async function POST(request: Request) {
     callbackUrl.search ||
     callbackUrl.hash
   ) {
-    return unavailable("Google Calendar redirect URI does not match the registered callback.", 503);
+    return unavailable(
+      "Google Calendar redirect URI does not match the registered callback.",
+      503,
+    );
   }
   if (
     callbackUrl.protocol !== "https:" &&
-    !(process.env.NODE_ENV === "development" && callbackUrl.hostname === "localhost")
+    !(
+      process.env.NODE_ENV === "development" &&
+      callbackUrl.hostname === "localhost"
+    )
   ) {
     return unavailable("Google Calendar redirect must use HTTPS.", 503);
   }
 
   const state = randomBytes(32).toString("base64url");
   const verifier = randomBytes(32).toString("base64url");
-  const challenge = createHash("sha256")
-    .update(verifier)
-    .digest("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
 
   const authorizationUrl = new URL(
     "https://accounts.google.com/o/oauth2/v2/auth",

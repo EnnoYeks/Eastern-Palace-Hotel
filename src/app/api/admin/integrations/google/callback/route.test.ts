@@ -105,11 +105,12 @@ describe("GET /api/admin/integrations/google/callback", () => {
 
     const response = await GET(callback("&code=authorization-code"));
 
-    expect(response.headers.get("location")).toContain("google=reauth_required");
-    expect(requireStaff).toHaveBeenCalledWith(
-      expect.any(Request),
-      { maxMfaAgeSeconds: 300 },
+    expect(response.headers.get("location")).toContain(
+      "google=reauth_required",
     );
+    expect(requireStaff).toHaveBeenCalledWith(expect.any(Request), {
+      maxMfaAgeSeconds: 300,
+    });
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -117,7 +118,8 @@ describe("GET /api/admin/integrations/google/callback", () => {
     const fetcher = vi.fn().mockResolvedValue(
       jsonResponse({
         access_token: "synthetic-access-token",
-        scope: "openid email https://www.googleapis.com/auth/calendar.events.owned",
+        scope:
+          "openid email https://www.googleapis.com/auth/calendar.events.owned",
         token_type: "Bearer",
       }),
     );
@@ -138,7 +140,8 @@ describe("GET /api/admin/integrations/google/callback", () => {
         jsonResponse({
           access_token: "synthetic-access-token",
           refresh_token: "synthetic-refresh-token",
-          scope: "openid email https://www.googleapis.com/auth/calendar.events.owned",
+          scope:
+            "openid email https://www.googleapis.com/auth/calendar.events.owned",
           token_type: "Bearer",
           expires_in: 3600,
         }),

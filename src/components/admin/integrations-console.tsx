@@ -53,18 +53,29 @@ export function IntegrationsConsole() {
 
   useEffect(() => {
     let active = true;
-    const googleStatus = new URLSearchParams(window.location.search).get("google");
+    const googleStatus = new URLSearchParams(window.location.search).get(
+      "google",
+    );
     const notices: Record<string, string> = {
-      connected: "Google Calendar was connected and verified. Sync remains disabled until management enables it.",
-      reauth_required: "The connection took too long. Sign in again and complete fresh authenticator verification.",
+      connected:
+        "Google Calendar was connected and verified. Sync remains disabled until management enables it.",
+      reauth_required:
+        "The connection took too long. Sign in again and complete fresh authenticator verification.",
       consent_denied: "Google Calendar access was not granted.",
-      state_invalid: "The Google connection could not be verified. Start again from the Integrations page.",
-      setup_incomplete: "Google Calendar setup is incomplete. No connection was created.",
-      refresh_token_missing: "Google did not return offline access. Reconnect after the OAuth app is approved.",
-      calendar_access_failed: "The Google account does not have the required Calendar access.",
+      state_invalid:
+        "The Google connection could not be verified. Start again from the Integrations page.",
+      setup_incomplete:
+        "Google Calendar setup is incomplete. No connection was created.",
+      refresh_token_missing:
+        "Google did not return offline access. Reconnect after the OAuth app is approved.",
+      calendar_access_failed:
+        "The Google account does not have the required Calendar access.",
     };
     if (googleStatus) {
-      setConnectionNotice(notices[googleStatus] || "Google Calendar connection was not completed.");
+      setConnectionNotice(
+        notices[googleStatus] ||
+          "Google Calendar connection was not completed.",
+      );
     }
     async function load() {
       try {
@@ -116,14 +127,18 @@ export function IntegrationsConsole() {
         error?: string;
       };
       if (!response.ok || !result.authorizationUrl) {
-        throw new Error(result.error || "Google Calendar connection could not start.");
+        throw new Error(
+          result.error || "Google Calendar connection could not start.",
+        );
       }
       const authorizationUrl = new URL(result.authorizationUrl);
       if (
         authorizationUrl.origin !== "https://accounts.google.com" ||
         authorizationUrl.pathname !== "/o/oauth2/v2/auth"
       ) {
-        throw new Error("Google returned an invalid authorization destination.");
+        throw new Error(
+          "Google returned an invalid authorization destination.",
+        );
       }
       window.location.assign(authorizationUrl.toString());
     } catch (cause) {
@@ -416,7 +431,9 @@ export function IntegrationsConsole() {
                           onClick={() => void connectGoogleCalendar()}
                           disabled={connectionBusy}
                         >
-                          {connectionBusy ? "Preparing secure connection…" : "Connect Google Calendar"}
+                          {connectionBusy
+                            ? "Preparing secure connection…"
+                            : "Connect Google Calendar"}
                         </button>
                       ) : (
                         <p className="integration-pending-note">

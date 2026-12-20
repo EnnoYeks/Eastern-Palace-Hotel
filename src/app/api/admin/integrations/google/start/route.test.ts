@@ -16,14 +16,17 @@ const owner = {
 };
 
 function request() {
-  return new Request("https://hotel.example/api/admin/integrations/google/start", {
-    method: "POST",
-    headers: {
-      origin: "https://hotel.example",
-      "content-type": "application/json",
+  return new Request(
+    "https://hotel.example/api/admin/integrations/google/start",
+    {
+      method: "POST",
+      headers: {
+        origin: "https://hotel.example",
+        "content-type": "application/json",
+      },
+      body: "{}",
     },
-    body: "{}",
-  });
+  );
 }
 
 describe("POST /api/admin/integrations/google/start", () => {
@@ -62,10 +65,9 @@ describe("POST /api/admin/integrations/google/start", () => {
     const response = await POST(request());
 
     expect(response).toBe(authResponse);
-    expect(requireStaff).toHaveBeenCalledWith(
-      expect.any(Request),
-      { maxMfaAgeSeconds: 300 },
-    );
+    expect(requireStaff).toHaveBeenCalledWith(expect.any(Request), {
+      maxMfaAgeSeconds: 300,
+    });
   });
 
   it("rejects reception users", async () => {

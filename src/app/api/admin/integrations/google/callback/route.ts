@@ -10,8 +10,7 @@ export const dynamic = "force-dynamic";
 const STATE_COOKIE = "eph_google_oauth_state";
 const VERIFIER_COOKIE = "eph_google_oauth_verifier";
 const CALLBACK_PATH = "/api/admin/integrations/google/callback";
-const REQUIRED_SCOPE =
-  "https://www.googleapis.com/auth/calendar.events.owned";
+const REQUIRED_SCOPE = "https://www.googleapis.com/auth/calendar.events.owned";
 
 type GoogleTokenResponse = {
   access_token?: unknown;
@@ -121,23 +120,20 @@ export async function GET(request: Request) {
   }
 
   try {
-    const tokenResponse = await fetch(
-      "https://oauth2.googleapis.com/token",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        cache: "no-store",
-        signal: AbortSignal.timeout(12_000),
-        body: new URLSearchParams({
-          code,
-          client_id: clientId,
-          client_secret: clientSecret,
-          redirect_uri: redirectUri,
-          grant_type: "authorization_code",
-          code_verifier: verifier,
-        }),
-      },
-    );
+    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(12_000),
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
+        grant_type: "authorization_code",
+        code_verifier: verifier,
+      }),
+    });
     if (!tokenResponse.ok) {
       return redirectToIntegrations("token_exchange_failed");
     }
