@@ -9,6 +9,7 @@ export const revalidate = 0;
 const schema = z.object({
   waId: z.string().regex(/^[0-9]{7,20}$/),
   consentConfirmed: z.literal(true),
+  noticeVersion: z.string().regex(/^[A-Za-z0-9._-]{1,40}$/),
 });
 
 function serviceHeaders(key: string): HeadersInit {
@@ -84,6 +85,13 @@ export async function POST(request: Request) {
     return failure(
       "Confirm that the guest explicitly agreed before recording consent.",
       400,
+    );
+  }
+
+  if (parsed.data.noticeVersion !== notice.version) {
+    return failure(
+      "The approved notice changed. Reload the page and ask the guest to review the current wording.",
+      409,
     );
   }
 

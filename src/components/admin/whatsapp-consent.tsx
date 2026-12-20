@@ -46,7 +46,11 @@ export function WhatsAppConsentConsole() {
         credentials: "same-origin",
         cache: "no-store",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ waId: waId.trim(), consentConfirmed: confirmed }),
+        body: JSON.stringify({
+          waId: waId.trim(),
+          consentConfirmed: confirmed,
+          noticeVersion: notice?.version,
+        }),
       });
       const result = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) throw new Error(result.error || "Consent could not be recorded.");

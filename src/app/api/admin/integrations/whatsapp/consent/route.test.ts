@@ -18,6 +18,7 @@ function request(
   body: unknown = {
     waId: "256700000000",
     consentConfirmed: true,
+    noticeVersion: "hotel-wa-v1",
   },
 ) {
   return new Request(
@@ -98,6 +99,16 @@ describe("POST /api/admin/integrations/whatsapp/consent", () => {
       request({ waId: "bad", consentConfirmed: false }),
     );
     expect(response.status).toBe(400);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("rejects a stale notice version before writing consent", async () => {
+    const response = await POST(request({
+      waId: "256700000000",
+      consentConfirmed: true,
+      noticeVersion: "old-version",
+    }));
+    expect(response.status).toBe(409);
     expect(fetch).not.toHaveBeenCalled();
   });
 
