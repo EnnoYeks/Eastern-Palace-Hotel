@@ -115,3 +115,4 @@ The Integrations Hub reads the property-scoped connection registry and the lates
 - Invalid refresh credentials, missing secret envelopes or permanent provider rejections mark the integration as needing attention, disable calendar projection and append a safe audit event.
 - The internal dispatch endpoint is protected by a constant-time bearer secret and `CALENDAR_SYNC_WORKER_ENABLED=false` by default. No scheduler is installed.
 - No OAuth client credentials, encryption key, worker secret, Google account, active connection or external calendar call has been provisioned. The queue cannot claim work while sync remains disabled.
+Calendar writes use the deterministic event ID with an update-first upsert; if the event is absent, the worker inserts it, and an insert race is resolved by updating that same ID. This keeps retries idempotent without copying guest details into the event.
