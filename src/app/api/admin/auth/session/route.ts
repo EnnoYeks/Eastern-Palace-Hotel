@@ -12,10 +12,13 @@ export async function GET(request: Request) {
   const token = accessTokenFromRequest(request);
   const claims = token ? tokenClaims(token) : null;
   if (!claims) {
-    return NextResponse.json({ authenticated: false }, {
-      status: 401,
-      headers: { "Cache-Control": "no-store" },
-    });
+    return NextResponse.json(
+      { authenticated: false },
+      {
+        status: 401,
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
   }
 
   if (
@@ -25,7 +28,10 @@ export async function GET(request: Request) {
     const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
     const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!base || !anon || !token) {
-      return NextResponse.json({ error: "Two-factor status is unavailable." }, { status: 503 });
+      return NextResponse.json(
+        { error: "Two-factor status is unavailable." },
+        { status: 503 },
+      );
     }
     try {
       const factorsResponse = await fetch(base + "/auth/v1/factors", {
@@ -34,18 +40,30 @@ export async function GET(request: Request) {
         signal: AbortSignal.timeout(8000),
       });
       if (!factorsResponse.ok) {
-        return NextResponse.json({ error: "Two-factor status is unavailable." }, { status: 503 });
+        return NextResponse.json(
+          { error: "Two-factor status is unavailable." },
+          { status: 503 },
+        );
       }
-      const factors = await factorsResponse.json() as {
+      const factors = (await factorsResponse.json()) as {
         totp?: Array<{ id: string; status: string }>;
       };
-      const verified = (factors.totp || []).some((factor) => factor.status === "verified");
+      const verified = (factors.totp || []).some(
+        (factor) => factor.status === "verified",
+      );
       return NextResponse.json(
-        { authenticated: false, nextStep: verified ? "mfa" : "enroll", role: auth.staff.role },
+        {
+          authenticated: false,
+          nextStep: verified ? "mfa" : "enroll",
+          role: auth.staff.role,
+        },
         { headers: { "Cache-Control": "no-store" } },
       );
     } catch {
-      return NextResponse.json({ error: "Two-factor status is temporarily unavailable." }, { status: 503 });
+      return NextResponse.json(
+        { error: "Two-factor status is temporarily unavailable." },
+        { status: 503 },
+      );
     }
   }
 

@@ -496,7 +496,6 @@ button {
   }
 }
 
-
 /* Premium private staff workspace */
 .sr-only {
   position: absolute;
@@ -515,8 +514,16 @@ button {
   justify-items: center;
   padding: 2rem 1.25rem;
   background:
-    radial-gradient(ellipse at 50% 0%, rgb(200 168 121 / 13%), transparent 34rem),
-    radial-gradient(ellipse at 0% 100%, rgb(90 108 98 / 12%), transparent 32rem),
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgb(200 168 121 / 13%),
+      transparent 34rem
+    ),
+    radial-gradient(
+      ellipse at 0% 100%,
+      rgb(90 108 98 / 12%),
+      transparent 32rem
+    ),
     #101416;
 }
 
@@ -524,7 +531,11 @@ button {
   width: min(100%, 29rem);
   border: 1px solid rgb(255 255 255 / 10%);
   border-radius: 1.25rem;
-  background: linear-gradient(145deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 2%));
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 6%),
+    rgb(255 255 255 / 2%)
+  );
   padding: clamp(1.5rem, 5vw, 2.5rem);
   box-shadow: 0 30px 90px rgb(0 0 0 / 42%);
 }
@@ -550,7 +561,11 @@ button {
   place-items: center;
   border: 1px solid rgb(200 168 121 / 55%);
   border-radius: 0.8rem;
-  background: linear-gradient(145deg, rgb(200 168 121 / 16%), rgb(200 168 121 / 4%));
+  background: linear-gradient(
+    145deg,
+    rgb(200 168 121 / 16%),
+    rgb(200 168 121 / 4%)
+  );
   color: #dfc39a;
   font-family: Georgia, serif;
   font-size: 1.05rem;
@@ -658,7 +673,10 @@ button {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
 }
 
 .staff-primary-button {
@@ -1070,18 +1088,29 @@ button {
   margin-bottom: 0.65rem;
   border: 1px solid rgb(255 255 255 / 9%);
   border-radius: 0.8rem;
-  background: linear-gradient(145deg, rgb(255 255 255 / 4%), rgb(255 255 255 / 1%));
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 4%),
+    rgb(255 255 255 / 1%)
+  );
   padding: 1rem 1.1rem;
   text-align: left;
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease;
 }
 
 .staff-reservation-card:hover,
 .staff-reservation-card.is-active {
   transform: translateY(-1px);
   border-color: rgb(200 168 121 / 42%);
-  background: linear-gradient(145deg, rgb(200 168 121 / 9%), rgb(255 255 255 / 2%));
+  background: linear-gradient(
+    145deg,
+    rgb(200 168 121 / 9%),
+    rgb(255 255 255 / 2%)
+  );
 }
 
 .staff-card-topline,
@@ -1158,7 +1187,11 @@ button {
   min-width: 0;
   border: 1px solid rgb(255 255 255 / 10%);
   border-radius: 0.9rem;
-  background: linear-gradient(145deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 5%),
+    rgb(255 255 255 / 2%)
+  );
   padding: 1.25rem;
 }
 
@@ -1353,7 +1386,9 @@ button {
 }
 
 @keyframes staff-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .staff-success,

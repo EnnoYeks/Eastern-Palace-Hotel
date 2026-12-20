@@ -34,8 +34,16 @@ export function setSessionCookies(
   refreshToken: string,
   expiresIn = 3600,
 ) {
-  response.cookies.set(ACCESS_COOKIE, accessToken, cookieOptions(Math.max(60, expiresIn)));
-  response.cookies.set(REFRESH_COOKIE, refreshToken, cookieOptions(60 * 60 * 24 * 30));
+  response.cookies.set(
+    ACCESS_COOKIE,
+    accessToken,
+    cookieOptions(Math.max(60, expiresIn)),
+  );
+  response.cookies.set(
+    REFRESH_COOKIE,
+    refreshToken,
+    cookieOptions(60 * 60 * 24 * 30),
+  );
   return response;
 }
 
@@ -45,11 +53,15 @@ export function clearSessionCookies(response: NextResponse) {
   return response;
 }
 
-export function tokenClaims(token: string): { sub: string; aal: string; exp: number } | null {
+export function tokenClaims(
+  token: string,
+): { sub: string; aal: string; exp: number } | null {
   try {
     const payload = token.split(".")[1];
     if (!payload) return null;
-    const value = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+    const value = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    ) as {
       sub?: unknown;
       aal?: unknown;
       exp?: unknown;
@@ -58,7 +70,8 @@ export function tokenClaims(token: string): { sub: string; aal: string; exp: num
       typeof value.sub !== "string" ||
       typeof value.aal !== "string" ||
       typeof value.exp !== "number"
-    ) return null;
+    )
+      return null;
     return { sub: value.sub, aal: value.aal, exp: value.exp };
   } catch {
     return null;
