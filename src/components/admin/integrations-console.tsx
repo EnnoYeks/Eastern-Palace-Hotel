@@ -449,10 +449,10 @@ export function IntegrationsConsole() {
                     integration.status !== "disabled" ? (
                       data.connectionActions.whatsappConnectReady ? (
                         <form
-                          className="integration-connect-form"
+                          className="staff-form"
                           onSubmit={connectWhatsApp}
                         >
-                          <label>
+                          <label className="staff-field">
                             Meta access token
                             <input
                               type="password"
@@ -467,7 +467,7 @@ export function IntegrationsConsole() {
                               disabled={whatsappBusy}
                             />
                           </label>
-                          <label>
+                          <label className="staff-field">
                             WhatsApp phone number ID
                             <input
                               type="text"
@@ -495,7 +495,7 @@ export function IntegrationsConsole() {
                               ? "Verifying with Meta…"
                               : "Verify and connect WhatsApp"}
                           </button>
-                          <p className="integration-pending-note">
+                          <p className="integration-sync-note">
                             The token is submitted directly to the hotel server,
                             encrypted before storage and never shown again.
                             Connecting does not enable outbound messages.

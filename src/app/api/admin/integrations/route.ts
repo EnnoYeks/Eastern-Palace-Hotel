@@ -314,7 +314,8 @@ export async function GET(request: Request) {
         connectionActions: {
           googleCalendarConnectReady: googleCalendarOAuthReady(),
           calendarSyncWorkerReady: calendarSyncWorkerReady(),
-          whatsappWebhookReady: whatsappWebhookReady(),\n          whatsappConnectReady: whatsappConnectReady(),
+          whatsappWebhookReady: whatsappWebhookReady(),
+          whatsappConnectReady: whatsappConnectReady(),
         },
         controlsAvailable: true,
         controlsMessage:
