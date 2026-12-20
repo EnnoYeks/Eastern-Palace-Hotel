@@ -21,6 +21,7 @@ export type WhatsAppInboundMessage = {
 const MAX_BODY_BYTES = 256 * 1024;
 const HEX_SHA256 = /^[a-f0-9]{64}$/i;
 const ID = /^[A-Za-z0-9_-]{1,200}$/;
+const MESSAGE_ID = /^[A-Za-z0-9._=-]{1,512}$/;
 const PHONE = /^\d{7,20}$/;
 
 export function verifyWhatsAppSignature(
@@ -99,7 +100,7 @@ export function parseWhatsAppWebhook(
         if (
           !isRecord(item) ||
           typeof item.id !== "string" ||
-          !ID.test(item.id) ||
+          !MESSAGE_ID.test(item.id) ||
           typeof item.from !== "string" ||
           !PHONE.test(item.from) ||
           typeof item.timestamp !== "string" ||
