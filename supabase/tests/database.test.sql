@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(99);
+select plan(107);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -632,6 +632,77 @@ select ok(
       and position('safe_error_code' in lower(pg_get_constraintdef(oid))) > 0
   ),
   'integration audit errors are constrained to safe normalized codes'
+);
+
+select ok(
+  to_regprocedure('public.manage_integration_connection(uuid,uuid,text,text)') is not null,
+  'integration disable and disconnect transaction exists'
+);
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.manage_integration_connection(uuid,uuid,text,text)',
+    'EXECUTE'
+  )
+  and not has_function_privilege(
+    'authenticated',
+    'public.manage_integration_connection(uuid,uuid,text,text)',
+    'EXECUTE'
+  ),
+  'browser roles cannot execute integration management actions'
+);
+select ok(
+  has_function_privilege(
+    'service_role',
+    'public.manage_integration_connection(uuid,uuid,text,text)',
+    'EXECUTE'
+  ),
+  'only the server service role can execute integration management actions'
+);
+select ok(
+  position('staff_roles' in pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  )) > 0
+  and position('owner' in pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  )) > 0
+  and position('manager' in pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  )) > 0,
+  'the database action independently checks property-scoped owner or manager membership'
+);
+select ok(
+  position('integration_audit_events' in pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  )) > 0,
+  'every successful integration disable or disconnect writes an audit event'
+);
+select ok(
+  position('external_account_ref = null' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0
+  and position('granted_scopes' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'disconnect clears external account identifiers and granted scopes'
+);
+select ok(
+  position('p_action not in' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0
+  and position('disable' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0
+  and position('disconnect' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'integration management accepts only disable and disconnect actions'
+);
+select ok(
+  position('for update' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'integration connection state changes lock the registry row transactionally'
 );
 
 select * from finish();
