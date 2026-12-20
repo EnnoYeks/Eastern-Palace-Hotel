@@ -119,6 +119,7 @@ describe("POST /api/admin/integrations/manage", () => {
     await expect(response.json()).resolves.toEqual({
       ok: true,
       status: "disabled",
+      syncEnabled: false,
     });
     expect(fetcher).toHaveBeenCalledWith(
       "https://project.supabase.co/rest/v1/rpc/manage_integration_connection",
@@ -132,6 +133,52 @@ describe("POST /api/admin/integrations/manage", () => {
         }),
       }),
     );
+  });
+
+
+  it("enables Google Calendar projection only through the approved management action", async () => {
+    requireStaff.mockResolvedValue({ staff: owner });
+    const fetcher = mockRpc({
+      status: "connected",
+      sync_enabled: true,
+    });
+
+    const response = await POST(
+      makeRequest({ providerKey: "google_calendar", action: "enable_sync" }),
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      status: "connected",
+      syncEnabled: true,
+    });
+    expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body))).toMatchObject({
+      p_provider_key: "google_calendar",
+      p_action: "enable_sync",
+    });
+  });
+
+  it("rejects calendar sync actions for non-calendar providers", async () => {
+    requireStaff.mockResolvedValue({ staff: owner });
+
+    const response = await POST(
+      makeRequest({ providerKey: "email", action: "enable_sync" }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not enable sync when encrypted credentials are missing", async () => {
+    requireStaff.mockResolvedValue({ staff: owner });
+    mockRpc({ error: "credential_missing" });
+
+    const response = await POST(
+      makeRequest({ providerKey: "google_calendar", action: "enable_sync" }),
+    );
+
+    expect(response.status).toBe(409);
   });
 
   it("reports missing provider links without pretending the action succeeded", async () => {
