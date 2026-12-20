@@ -47,7 +47,7 @@ Outlook and iCalendar remain future adapters following the same provider-neutral
 ## Delivery sequence
 
 1. Read-only status hub and role-gated API.
-2. Provider connection registry, audit trail and recent-MFA-protected connection workflows.
+2. Provider connection registry, encrypted secret-vault foundation, audit trail and recent-MFA-protected management workflows.
 3. Google Calendar outbound projection and reconciliation.
 4. Email adapter and delivery-status/retry controls.
 5. WhatsApp adapter, webhook inbox, consent management and staff conversation tools.
@@ -61,7 +61,7 @@ Each provider remains independently disabled until management approval, hotel-ow
 - A provider cannot be marked `connected` without an actor, connection timestamp, successful verification timestamp and external account reference.
 - `integration_audit_events` is append-only, property-scoped and size-bounded. It records safe action/outcome metadata, not tokens or message content.
 - Both tables have RLS enabled and no browser-role grants or policies. Only the server service role can access them, after application authorization.
-- No credential vault, OAuth callback, provider handshake, enable/disable action or live provider is implemented by this schema. Secret storage requires a separately reviewed encrypted server-side design.
+- The encrypted secret-vault foundation is now implemented in PR #33. No OAuth callback, provider handshake or live provider is implemented. The encryption key remains unprovisioned, and no provider credentials are stored.
 
 ## Live management view
 
@@ -83,3 +83,13 @@ The Integrations Hub reads the property-scoped connection registry and the lates
 - The key is supplied only through the server-only `INTEGRATION_ENCRYPTION_KEY` environment variable as canonical base64 for exactly 32 bytes. The example environment leaves it blank.
 - The helper rejects malformed bundles, oversized values, invalid key material, altered ciphertext and context mismatches with generic errors. It never logs plaintext.
 - No encryption key, provider credential, OAuth token or live provider connection has been provisioned. The vault is not yet wired to a provider callback or credential-management endpoint; those remain gated on owner approval and provider-specific workflows.
+
+## Google Calendar projection queue
+
+- `integration_connections.sync_enabled` is an explicit per-property opt-in and defaults to `false`.
+- Only a committed `staff_confirmed` reservation event creates a projection queue item. Pending guest requests never enter this queue.
+- The queue is idempotent per property/reservation/provider and uses bounded attempts, expiring leases, `SKIP LOCKED` claims and lease-token completion.
+- Work is claimable only when the Google Calendar registry row is verified `connected` and `sync_enabled = true`. No connection is currently active, so no work can be claimed.
+- The generated event is an all-day private event titled “Reserved stay”, using check-in and checkout-exclusive dates and the property's timezone. It excludes guest names, contact details, reservation references and room identifiers.
+- A stable provider event ID is derived from the reservation UUID for idempotent provider upserts.
+- No Google OAuth flow, calendar adapter, scheduler, webhook, provider credentials or external calendar call is active. The hotel database remains the sole reservation and inventory authority.
