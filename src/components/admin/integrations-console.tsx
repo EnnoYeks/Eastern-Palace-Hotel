@@ -449,7 +449,8 @@ export function IntegrationsConsole() {
                             </button>
                           ) : (
                             <p className="integration-pending-note">
-                              Sync worker setup is pending. Calendar projection cannot be enabled yet.
+                              Sync worker setup is pending. Calendar projection
+                              cannot be enabled yet.
                             </p>
                           )
                         ) : integration.status === "connected" ? (

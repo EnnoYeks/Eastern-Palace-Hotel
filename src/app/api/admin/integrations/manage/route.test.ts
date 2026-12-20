@@ -135,7 +135,6 @@ describe("POST /api/admin/integrations/manage", () => {
     );
   });
 
-
   it("enables Google Calendar projection only through the approved management action", async () => {
     requireStaff.mockResolvedValue({ staff: owner });
     const fetcher = mockRpc({

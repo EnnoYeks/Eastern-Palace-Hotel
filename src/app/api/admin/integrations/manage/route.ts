@@ -5,21 +5,23 @@ import { hasSameOrigin, requireStaff } from "@/lib/staff/auth";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const schema = z.object({
-  providerKey: z.enum(["email", "whatsapp", "google_calendar"]),
-  action: z.enum(["disable", "disconnect", "enable_sync", "disable_sync"]),
-}).superRefine((value, context) => {
-  if (
-    (value.action === "enable_sync" || value.action === "disable_sync") &&
-    value.providerKey !== "google_calendar"
-  ) {
-    context.addIssue({
-      code: "custom",
-      path: ["providerKey"],
-      message: "Calendar sync actions are only valid for Google Calendar.",
-    });
-  }
-});
+const schema = z
+  .object({
+    providerKey: z.enum(["email", "whatsapp", "google_calendar"]),
+    action: z.enum(["disable", "disconnect", "enable_sync", "disable_sync"]),
+  })
+  .superRefine((value, context) => {
+    if (
+      (value.action === "enable_sync" || value.action === "disable_sync") &&
+      value.providerKey !== "google_calendar"
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["providerKey"],
+        message: "Calendar sync actions are only valid for Google Calendar.",
+      });
+    }
+  });
 
 function serviceHeaders(key: string): HeadersInit {
   const headers: Record<string, string> = {
@@ -114,7 +116,10 @@ export async function POST(request: Request) {
     }
     if (result.error === "credential_missing") {
       return NextResponse.json(
-        { error: "The encrypted Google Calendar credentials are missing. Reconnect the account first." },
+        {
+          error:
+            "The encrypted Google Calendar credentials are missing. Reconnect the account first.",
+        },
         { status: 409, headers: { "Cache-Control": "no-store" } },
       );
     }
