@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Current status
 
-**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and owner/manager Integrations Hub are merged. PRs #1–#38 are merged. WhatsApp Business Platform work is in draft PR #39 on `feat/whatsapp-business-platform`. The branch now includes signed inbound webhooks, private inbox persistence, delivery-status reconciliation, STOP opt-out, owner/manager Meta connection, encrypted token storage, an approval-gated consent-recording API, and a property-scoped staff conversation viewer.
+**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and owner/manager Integrations Hub are merged. PRs #1–#38 are merged. WhatsApp Business Platform work is in draft PR #39 on `feat/whatsapp-business-platform`. The branch now includes signed inbound webhooks, private inbox persistence, delivery-status reconciliation, STOP opt-out, owner/manager Meta connection, encrypted token storage, an approval-gated consent-recording API, a property-scoped staff conversation viewer, and a template registry that accepts draft metadata without granting approval.
 
 The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open. No hotel operational facts, production services, provider credentials, real guest data, paid plans or domain purchases are authorised.
 
@@ -47,7 +47,7 @@ The project remains a no-cost development prototype using synthetic data only. S
 
 ## Next actions
 
-1. Finish WhatsApp template governance, outbound adapter, owner-controlled activation and staff inbox tests, keeping all sends disabled until approval.
+1. Implement a verified Meta template-status synchronisation flow and outbound adapter; the current registry only stores drafts and cannot approve or send templates.
 2. Obtain owner-approved WhatsApp consent notice wording before enabling the staff consent capture UI.
 3. Run full CI on the exact final PR #39 head; keep it draft until implementation and review are complete.
 4. Complete runtime role-isolation, concurrent-allocation, accessibility, visual and real-device performance audits.
@@ -68,4 +68,4 @@ The project remains a no-cost development prototype using synthetic data only. S
 - PR #36: gated Google Calendar OAuth connection — merged; no app credentials provisioned.
 - PR #37: disabled-by-default Google Calendar sync worker — merged; no scheduler or credentials.
 - PR #38: owner/manager calendar sync enable/pause controls — merged; sync remains disabled until approved credentials and scheduling exist.
-- PR #39: WhatsApp Business Platform — open draft on `feat/whatsapp-business-platform`. Includes signed inbound webhook, private message persistence, status reconciliation, STOP opt-out, owner/manager fresh-MFA Meta account connection, encrypted token storage, consent-recording API, and read-only property-scoped staff conversation viewer. Full CI passed on earlier commit `62af95706979fbea2b86c36946adb7044221da73`; the latest inbox UI commit still needs exact-head CI validation. No provider is activated and no guest messages are sent.
+- PR #39: WhatsApp Business Platform — open draft on `feat/whatsapp-business-platform`. Includes signed inbound webhook, private message persistence, status reconciliation, STOP opt-out, owner/manager fresh-MFA Meta account connection, encrypted token storage, consent-recording API, read-only property-scoped staff conversation viewer, and a service-only template registry with pending-review drafts. No template is auto-approved or sent. Full CI passed on earlier commit `62af95706979fbea2b86c36946adb7044221da73`; the latest inbox UI commit still needs exact-head CI validation. No provider is activated and no guest messages are sent.

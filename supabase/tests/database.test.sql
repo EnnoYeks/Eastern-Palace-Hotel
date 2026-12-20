@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(181);
+select plan(188);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -56,7 +56,7 @@ select ok(
    from pg_class c
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
-  'RLS is enabled on all 30 public tables'
+  'RLS is enabled on all 31 public tables'
 );
 select ok(
   (select relrowsecurity
@@ -1216,6 +1216,14 @@ select ok(
   ))) > 0,
   'new explicit consent clears previous opt-out state and STOP clears the staff attestation'
 );
+
+select has_table('public', 'whatsapp_templates', 'WhatsApp template registry exists');
+select ok((select relrowsecurity from pg_class where oid = 'public.whatsapp_templates'::regclass), 'WhatsApp templates enforce RLS');
+select ok(not has_table_privilege('anon', 'public.whatsapp_templates', 'SELECT') and not has_table_privilege('authenticated', 'public.whatsapp_templates', 'SELECT'), 'browser roles cannot read the WhatsApp template registry directly');
+select ok(has_table_privilege('service_role', 'public.whatsapp_templates', 'SELECT') and has_table_privilege('service_role', 'public.whatsapp_templates', 'INSERT'), 'server service role can access WhatsApp template metadata');
+select ok(to_regprocedure('public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)') is not null, 'WhatsApp template registration RPC exists');
+select ok(not has_function_privilege('anon', 'public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)', 'EXECUTE') and not has_function_privilege('authenticated', 'public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)', 'EXECUTE') and has_function_privilege('service_role', 'public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)', 'EXECUTE'), 'only the server service role can register WhatsApp templates');
+select ok(position('pending_review' in lower(pg_get_functiondef('public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)'::regprocedure))) > 0 and position('staff_roles' in lower(pg_get_functiondef('public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)'::regprocedure))) > 0, 'template registration is staff-authorized and never grants approval');
 
 select * from finish();
 rollback;
