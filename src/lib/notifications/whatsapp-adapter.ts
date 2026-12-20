@@ -185,12 +185,31 @@ export async function createWhatsAppNotificationAdapter(
           errorCode: "whatsapp_template_not_approved",
         };
 
+      const secretRow = secrets[0] as {
+        ciphertext_base64?: unknown;
+        iv_base64?: unknown;
+        auth_tag_base64?: unknown;
+        key_version?: unknown;
+      };
+      if (
+        typeof secretRow.ciphertext_base64 !== "string" ||
+        typeof secretRow.iv_base64 !== "string" ||
+        typeof secretRow.auth_tag_base64 !== "string" ||
+        secretRow.key_version !== 1
+      ) return { kind: "suppressed", errorCode: "whatsapp_credentials_unavailable" };
+
       let bundle: Record<string, string>;
       try {
+        const envelope: EncryptedIntegrationSecrets = {
+          ciphertextBase64: secretRow.ciphertext_base64,
+          ivBase64: secretRow.iv_base64,
+          authTagBase64: secretRow.auth_tag_base64,
+          keyVersion: 1,
+        };
         bundle = decryptIntegrationSecrets(
           config.propertyId,
           "whatsapp",
-          secrets[0] as EncryptedIntegrationSecrets,
+          envelope,
         );
       } catch {
         return {

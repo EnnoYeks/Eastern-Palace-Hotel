@@ -1,4 +1,4 @@
-# Re-run Prettier after the worker adapter wiring and consent notice text gates.
+# Re-run Prettier after provider-secret envelope normalization.
 name: Format WhatsApp branch files
 
 on:

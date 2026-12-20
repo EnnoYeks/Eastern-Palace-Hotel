@@ -166,7 +166,7 @@ function whatsappConnectReady(): boolean {
   const serviceKey =
     process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (
-    !process.env.WHATSAPP_API_VERSION ||
+    !/^v[0-9]{1,3}\\.[0-9]+$/.test(process.env.WHATSAPP_API_VERSION || "") ||
     !key ||
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
     !serviceKey

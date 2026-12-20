@@ -131,6 +131,12 @@ describe("WhatsApp Meta template status sync", () => {
     const result = await response.json();
     expect(response.status).toBe(200);
     expect(result).toEqual({ ok: true, synced: 1 });
+    expect(decryptIntegrationSecrets).toHaveBeenCalledWith(owner.propertyId, "whatsapp", {
+      ciphertextBase64: "cipher",
+      ivBase64: "AAAAAAAAAAAAAAAA",
+      authTagBase64: "AAAAAAAAAAAAAAAAAAAAAA==",
+      keyVersion: 1,
+    });
     expect(String(fetcher.mock.calls[2][0])).toContain(
       "/987654321/message_templates",
     );
