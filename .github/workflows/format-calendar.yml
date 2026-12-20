@@ -1,0 +1,28 @@
+name: Temporary calendar controls formatter
+on:
+  push:
+    branches:
+      - feat/calendar-sync-management-controls
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/calendar-sync-management-controls
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npx prettier --write src/app/api/admin/integrations/route.ts src/app/api/admin/integrations/manage/route.ts src/app/api/admin/integrations/manage/route.test.ts src/app/api/admin/integrations/route.test.ts src/components/admin/integrations-console.tsx src/app/globals.css docs/integrations.md docs/PROGRESS.md
+      - name: Commit formatting and remove temporary workflow
+        run: |
+          rm .github/workflows/format-calendar.yml
+          git config user.name "Enno Yeks"
+          git config user.email "ennoyeks@gmail.com"
+          git add src/app/api/admin/integrations/route.ts src/app/api/admin/integrations/manage/route.ts src/app/api/admin/integrations/manage/route.test.ts src/app/api/admin/integrations/route.test.ts src/components/admin/integrations-console.tsx src/app/globals.css docs/integrations.md docs/PROGRESS.md .github/workflows/format-calendar.yml
+          git commit -m "Format calendar sync management controls"
+          git push origin HEAD:feat/calendar-sync-management-controls
