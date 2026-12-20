@@ -2,7 +2,7 @@
 
 ## Scope
 
-The database captures notification-worthy reservation events and new enquiries in the same transaction as the originating business change. This is a durable event record, not a live messaging integration. No provider credentials, vendor accounts, schedules, or guest messages are enabled by this change.
+The database captures notification-worthy reservation events and new enquiries in the same transaction as the originating business change. The outbox is durable and provider-neutral. No provider credentials, vendor accounts, schedules, or guest messages are enabled.
 
 ## Event capture
 
@@ -10,25 +10,26 @@ The database captures notification-worthy reservation events and new enquiries i
 - New enquiries create an internal staff-alert event.
 - Outbox rows are unique by property, source type, and source record, making trigger replays idempotent.
 - Payloads contain internal record references and event classification only. Guest names, email addresses, phone numbers, and message bodies are not copied into queue payloads.
-- Delivery rows are created for the channels relevant to the event and available guest contact references. A missing email or phone simply means that channel is not queued.
+- Delivery rows are created for relevant channels when guest contact references exist.
 
 ## Delivery lifecycle
 
 `queued → processing → delivered`
 
-Transient failures use `retry`; exhausted or permanent failures use `dead`; a future provider/consent policy can mark a delivery `suppressed`.
+Transient failures use `retry`; exhausted or permanent failures use `dead`; policy decisions can mark a delivery `suppressed`.
 
-- Workers claim a bounded batch using PostgreSQL row locks with `SKIP LOCKED`.
-- Every claim receives a unique lease token. A worker must present that token to finish a delivery, preventing a stale worker from overwriting a later claim.
-- A two-minute lease permits recovery after a crashed worker. Exhausted leases are closed as dead instead of remaining stuck.
-- Attempts are capped at eight. Retry scheduling is supplied by the worker and constrained to the next 24 hours; provider adapters will apply bounded exponential backoff with jitter.
-- Provider message IDs and normalized error codes are stored, not credentials or message bodies.
-- Provider delivery is not implemented or enabled in this foundation. The worker functions are service-role-only.
+- PostgreSQL claim RPCs use row locks with `SKIP LOCKED` and issue unique lease tokens.
+- A two-minute lease recovers work after a crashed worker. A stale worker cannot complete a later worker's lease.
+- Attempts are capped at eight. Retry delay uses exponential backoff with jitter, capped at six hours per attempt and within the database's 24-hour scheduling boundary.
+- Provider message IDs and normalized safe error codes are stored, never credentials, raw provider errors or message bodies.
+- `src/lib/notifications/worker.ts` provides the provider-neutral batch orchestration. It clamps batch size, claims only channels with explicitly registered adapters, catches provider exceptions, schedules retries, marks exhausted attempts dead and treats lease completion failures as recoverable.
+- The worker is deliberately not wired to a scheduler or provider yet. With an empty adapter registry it returns without claiming any rows. This keeps email, WhatsApp and staff deliveries queued until their individual adapters, consent rules and operational approvals are implemented.
 
 ## Security and operations
 
-- Both tables have RLS enabled and no browser-role grants or policies.
+- Outbox and delivery tables have RLS enabled and no browser-role grants or policies.
 - Claim and completion RPCs are executable only by the server-side `service_role`.
-- Trigger functions are security-invoker functions with an empty search path. They execute as the transaction's caller; no SECURITY DEFINER privilege escalation is introduced.
-- The internal reservation database remains authoritative. A queue failure must never reverse a reservation decision.
-- The next layer is the server-side delivery worker and staff-facing delivery status. Provider adapters, opt-in/opt-out enforcement, templates, integrations UI and scheduled execution remain separate gated work.
+- Trigger functions are security-invoker functions with an empty search path. No SECURITY DEFINER privilege escalation is introduced.
+- The internal reservation database remains authoritative. Queue or provider failure never reverses a reservation decision.
+- Provider adapters must resolve recipient details server-side from `recipient_ref`, verify consent and template eligibility, and avoid logging guest data.
+- Scheduled execution, provider adapters, opt-in/opt-out enforcement, templates, admin integration controls and delivery-status UI remain gated follow-up work.
