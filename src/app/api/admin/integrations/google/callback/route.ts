@@ -176,7 +176,7 @@ export async function GET(request: Request) {
     }
 
     const calendarResponse = await fetch(
-      "https://www.googleapis.com/calendar/v3/users/me/calendarList/primary",
+      "https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=1",
       {
         headers: { Authorization: "Bearer " + tokens.access_token },
         cache: "no-store",
@@ -184,17 +184,6 @@ export async function GET(request: Request) {
       },
     );
     if (!calendarResponse.ok) {
-      return redirectToIntegrations("calendar_access_failed");
-    }
-    const calendar = (await calendarResponse.json()) as {
-      id?: unknown;
-      accessRole?: unknown;
-    };
-    if (
-      typeof calendar.id !== "string" ||
-      calendar.id.length > 255 ||
-      (calendar.accessRole !== "owner" && calendar.accessRole !== "writer")
-    ) {
       return redirectToIntegrations("calendar_access_failed");
     }
 
