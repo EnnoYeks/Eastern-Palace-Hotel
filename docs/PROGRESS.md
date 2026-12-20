@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Current status
 
-**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and the owner/manager Integrations Hub are merged. PR #29 is merged. The provider-neutral connection registry and append-only integration audit foundation are merged in PR #30. The live registry-backed Integrations Hub and recent audit view are merged in PR #31. Recent-MFA-protected disable/disconnect workflows are merged in PR #32. The encrypted provider secret vault foundation is merged in PR #33. The opt-in Google Calendar projection queue is being implemented on `feat/calendar-projection-queue`.
+**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and the owner/manager Integrations Hub are merged. PR #29 is merged. The provider-neutral connection registry and append-only integration audit foundation are merged in PR #30. The live registry-backed Integrations Hub and recent audit view are merged in PR #31. Recent-MFA-protected disable/disconnect workflows are merged in PR #32. The encrypted provider secret vault foundation is merged in PR #33. The opt-in Google Calendar projection queue is merged in PR #34. Its full 16-stage CI suite passed on exact head `b196130644d7c8ee49a2327a2ee143aaa6050c79`; merge commit `a5a1d5627d3bb103679d750354f4b49f50c03529`.
 
 The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open. No hotel operational facts, production services, provider credentials, real guest data, paid plans or domain purchases are authorised.
 
@@ -31,7 +31,7 @@ The project remains a no-cost development prototype using synthetic data only. S
 | Live Integrations Hub registry view | MERGED | PR #31 merged after full CI passed. Reads property-scoped provider state and recent safe audit events server-side. |
 | Integration disable/disconnect guardrails | MERGED | PR #32 merged after full 16-stage CI passed. Fresh TOTP assurance, owner/manager-only audited disable/disconnect RPC and conditional management controls. Connect/enable remain unavailable. |
 | Encrypted provider secret vault | MERGED | PR #33 merged after full CI passed. AES-256-GCM envelope encryption, property/provider-bound authenticated context, service-role-only ciphertext table and crypto tests. No key or provider credentials provisioned. |
-| Google Calendar projection queue | IN IMPLEMENTATION | Branch `feat/calendar-projection-queue`. Confirmed-only queue, disabled-by-default sync, lease-based claims and privacy-minimised event payload. No OAuth or provider calls. |
+| Google Calendar projection queue | MERGED | PR #34 merged after all 16 CI stages passed on exact head `b196130644d7c8ee49a2327a2ee143aaa6050c79`. Confirmed-only projection queue, disabled-by-default sync, lease-based claims and privacy-minimised event payload. No OAuth or provider calls. |
 | Accessibility | PARTIALLY IMPLEMENTED | Semantic structure, labels, focus styles and reduced-motion support exist. Automated axe/WCAG and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | Real-device and throttled-network measurements remain outstanding. |
 | SEO | PARTIALLY IMPLEMENTED | Base/page metadata and noindex boundaries exist. Sitemap, robots and structured data remain future work. |
@@ -56,10 +56,10 @@ The project remains a no-cost development prototype using synthetic data only. S
 
 ## Next actions
 
-1. Complete and verify the Admin Integrations Hub. Merge only after full CI passes on the exact PR head.
-2. Add the secure provider connection registry, audit trail and recent-MFA-protected connection workflows without activating any provider.
-3. Implement Google Calendar outbound projection and reconciliation after the connection control plane is ready. Keep calendar non-authoritative and privacy-minimised.
-4. Implement email and WhatsApp adapters only after hotel approval, hotel-owned accounts, credentials, templates and consent rules are available.
+1. Build the Google Calendar OAuth connection and token lifecycle using the encrypted vault, strict state/PKCE validation, minimal scopes, fresh-MFA management approval and fail-closed configuration. Do not activate without hotel-owned Google account and management approval.
+2. Implement the calendar provider adapter, idempotent event upserts, reconciliation and a disabled-by-default scheduled worker. Calendar remains a projection, never inventory authority.
+3. Add email delivery adapter and management controls only after hotel approval, hotel-owned provider account, sender verification, credentials and template policy.
+4. Build WhatsApp Business integration only after hotel approval, Meta-owned business assets, opt-in/opt-out, approved templates, webhook verification and cost approval.
 5. Complete runtime role-isolation, concurrent-allocation, accessibility, visual and real-device performance audits.
 6. Verify Cloudflare Worker compatibility before any deployment. Keep the Stage 0 management gate open.
 
@@ -92,4 +92,5 @@ The project remains a no-cost development prototype using synthetic data only. S
 - PR #31: live registry-backed Integrations Hub and recent audit feed — merged; full CI passed.
 - PR #32: recent-MFA-protected provider disable/disconnect guardrails — merged; full CI passed.
 - PR #33: encrypted provider secret vault foundation — merged; full CI passed; no key provisioned.
-- Next: opt-in Google Calendar projection queue on `feat/calendar-projection-queue`.
+- PR #34: opt-in privacy-minimised Google Calendar projection queue — merged; all 16 CI stages passed on exact final head. No OAuth flow, adapter, scheduler or provider connection is active.
+- Next: secure Google Calendar OAuth connection lifecycle and provider adapter, both disabled until hotel management approval and hotel-owned account setup.
