@@ -42,6 +42,8 @@ export function IntegrationsConsole() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
+  const [actionBusy, setActionBusy] = useState("");
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -78,6 +80,39 @@ export function IntegrationsConsole() {
       active = false;
     };
   }, []);
+
+  async function manageIntegration(
+    providerKey: string,
+    action: "disable" | "disconnect",
+  ) {
+    const actionKey = providerKey + ":" + action;
+    setActionBusy(actionKey);
+    setActionError("");
+    try {
+      const response = await fetch("/api/admin/integrations/manage", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ providerKey, action }),
+      });
+      const result = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      if (!response.ok) {
+        throw new Error(result.error || "The integration action failed.");
+      }
+      window.location.reload();
+    } catch (cause) {
+      setActionError(
+        cause instanceof Error
+          ? cause.message
+          : "The integration action failed.",
+      );
+    } finally {
+      setActionBusy("");
+    }
+  }
 
   async function signOut() {
     setSigningOut(true);
@@ -277,6 +312,39 @@ export function IntegrationsConsole() {
                         ))}
                       </ul>
                     </div>
+                    {integration.status === "connected" ||
+                    integration.status === "disabled" ||
+                    integration.status === "pending" ||
+                    integration.status === "error" ? (
+                      <div className="integration-actions">
+                        {integration.status === "connected" ? (
+                          <button
+                            className="staff-quiet-button"
+                            type="button"
+                            onClick={() =>
+                              void manageIntegration(integration.id, "disable")
+                            }
+                            disabled={actionBusy !== ""}
+                          >
+                            {actionBusy === integration.id + ":disable"
+                              ? "Disabling…"
+                              : "Disable"}
+                          </button>
+                        ) : null}
+                        <button
+                          className="staff-outline-button"
+                          type="button"
+                          onClick={() =>
+                            void manageIntegration(integration.id, "disconnect")
+                          }
+                          disabled={actionBusy !== ""}
+                        >
+                          {actionBusy === integration.id + ":disconnect"
+                            ? "Disconnecting…"
+                            : "Disconnect"}
+                        </button>
+                      </div>
+                    ) : null}
                     <div className="integration-card-footer">
                       <span>
                         {integration.status === "connected"
@@ -295,6 +363,12 @@ export function IntegrationsConsole() {
                   </article>
                 ))}
               </div>
+
+              {actionError ? (
+                <div className="integrations-error" role="alert">
+                  <p>{actionError}</p>
+                </div>
+              ) : null}
 
               <section
                 className="integrations-audit"
