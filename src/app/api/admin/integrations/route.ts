@@ -296,6 +296,7 @@ export async function GET(request: Request) {
         connectionActions: {
           googleCalendarConnectReady: googleCalendarOAuthReady(),
           calendarSyncWorkerReady: calendarSyncWorkerReady(),
+          whatsappWebhookReady: whatsappWebhookReady(),
         },
         controlsAvailable: true,
         controlsMessage:
