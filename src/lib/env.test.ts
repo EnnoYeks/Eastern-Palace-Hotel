@@ -21,6 +21,16 @@ describe("server environment", () => {
     expect(env.NEXT_PUBLIC_SITE_URL).toBeUndefined();
     expect(env.GUEST_REQUEST_SECRET).toBeUndefined();
     expect(env.GUEST_PRIVACY_NOTICE_APPROVED).toBe("false");
+    expect(env.NOTIFICATION_WORKER_ENABLED).toBe("false");
+    expect(env.NOTIFICATION_WORKER_SECRET).toBeUndefined();
+  });
+
+  it("keeps notification dispatch disabled unless explicitly enabled", () => {
+    expect(getServerEnv({ NODE_ENV: "test" }).NOTIFICATION_WORKER_ENABLED).toBe("false");
+    expect(getServerEnv({ NODE_ENV: "test", NOTIFICATION_WORKER_ENABLED: "true" }).NOTIFICATION_WORKER_ENABLED).toBe("true");
+    expect(() => getServerEnv({ NODE_ENV: "test", NOTIFICATION_WORKER_ENABLED: "yes" })).toThrow();
+    expect(() => getServerEnv({ NODE_ENV: "test", NOTIFICATION_WORKER_SECRET: "short" })).toThrow();
+    expect(getServerEnv({ NODE_ENV: "test", NOTIFICATION_WORKER_SECRET: "s".repeat(32) }).NOTIFICATION_WORKER_SECRET).toBe("s".repeat(32));
   });
 
   it("rejects malformed configured URLs", () => {
