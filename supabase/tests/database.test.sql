@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(158);
+select plan(170);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1126,5 +1126,18 @@ select ok(
   'enabling or pausing sync preserves the verified provider connection status'
 );
 
-select * from finish();
+
+select has_table('public', 'whatsapp_conversations', 'WhatsApp conversations table exists');
+select has_table('public', 'whatsapp_messages', 'WhatsApp messages table exists');
+select has_table('public', 'whatsapp_contact_preferences', 'WhatsApp contact preferences table exists');
+select has_table('public', 'whatsapp_webhook_receipts', 'WhatsApp webhook receipts table exists');
+select ok((select relrowsecurity from pg_class where oid = 'public.whatsapp_conversations'::regclass), 'WhatsApp conversations enforce RLS');
+select ok((select relrowsecurity from pg_class where oid = 'public.whatsapp_messages'::regclass), 'WhatsApp messages enforce RLS');
+select ok((select relrowsecurity from pg_class where oid = 'public.whatsapp_contact_preferences'::regclass), 'WhatsApp contact preferences enforce RLS');
+select ok((select relrowsecurity from pg_class where oid = 'public.whatsapp_webhook_receipts'::regclass), 'WhatsApp webhook receipts enforce RLS');
+select ok(not has_table_privilege('anon', 'public.whatsapp_messages', 'SELECT') and not has_table_privilege('authenticated', 'public.whatsapp_messages', 'SELECT'), 'browser roles cannot read WhatsApp message content');
+select ok(has_table_privilege('service_role', 'public.whatsapp_messages', 'SELECT') and has_table_privilege('service_role', 'public.whatsapp_messages', 'INSERT'), 'server service role can access the private WhatsApp inbox');
+select ok(not has_function_privilege('anon', 'public.ingest_whatsapp_message(uuid,text,text,text,text,text,text,timestamptz)', 'EXECUTE'), 'anonymous users cannot ingest WhatsApp messages');
+select ok(has_function_privilege('service_role', 'public.ingest_whatsapp_message(uuid,text,text,text,text,text,text,timestamptz)', 'EXECUTE'), 'only the server service role can ingest WhatsApp messages');
+\nselect * from finish();
 rollback;
