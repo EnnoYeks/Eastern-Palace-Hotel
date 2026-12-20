@@ -54,9 +54,25 @@ export async function POST(request: Request) {
     );
   }
 
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+  if (new TextEncoder().encode(rawBody).byteLength > 4096) {
+    return NextResponse.json(
+      { error: "Invalid request." },
+      { status: 413, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody);
   } catch {
     return NextResponse.json(
       { error: "Invalid request." },
