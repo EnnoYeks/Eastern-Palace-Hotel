@@ -2054,3 +2054,19 @@ button {
     grid-column: 2;
   }
 }
+
+.integration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+.integration-actions button {
+  min-height: 2.35rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.65rem;
+}
+.integration-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
