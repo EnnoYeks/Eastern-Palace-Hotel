@@ -54,6 +54,7 @@ type RegistryRow = {
   last_verified_at?: unknown;
   last_error_code?: unknown;
   updated_at?: unknown;
+  sync_enabled?: unknown;
 };
 
 type AuditRow = {
@@ -170,7 +171,7 @@ export async function GET(request: Request) {
   const headers = serviceHeaders(serviceKey);
   const registryQuery = new URLSearchParams({
     select:
-      "provider_key,status,account_label,last_verified_at,last_error_code,updated_at",
+      "provider_key,status,account_label,last_verified_at,last_error_code,updated_at,sync_enabled",
     property_id: `eq.${auth.staff.propertyId}`,
     order: "updated_at.desc",
   });
@@ -224,6 +225,7 @@ export async function GET(request: Request) {
             : null,
         lastErrorCode:
           typeof row?.last_error_code === "string" ? row.last_error_code : null,
+        syncEnabled: row?.sync_enabled === true,
       };
     });
 
