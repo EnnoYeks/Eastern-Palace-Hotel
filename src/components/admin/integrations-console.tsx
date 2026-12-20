@@ -278,7 +278,7 @@ export function IntegrationsConsole() {
                       </ul>
                     </div>
                     <div className="integration-card-footer">
-                                            <span>
+                      <span>
                         {integration.status === "connected"
                           ? "Provider verified"
                           : integration.status === "disabled"
