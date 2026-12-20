@@ -11,6 +11,7 @@ type Integration = {
   accountLabel: string | null;
   lastVerifiedAt: string | null;
   lastErrorCode: string | null;
+  syncEnabled: boolean;
   summary: string;
   detail: string;
   requirements: string[];
@@ -154,8 +155,16 @@ export function IntegrationsConsole() {
 
   async function manageIntegration(
     providerKey: string,
-    action: "disable" | "disconnect",
+    action: "disable" | "disconnect" | "enable_sync" | "disable_sync",
   ) {
+    if (
+      action === "enable_sync" &&
+      !window.confirm(
+        "Enable outbound Google Calendar projection? Only staff-confirmed stays will be sent, and guest names and room details are excluded.",
+      )
+    ) {
+      return;
+    }
     const actionKey = providerKey + ":" + action;
     setActionBusy(actionKey);
     setActionError("");
@@ -169,6 +178,7 @@ export function IntegrationsConsole() {
       });
       const result = (await response.json().catch(() => ({}))) as {
         error?: string;
+        syncEnabled?: boolean;
       };
       if (!response.ok) {
         throw new Error(result.error || "The integration action failed.");
@@ -393,7 +403,34 @@ export function IntegrationsConsole() {
                     integration.status === "pending" ||
                     integration.status === "error" ? (
                       <div className="integration-actions">
-                        {integration.status === "connected" ? (
+                        {integration.status === "connected" &&
+                        integration.id === "google_calendar" ? (
+                          <button
+                            className="staff-quiet-button"
+                            type="button"
+                            onClick={() =>
+                              void manageIntegration(
+                                integration.id,
+                                integration.syncEnabled
+                                  ? "disable_sync"
+                                  : "enable_sync",
+                              )
+                            }
+                            disabled={actionBusy !== ""}
+                          >
+                            {actionBusy ===
+                            integration.id +
+                              (integration.syncEnabled
+                                ? ":disable_sync"
+                                : ":enable_sync")
+                              ? integration.syncEnabled
+                                ? "Pausing sync…"
+                                : "Enabling sync…"
+                              : integration.syncEnabled
+                                ? "Pause calendar sync"
+                                : "Enable calendar sync"}
+                          </button>
+                        ) : integration.status === "connected" ? (
                           <button
                             className="staff-quiet-button"
                             type="button"
