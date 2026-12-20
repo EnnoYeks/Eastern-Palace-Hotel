@@ -21,10 +21,12 @@ The notification outbox and provider-neutral worker are implemented. The worker 
 - The API requires a verified staff session through the shared server-side staff authorization boundary.
 - Only owner and manager roles can read integration status. Owner/manager access requires AAL2 through the existing staff authorization check.
 - Status responses are non-cacheable and contain no credentials, tokens, guest records or provider account identifiers.
+- The management status API reads provider connection metadata and recent audit events from the property-scoped registry. The UI never receives credentials or provider tokens.
 - The initial page does not expose credential entry or activation controls.
 - Provider secrets must remain server-side. OAuth tokens must be encrypted at rest, scoped to the minimum access needed, and revocable by hotel management.
 - Connection changes must require owner/manager authorization with recent MFA, same-origin protection, explicit audit events and safe secret handling.
 - No connection should be labelled active until a real provider handshake and health check have succeeded.
+- The live dashboard displays only safe account labels, verification timestamps, normalized error codes and a bounded recent audit feed; it does not expose guest records or provider secrets.
 
 ## Provider-specific guardrails
 
