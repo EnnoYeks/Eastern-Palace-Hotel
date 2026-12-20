@@ -11,7 +11,7 @@ export default function IntegrationsPage() {
   return (
     <>
       <div style={{ maxWidth: "80rem", margin: "1rem auto 0", padding: "0 1.25rem" }}>
-        <Link className="staff-outline-button" href="/admin/whatsapp">
+        <Link className="ui-button ui-button-secondary" href="/admin/whatsapp">
           Open WhatsApp inbox
         </Link>
       </div>
