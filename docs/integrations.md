@@ -75,3 +75,11 @@ The Integrations Hub reads the property-scoped connection registry and the lates
 - Disconnect clears account identifiers, granted scopes and connection metadata, and writes an append-only audit event in the same database transaction.
 - Browser roles cannot execute the management RPC directly. The application server invokes it only after verifying the staff session.
 - Connect and re-enable remain unavailable until provider-specific handshakes and the encrypted credential vault are implemented. No provider is activated by these actions.
+
+## Encrypted secret vault foundation
+
+- `integration_secrets` stores only AES-256-GCM ciphertext, a 96-bit IV, a 128-bit authentication tag and a key version. Browser roles have no grants or RLS policies.
+- `src/lib/integrations/secret-vault.ts` encrypts and decrypts provider bundles server-side. Associated authenticated data binds each ciphertext to its property, provider and key version, preventing cross-property/provider substitution.
+- The key is supplied only through the server-only `INTEGRATION_ENCRYPTION_KEY` environment variable as canonical base64 for exactly 32 bytes. The example environment leaves it blank.
+- The helper rejects malformed bundles, oversized values, invalid key material, altered ciphertext and context mismatches with generic errors. It never logs plaintext.
+- No encryption key, provider credential, OAuth token or live provider connection has been provisioned. The vault is not yet wired to a provider callback or credential-management endpoint; those remain gated on owner approval and provider-specific workflows.
