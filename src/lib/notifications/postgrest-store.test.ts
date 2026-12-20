@@ -102,9 +102,9 @@ describe("PostgREST notification store", () => {
   });
 
   it("finishes a delivery using its lease token", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      response({ status: "delivered" }),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(response({ status: "delivered" }));
     const store = createPostgrestNotificationStore({
       supabaseUrl: "https://example.supabase.co",
       serviceKey: "service-role-key",
@@ -133,9 +133,9 @@ describe("PostgREST notification store", () => {
   });
 
   it("treats a lost lease as a failed completion", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      response({ error: "lease_lost" }),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(response({ error: "lease_lost" }));
     const store = createPostgrestNotificationStore({
       supabaseUrl: "https://example.supabase.co",
       serviceKey: "service-role-key",
@@ -148,9 +148,11 @@ describe("PostgREST notification store", () => {
   });
 
   it("does not expose provider or database response text in errors", async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response("sensitive database detail", { status: 500 }),
-    );
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response("sensitive database detail", { status: 500 }),
+      );
     const store = createPostgrestNotificationStore({
       supabaseUrl: "https://example.supabase.co",
       serviceKey: "service-role-key",

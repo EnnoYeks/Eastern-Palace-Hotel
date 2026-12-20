@@ -26,9 +26,9 @@ describe("server environment", () => {
   });
 
   it("keeps notification dispatch disabled unless explicitly enabled", () => {
-    expect(
-      getServerEnv({ NODE_ENV: "test" }).NOTIFICATION_WORKER_ENABLED,
-    ).toBe("false");
+    expect(getServerEnv({ NODE_ENV: "test" }).NOTIFICATION_WORKER_ENABLED).toBe(
+      "false",
+    );
     expect(
       getServerEnv({
         NODE_ENV: "test",
@@ -88,9 +88,9 @@ describe("server environment", () => {
 });
 
 it("guest data collection requires explicit privacy notice approval", () => {
-  expect(
-    getServerEnv({ NODE_ENV: "test" }).GUEST_PRIVACY_NOTICE_APPROVED,
-  ).toBe("false");
+  expect(getServerEnv({ NODE_ENV: "test" }).GUEST_PRIVACY_NOTICE_APPROVED).toBe(
+    "false",
+  );
   expect(
     getServerEnv({
       NODE_ENV: "test",

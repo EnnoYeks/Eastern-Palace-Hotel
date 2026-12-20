@@ -29,11 +29,7 @@ type FinishResult = {
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const CHANNELS: readonly NotificationChannel[] = [
-  "email",
-  "whatsapp",
-  "staff",
-];
+const CHANNELS: readonly NotificationChannel[] = ["email", "whatsapp", "staff"];
 
 function serviceHeaders(key: string): HeadersInit {
   const headers: Record<string, string> = {
@@ -57,7 +53,8 @@ function parseDelivery(
     !CHANNELS.includes(row.channel as NotificationChannel) ||
     !allowed.includes(row.channel as NotificationChannel) ||
     (row.recipient_ref !== null &&
-      (typeof row.recipient_ref !== "string" || !UUID.test(row.recipient_ref))) ||
+      (typeof row.recipient_ref !== "string" ||
+        !UUID.test(row.recipient_ref))) ||
     typeof row.template_key !== "string" ||
     !/^[a-z][a-z0-9_]{2,79}$/.test(row.template_key) ||
     typeof row.attempts !== "number" ||
@@ -182,7 +179,9 @@ export function createPostgrestNotificationStore(
       }
 
       if (!response.ok) {
-        throw new Error("Notification completion service rejected the request.");
+        throw new Error(
+          "Notification completion service rejected the request.",
+        );
       }
 
       let result: FinishResult;
