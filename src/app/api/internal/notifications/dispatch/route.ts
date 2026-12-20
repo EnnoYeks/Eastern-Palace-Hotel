@@ -43,8 +43,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const serviceKey =
-    env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceKey = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
   if (!env.NEXT_PUBLIC_SUPABASE_URL || !serviceKey) {
     return NextResponse.json(
       { error: "Notification dispatch is not configured." },
