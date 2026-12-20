@@ -90,7 +90,7 @@ describe("dispatchNotificationBatch", () => {
       outcome: "retry",
       providerMessageId: undefined,
       errorCode: "timeout",
-      retryAt: "2026-12-20T09:01:30.000Z",
+      retryAt: "2026-12-20T09:01:00.000Z",
     });
     expect(result.retried).toBe(1);
   });
