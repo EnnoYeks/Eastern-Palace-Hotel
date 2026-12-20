@@ -146,3 +146,13 @@ test("private staff workspace presents an accessible sign-in screen", async ({ p
   await expect(page.getByText("Access is limited to authorised hotel staff.")).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
+
+
+test("private integrations hub keeps provider status behind management authorization", async ({ page }) => {
+  await page.goto("/admin/integrations");
+
+  await expect(page).toHaveTitle(/Integrations/);
+  await expect(page.getByRole("heading", { level: 1, name: "Integrations." })).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText(/Staff access is not configured|Sign in to continue/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});
