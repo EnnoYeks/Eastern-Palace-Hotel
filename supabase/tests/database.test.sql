@@ -10,7 +10,7 @@ select has_table('public', 'room_blocks', 'room blocks table exists');
 select has_table('public', 'reservation_events', 'reservation events table exists');
 select has_column('public', 'stay_allocations', 'stay_range', 'stay range is generated');
 select col_not_null('public', 'reservations', 'quote_snapshot', 'quote snapshot is required');
-select has_check('public', 'stay_allocations', 'stay_allocations_active_room_required', 'active allocations require room ids');
+select has_constraint('public', 'stay_allocations', 'stay_allocations_active_room_required', 'c', 'active allocations require room ids');
 select has_index('public', 'stay_allocations', 'stay_allocations_no_overlapping_active_room', 'overlap exclusion constraint exists');
 select policies_are('public', 'reservations', array['reservations_select_staff'], 'reservations have staff-only read policy');
 select policies_are('public', 'audit_logs', array['audit_logs_select_owner_manager'], 'audit logs are owner/manager readable');
