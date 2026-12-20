@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 import {
   createGuestStatusToken,
@@ -165,7 +165,7 @@ export async function POST(request: Request) {
   const idempotencyHashHex = createHash("sha256")
     .update(idempotencyKey)
     .digest("hex");
-  const requestHash = createHash("sha256")
+  const requestHash = createHmac("sha256", requestSecret)
     .update(JSON.stringify({ ...parsed.data, turnstileToken: undefined }))
     .digest("hex");
 
