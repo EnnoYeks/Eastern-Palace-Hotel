@@ -106,9 +106,7 @@ export async function dispatchNotificationBatch(input: {
     let outcome = result.kind;
     let retryAt: string | undefined;
     const errorCode =
-      result.kind === "delivered"
-        ? undefined
-        : safeErrorCode(result.errorCode);
+      result.kind === "delivered" ? undefined : safeErrorCode(result.errorCode);
 
     if (result.kind === "retry") {
       if (delivery.attempts >= delivery.maxAttempts) {
