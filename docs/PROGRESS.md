@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Project status
 
-**Current stage:** Stage 4 — staff reservation backend merged; premium staff sign-in, MFA and inbox interface are in development on `feat/stage-4-staff-console`. PR #20 merged as `5468f0682227a28818e33323bdae84bb27285a1c` after all 16 CI steps passed on final head `b6f264d92c620139376a8b7681062a9c7b11a156` (run `50591287234`). PR #18 merged as `f6514bad409947f169226cc95eb2459c7d5c661a`; PR #19 documentation record merged as `80f281eea424058b1b6af83502e676bd681ec207`. The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
+**Current stage:** Stage 4 — guest request flow, staff reservation backend, staff sign-in/MFA and reservation inbox are implemented and merged. PR #21 merged as `713d2fcf1b63c3972937929bbff57ade67c98e2b` after all CI steps passed on exact head `88aa965164e9a00ba4e5a34086738c00c38f06bc` (run `50593637769`). PR #22 external integrations and notification architecture is also merged. The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
 
 | Area | Status | Evidence / next step |
 |---|---|---|
@@ -20,8 +20,8 @@ Last updated: 2026-12-20
 | Stage 4 guest reservation experience | MERGED; CI PASSED | PR #18 merged as `f6514bad409947f169226cc95eb2459c7d5c661a`. Adds responsive accessible manual request form, active room-category read endpoint, Turnstile integration, request acknowledgement, private status page and database-backed status lookup rate limiting. Privacy approval and required service configuration remain explicit gates. |
 | PR #18 automated verification | PASSED | CI run #108 passed local Supabase startup and database contract tests, formatting, lint, TypeScript, unit tests, Playwright E2E and production build on final PR head `146ee45a699c99385b2d50be726f67024fab630a`. |
 | Stage 4 staff reservation workflow | MERGED; CI PASSED | PR #20 merged as `5468f0682227a28818e33323bdae84bb27285a1c`. All 16 CI steps passed on final head, including local Supabase migration and pgTAP contract tests, formatting, lint, typecheck, unit tests, Playwright and production build. Backend includes property-scoped staff authorization, owner/manager AAL2 enforcement, advisory room candidates and atomic decisions with idempotency, conflict checks, reservation events and audit logs. |
-| Stage 4 staff console | IMPLEMENTED; CI VERIFICATION IN PROGRESS | PR #21 adds password sign-in through Supabase Auth, HttpOnly access/refresh cookies, refresh rotation, TOTP enrollment/challenge/verification, a private responsive inbox, guest/request detail, advisory room selection and confirm/decline/alternative actions. All ten Prettier failures were corrected. A committed `package-lock.json` now supports reproducible installs. Full CI and security review must pass before merge. |
-| Dependency lockfile | ADDED; REVIEW REQUIRED | `package-lock.json` was generated and committed with PR #21. Verify clean-install CI and review dependency changes before merge. |
+| Stage 4 staff console | MERGED; CI PASSED | PR #21 merged as `713d2fcf1b63c3972937929bbff57ade67c98e2b`. Adds password sign-in through Supabase Auth, HttpOnly access/refresh cookies, refresh rotation, TOTP enrollment/challenge/verification, private responsive inbox, guest/request detail, advisory room selection and confirm/decline/alternative actions. All CI steps passed on exact head `88aa965164e9a00ba4e5a34086738c00c38f06bc`, including clean install, local Supabase/pgTAP, format, lint, typecheck, unit tests, Playwright and production build.
+| Dependency lockfile | ADDED; CLEAN INSTALL PASSED | `package-lock.json` committed with PR #21; CI clean-install verification passed on final head. |
 | Accessibility | PARTIALLY IMPLEMENTED | Semantic navigation, labels, focus styles and reduced-motion handling exist. Automated WCAG/axe and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | No real-device or throttled-network measurements yet. |
 | SEO | PARTIALLY IMPLEMENTED | Base metadata exists; page-specific metadata, sitemap, robots and structured data remain future work. |
@@ -43,11 +43,11 @@ Last updated: 2026-12-20
 
 ## Next actions
 
-1. Complete CI and merge PR #20 only after all required checks pass.
-2. Build the premium staff sign-in/MFA enrollment experience and reservation inbox UI on top of the verified backend.
-3. Add notification outbox delivery, expiry/reminder processing and runtime role-isolation/concurrency tests.
-4. Complete accessibility, visual and real-device performance audits; address the dependency lockfile and Cloudflare compatibility before deployment.
-5. Keep management-dependent decisions and the Stage 0 exit gate open.
+1. Implement the transactional notification outbox and durable delivery worker foundation, with bounded retries, idempotency, delivery status and safe failure handling.
+2. Build the admin Integrations Hub with independently switchable provider connections and connection-health visibility. Keep all external providers disabled until hotel approval and credentials exist.
+3. Add Google Calendar outbound projection for staff-approved confirmed reservations; calendar remains a projection, never the inventory authority. Preserve the planned Outlook/iCalendar adapter contract.
+4. Add runtime role-isolation and concurrent-allocation tests, then complete accessibility, visual and real-device performance audits.
+5. Verify Cloudflare Worker compatibility before deployment. Keep management-dependent decisions and the Stage 0 exit gate open.
 
 ## Pull request history
 
@@ -65,4 +65,4 @@ Last updated: 2026-12-20
 - PR #18: premium guest reservation request experience — merged as `f6514bad409947f169226cc95eb2459c7d5c661a`; all 16 CI job steps passed on final PR head.
 - PR #19: record PR #18 merge and next steps — merged as `80f281eea424058b1b6af83502e676bd681ec207`; all CI checks passed.
 - PR #20: secure staff reservation inbox and decision workflow — merged as `5468f0682227a28818e33323bdae84bb27285a1c`; all 16 CI steps passed on final PR head.
-- PR #21: premium staff sign-in, MFA and reservation inbox — implementation complete on `feat/stage-4-staff-console`; full CI and security review pending.\n- PR #22: external integrations and notification architecture — open on `feat/integrations-hub-architecture`; documents Google Calendar/Outlook, iCalendar, email and WhatsApp adapters, transactional outbox, idempotent delivery and privacy/security boundaries.
+- PR #21: premium staff sign-in, MFA and reservation inbox — merged as `713d2fcf1b63c3972937929bbff57ade67c98e2b`; all 16 CI steps passed on exact final head `88aa965164e9a00ba4e5a34086738c00c38f06bc` (run `50593637769`).\n- PR #22: external integrations and notification architecture — merged; documents Google Calendar/Outlook, iCalendar, email and WhatsApp adapters, transactional outbox, idempotent delivery and privacy/security boundaries.
