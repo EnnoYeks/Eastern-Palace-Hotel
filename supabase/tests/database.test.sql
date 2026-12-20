@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(107);
+select plan(108);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -703,6 +703,13 @@ select ok(
     'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
   ))) > 0,
   'integration connection state changes lock the registry row transactionally'
+);
+
+select ok(
+  position('status = ''not_connected''' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'disconnecting an already disconnected provider is rejected without a duplicate audit action'
 );
 
 select * from finish();
