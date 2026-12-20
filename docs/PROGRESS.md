@@ -6,7 +6,7 @@ Last updated: 2026-12-20
 
 **Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and owner/manager Integrations Hub are merged. PRs #1–#38 are merged. WhatsApp Business Platform work is in draft PR #39 on `feat/whatsapp-business-platform`. The branch now includes signed inbound webhooks, private inbox persistence, delivery-status reconciliation, STOP opt-out, owner/manager Meta connection, encrypted token storage, an approval-gated consent-recording API, a property-scoped staff conversation viewer, and a property-scoped template registry with an owner/manager draft-registration UI and API. Draft templates remain pending review and cannot be sent.
 
-The latest WhatsApp branch head is `f67dfb6012ebf3b10d97fa9b9084352f16c5a4ad`. The Prettier workflow succeeded on the preceding implementation commit; the latest PR CI run is currently `action_required` with no jobs created, while the preceding full CI run is still progressing through dependency verification. Exact-head CI is not yet validated.
+The current branch head is tracked by draft PR #39. The Prettier workflow has succeeded on the latest implementation files; the latest PR CI run is `action_required` with no jobs created, while the preceding full CI run remains in local Supabase startup. Exact-head CI is not yet validated.
 
 The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open. No hotel operational facts, production services, provider credentials, real guest data, paid plans or domain purchases are authorised.
 
