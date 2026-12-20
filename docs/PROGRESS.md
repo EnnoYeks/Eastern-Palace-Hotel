@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Current status
 
-**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and the owner/manager Integrations Hub are merged. PR #29 is merged. The provider-neutral connection registry and append-only integration audit foundation are merged in PR #30. The live registry-backed Integrations Hub and recent audit view are merged in PR #31. Recent-MFA-protected disable/disconnect workflows are merged in PR #32. The encrypted provider secret vault foundation is merged in PR #33. The opt-in Google Calendar projection queue is merged in PR #34. The gated Google Calendar OAuth connection flow is being implemented on `feat/google-calendar-oauth`.
+**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and the owner/manager Integrations Hub are merged. PR #29 is merged. The provider-neutral connection registry and append-only integration audit foundation are merged in PR #30. The live registry-backed Integrations Hub and recent audit view are merged in PR #31. Recent-MFA-protected disable/disconnect workflows are merged in PR #32. The encrypted provider secret vault foundation is merged in PR #33. The opt-in Google Calendar projection queue is merged in PR #34. The gated Google Calendar OAuth connection flow is merged in PR #36. The disabled-by-default Google Calendar sync worker is being implemented on `feat/google-calendar-sync-worker`.
 
 The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open. No hotel operational facts, production services, provider credentials, real guest data, paid plans or domain purchases are authorised.
 
@@ -94,4 +94,5 @@ The project remains a no-cost development prototype using synthetic data only. S
 - PR #32: recent-MFA-protected provider disable/disconnect guardrails — merged; full CI passed.
 - PR #33: encrypted provider secret vault foundation — merged; full CI passed; no key provisioned.
 - PR #34: opt-in Google Calendar projection queue — merged; full CI passed.
-- Next: gated Google Calendar OAuth connection on `feat/google-calendar-oauth`.
+- PR #36: gated Google Calendar OAuth connection — merged; full CI passed; no app credentials provisioned.
+- Next: disabled-by-default Google Calendar sync worker on `feat/google-calendar-sync-worker`.
