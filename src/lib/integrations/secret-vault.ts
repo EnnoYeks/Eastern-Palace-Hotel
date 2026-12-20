@@ -146,14 +146,21 @@ export function decryptIntegrationSecrets(
     ) {
       throw new Error("invalid secret bundle");
     }
-    return Object.fromEntries(
-      Object.entries(parsed).filter(
+    const entries = Object.entries(parsed);
+    if (
+      entries.length < 1 ||
+      entries.length > 20 ||
+      entries.some(
         ([name, value]) =>
-          SECRET_NAME.test(name) &&
-          typeof value === "string" &&
-          value.length > 0,
-      ),
-    );
+          !SECRET_NAME.test(name) ||
+          typeof value !== "string" ||
+          value.length < 1 ||
+          value.length > 16_384,
+      )
+    ) {
+      throw new Error("invalid secret bundle");
+    }
+    return Object.fromEntries(entries) as Record<string, string>;
   } catch {
     throw new Error("Integration secret bundle could not be decrypted.");
   }
