@@ -41,10 +41,10 @@ export default function PrivacyPage() {
           title="Abuse prevention is part of the request flow."
         >
           The planned request flow uses Cloudflare Turnstile for anti-abuse
-          verification. The application stores keyed IP fingerprints for
-          request and private status-link rate limiting rather than raw IP
-          addresses in those rate-limit tables. Hosting and security providers
-          may process connection data under their own terms.
+          verification. The application stores keyed IP fingerprints for request
+          and private status-link rate limiting rather than raw IP addresses in
+          those rate-limit tables. Hosting and security providers may process
+          connection data under their own terms.
         </PlaceholderPanel>
         <PlaceholderPanel
           label="Details still awaiting approval"

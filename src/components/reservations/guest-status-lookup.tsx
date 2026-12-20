@@ -12,7 +12,8 @@ type GuestStatus = {
 const statusCopy: Record<string, { label: string; description: string }> = {
   pending: {
     label: "Under review",
-    description: "Your request has been received and is awaiting review by the hotel.",
+    description:
+      "Your request has been received and is awaiting review by the hotel.",
   },
   confirmed: {
     label: "Confirmed",
@@ -20,7 +21,8 @@ const statusCopy: Record<string, { label: string; description: string }> = {
   },
   declined: {
     label: "Not available",
-    description: "The requested arrangement was not confirmed. Contact the hotel using an approved channel if one has been provided.",
+    description:
+      "The requested arrangement was not confirmed. Contact the hotel using an approved channel if one has been provided.",
   },
   cancelled: {
     label: "Cancelled",
@@ -28,11 +30,13 @@ const statusCopy: Record<string, { label: string; description: string }> = {
   },
   expired: {
     label: "Expired",
-    description: "This request is no longer active. Submit a new request if you still need accommodation.",
+    description:
+      "This request is no longer active. Submit a new request if you still need accommodation.",
   },
   completed: {
     label: "Completed",
-    description: "The stay associated with this request has been marked as completed.",
+    description:
+      "The stay associated with this request has been marked as completed.",
   },
 };
 
@@ -51,7 +55,9 @@ export function GuestStatusLookup() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
+    const token = new URLSearchParams(window.location.hash.slice(1)).get(
+      "token",
+    );
     if (!token) {
       setState("missing");
       return;
@@ -67,7 +73,9 @@ export function GuestStatusLookup() {
           cache: "no-store",
           signal: controller.signal,
         });
-        const result = (await response.json()) as GuestStatus & { error?: string };
+        const result = (await response.json()) as GuestStatus & {
+          error?: string;
+        };
         if (!response.ok) {
           setMessage(result.error || "This status link could not be verified.");
           setState("error");
@@ -82,7 +90,9 @@ export function GuestStatusLookup() {
         setState("ready");
       } catch {
         if (!controller.signal.aborted) {
-          setMessage("Guest status could not be reached. Check your connection and open your private status link again.");
+          setMessage(
+            "Guest status could not be reached. Check your connection and open your private status link again.",
+          );
           setState("error");
         }
       }
@@ -96,7 +106,9 @@ export function GuestStatusLookup() {
     return (
       <div className="ui-surface p-6 sm:p-9" role="status" aria-live="polite">
         <p className="eyebrow">Private guest status</p>
-        <p className="mt-4 text-sm text-[var(--muted)]">Verifying your private status link…</p>
+        <p className="mt-4 text-sm text-[var(--muted)]">
+          Verifying your private status link…
+        </p>
       </div>
     );
   }
@@ -105,7 +117,9 @@ export function GuestStatusLookup() {
     return (
       <div className="ui-surface p-6 sm:p-9">
         <p className="eyebrow">Private guest status</p>
-        <h2 className="mt-4 text-2xl font-light text-white">Open your private status link.</h2>
+        <h2 className="mt-4 text-2xl font-light text-white">
+          Open your private status link.
+        </h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">
           To protect your details, request status is available only through the
           private link shown after you submit an accommodation request. Reopen
@@ -133,8 +147,12 @@ export function GuestStatusLookup() {
     return (
       <div className="ui-surface p-6 sm:p-9" role="alert">
         <p className="eyebrow">Status unavailable</p>
-        <h2 className="mt-4 text-2xl font-light text-white">We could not verify this link.</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">{message}</p>
+        <h2 className="mt-4 text-2xl font-light text-white">
+          We could not verify this link.
+        </h2>
+        <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">
+          {message}
+        </p>
         <a className="ui-button ui-button-secondary mt-7" href="/accommodation">
           Return to accommodation
         </a>
@@ -148,11 +166,17 @@ export function GuestStatusLookup() {
   };
 
   return (
-    <section className="ui-surface p-6 sm:p-9" aria-labelledby="guest-status-title">
+    <section
+      className="ui-surface p-6 sm:p-9"
+      aria-labelledby="guest-status-title"
+    >
       <p className="eyebrow">Private guest status</p>
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-3xl font-light tracking-tight text-white" id="guest-status-title">
+          <h2
+            className="text-3xl font-light tracking-tight text-white"
+            id="guest-status-title"
+          >
             {current.label}
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">
@@ -164,15 +188,21 @@ export function GuestStatusLookup() {
       <div className="mt-8 grid gap-5 border-y border-[var(--line)] py-6 sm:grid-cols-3">
         <div>
           <p className="eyebrow">Reference</p>
-          <p className="mt-2 font-mono text-lg text-white">{status.reference}</p>
+          <p className="mt-2 font-mono text-lg text-white">
+            {status.reference}
+          </p>
         </div>
         <div>
           <p className="eyebrow">Check-in</p>
-          <p className="mt-2 text-sm text-white">{formatDate(status.checkIn)}</p>
+          <p className="mt-2 text-sm text-white">
+            {formatDate(status.checkIn)}
+          </p>
         </div>
         <div>
           <p className="eyebrow">Check-out</p>
-          <p className="mt-2 text-sm text-white">{formatDate(status.checkOut)}</p>
+          <p className="mt-2 text-sm text-white">
+            {formatDate(status.checkOut)}
+          </p>
         </div>
       </div>
       {status.status === "pending" ? (

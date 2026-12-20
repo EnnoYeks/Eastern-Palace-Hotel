@@ -28,25 +28,46 @@ export default function AccommodationPage() {
             <p className="eyebrow">A clear process</p>
             <ol className="mt-5 space-y-5">
               {[
-                ["01", "Share your preferences", "Choose dates, a room category and guest details."],
-                ["02", "The hotel reviews", "The team checks your request and follows up."],
-                ["03", "Wait for confirmation", "Your stay is confirmed only after the hotel says so."],
+                [
+                  "01",
+                  "Share your preferences",
+                  "Choose dates, a room category and guest details.",
+                ],
+                [
+                  "02",
+                  "The hotel reviews",
+                  "The team checks your request and follows up.",
+                ],
+                [
+                  "03",
+                  "Wait for confirmation",
+                  "Your stay is confirmed only after the hotel says so.",
+                ],
               ].map(([number, title, description]) => (
                 <li className="flex gap-4" key={number}>
-                  <span className="font-mono text-xs text-[var(--accent)]">{number}</span>
+                  <span className="font-mono text-xs text-[var(--accent)]">
+                    {number}
+                  </span>
                   <div>
-                    <h2 className="text-sm font-semibold text-white">{title}</h2>
-                    <p className="mt-1 text-xs leading-6 text-[var(--muted)]">{description}</p>
+                    <h2 className="text-sm font-semibold text-white">
+                      {title}
+                    </h2>
+                    <p className="mt-1 text-xs leading-6 text-[var(--muted)]">
+                      {description}
+                    </p>
                   </div>
                 </li>
               ))}
             </ol>
           </div>
           <div className="border-l border-[var(--accent)]/60 pl-5">
-            <p className="text-sm font-medium text-white">No payment at this stage</p>
+            <p className="text-sm font-medium text-white">
+              No payment at this stage
+            </p>
             <p className="mt-2 text-xs leading-6 text-[var(--muted)]">
-              Rates, taxes and payment arrangements are not displayed or collected
-              by this request form. The hotel must provide and confirm any quote.
+              Rates, taxes and payment arrangements are not displayed or
+              collected by this request form. The hotel must provide and confirm
+              any quote.
             </p>
           </div>
         </aside>

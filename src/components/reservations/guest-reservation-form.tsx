@@ -146,7 +146,9 @@ export function GuestReservationForm({
 
     const turnstile = window.turnstile;
     if (!turnstile) {
-      setSecurityError("Security verification could not load. Refresh and try again.");
+      setSecurityError(
+        "Security verification could not load. Refresh and try again.",
+      );
       return;
     }
 
@@ -327,15 +329,21 @@ export function GuestReservationForm({
         <div className="mt-8 grid gap-5 border-y border-[var(--line)] py-6 sm:grid-cols-3">
           <div>
             <p className="eyebrow">Reference</p>
-            <p className="mt-2 font-mono text-lg text-white">{success.reference}</p>
+            <p className="mt-2 font-mono text-lg text-white">
+              {success.reference}
+            </p>
           </div>
           <div>
             <p className="eyebrow">Check-in</p>
-            <p className="mt-2 text-sm text-white">{formatDate(success.checkIn)}</p>
+            <p className="mt-2 text-sm text-white">
+              {formatDate(success.checkIn)}
+            </p>
           </div>
           <div>
             <p className="eyebrow">Check-out</p>
-            <p className="mt-2 text-sm text-white">{formatDate(success.checkOut)}</p>
+            <p className="mt-2 text-sm text-white">
+              {formatDate(success.checkOut)}
+            </p>
           </div>
         </div>
         <a
@@ -360,7 +368,9 @@ export function GuestReservationForm({
           strategy="afterInteractive"
           onLoad={() => setTurnstileReady(true)}
           onError={() =>
-            setSecurityError("Security verification could not load. Refresh and try again.")
+            setSecurityError(
+              "Security verification could not load. Refresh and try again.",
+            )
           }
         />
       ) : null}
@@ -382,7 +392,8 @@ export function GuestReservationForm({
         <div className="ui-notice ui-notice-warning max-w-none" role="status">
           <p className="ui-notice-title">Guest privacy approval is pending</p>
           <p className="ui-notice-content">
-            The hotel must approve its guest privacy notice before this form can collect personal information.
+            The hotel must approve its guest privacy notice before this form can
+            collect personal information.
           </p>
         </div>
       ) : null}
@@ -408,11 +419,23 @@ export function GuestReservationForm({
       ) : null}
 
       <form className="mt-8 space-y-9" onSubmit={handleSubmit} noValidate>
-        <fieldset disabled={!privacyNoticeApproved || roomTypesState !== "ready" || !turnstileSiteKey || submitting} className="space-y-9">
-          <legend className="sr-only">Your accommodation request details</legend>
+        <fieldset
+          disabled={
+            !privacyNoticeApproved ||
+            roomTypesState !== "ready" ||
+            !turnstileSiteKey ||
+            submitting
+          }
+          className="space-y-9"
+        >
+          <legend className="sr-only">
+            Your accommodation request details
+          </legend>
 
           <div>
-            <p className="form-step-label"><span>01</span> Your stay</p>
+            <p className="form-step-label">
+              <span>01</span> Your stay
+            </p>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <label className="ui-field sm:col-span-2">
                 <span className="ui-label">Room category</span>
@@ -430,7 +453,9 @@ export function GuestReservationForm({
                   ))}
                 </select>
                 {selectedRoom?.description ? (
-                  <span className="ui-field-hint">{selectedRoom.description}</span>
+                  <span className="ui-field-hint">
+                    {selectedRoom.description}
+                  </span>
                 ) : null}
               </label>
               <label className="ui-field">
@@ -459,18 +484,26 @@ export function GuestReservationForm({
           </div>
 
           <div>
-            <p className="form-step-label"><span>02</span> Guests</p>
+            <p className="form-step-label">
+              <span>02</span> Guests
+            </p>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <label className="ui-field">
                 <span className="ui-label">Adults</span>
                 <select
                   className="ui-input"
                   value={values.adults}
-                  onChange={(event) => update("adults", Number(event.target.value))}
+                  onChange={(event) =>
+                    update("adults", Number(event.target.value))
+                  }
                 >
-                  {Array.from({ length: 10 }, (_, index) => index + 1).map((count) => (
-                    <option key={count} value={count}>{count}</option>
-                  ))}
+                  {Array.from({ length: 10 }, (_, index) => index + 1).map(
+                    (count) => (
+                      <option key={count} value={count}>
+                        {count}
+                      </option>
+                    ),
+                  )}
                 </select>
               </label>
               <label className="ui-field">
@@ -478,23 +511,32 @@ export function GuestReservationForm({
                 <select
                   className="ui-input"
                   value={values.children}
-                  onChange={(event) => update("children", Number(event.target.value))}
+                  onChange={(event) =>
+                    update("children", Number(event.target.value))
+                  }
                 >
-                  {Array.from({ length: 7 }, (_, index) => index).map((count) => (
-                    <option key={count} value={count}>{count}</option>
-                  ))}
+                  {Array.from({ length: 7 }, (_, index) => index).map(
+                    (count) => (
+                      <option key={count} value={count}>
+                        {count}
+                      </option>
+                    ),
+                  )}
                 </select>
               </label>
             </div>
             {selectedRoom ? (
               <p className="ui-field-hint mt-3">
-                {guestCount} of {selectedRoom.maxGuests} guest places selected for this category.
+                {guestCount} of {selectedRoom.maxGuests} guest places selected
+                for this category.
               </p>
             ) : null}
           </div>
 
           <div>
-            <p className="form-step-label"><span>03</span> Your details</p>
+            <p className="form-step-label">
+              <span>03</span> Your details
+            </p>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <label className="ui-field sm:col-span-2">
                 <span className="ui-label">Full name</span>
@@ -509,7 +551,12 @@ export function GuestReservationForm({
                 />
               </label>
               <label className="ui-field">
-                <span className="ui-label">Email address <span className="font-normal text-[var(--muted)]">(optional)</span></span>
+                <span className="ui-label">
+                  Email address{" "}
+                  <span className="font-normal text-[var(--muted)]">
+                    (optional)
+                  </span>
+                </span>
                 <input
                   autoComplete="email"
                   className="ui-input"
@@ -520,7 +567,12 @@ export function GuestReservationForm({
                 />
               </label>
               <label className="ui-field">
-                <span className="ui-label">Phone number <span className="font-normal text-[var(--muted)]">(optional)</span></span>
+                <span className="ui-label">
+                  Phone number{" "}
+                  <span className="font-normal text-[var(--muted)]">
+                    (optional)
+                  </span>
+                </span>
                 <input
                   autoComplete="tel"
                   className="ui-input"
@@ -532,41 +584,54 @@ export function GuestReservationForm({
                 />
               </label>
               <p className="ui-field-hint sm:col-span-2">
-                Provide at least one contact method. Phone numbers should include
-                the country code, for example +256.
+                Provide at least one contact method. Phone numbers should
+                include the country code, for example +256.
               </p>
               <label className="ui-field sm:col-span-2">
-                <span className="ui-label">Anything else we should know? <span className="font-normal text-[var(--muted)]">(optional)</span></span>
+                <span className="ui-label">
+                  Anything else we should know?{" "}
+                  <span className="font-normal text-[var(--muted)]">
+                    (optional)
+                  </span>
+                </span>
                 <textarea
                   className="ui-input min-h-28 resize-y"
                   maxLength={1000}
                   value={values.message}
                   onChange={(event) => update("message", event.target.value)}
                 />
-                <span className="ui-field-hint">Do not include payment details or identity-document numbers.</span>
+                <span className="ui-field-hint">
+                  Do not include payment details or identity-document numbers.
+                </span>
               </label>
             </div>
           </div>
 
           <div>
-            <p className="form-step-label"><span>04</span> Security check</p>
+            <p className="form-step-label">
+              <span>04</span> Security check
+            </p>
             <div className="mt-5">
               <div ref={turnstileContainer} />
               {securityError ? (
-                <p className="ui-field-error mt-2" role="alert">{securityError}</p>
+                <p className="ui-field-error mt-2" role="alert">
+                  {securityError}
+                </p>
               ) : null}
             </div>
           </div>
         </fieldset>
 
         {fieldError || submitError ? (
-          <p className="ui-field-error" role="alert">{fieldError || submitError}</p>
+          <p className="ui-field-error" role="alert">
+            {fieldError || submitError}
+          </p>
         ) : null}
         <div className="border-t border-[var(--line)] pt-6">
           <p className="mb-5 max-w-2xl text-xs leading-6 text-[var(--muted)]">
             By sending this request, you ask the hotel to contact you about the
-            dates and room category selected. This does not confirm availability,
-            reserve a room or create a payment obligation.
+            dates and room category selected. This does not confirm
+            availability, reserve a room or create a payment obligation.
           </p>
           <Button type="submit" disabled={!formEnabled || submitting}>
             {submitting ? "Sending request…" : "Send accommodation request"}
@@ -574,9 +639,13 @@ export function GuestReservationForm({
           </Button>
           <p className="mt-3 text-xs text-[var(--muted)]">
             Your details are used only to respond to this request. See our{" "}
-            <a className="text-[var(--accent-strong)] underline underline-offset-4" href="/privacy">
+            <a
+              className="text-[var(--accent-strong)] underline underline-offset-4"
+              href="/privacy"
+            >
               privacy information
-            </a>.
+            </a>
+            .
           </p>
         </div>
       </form>
