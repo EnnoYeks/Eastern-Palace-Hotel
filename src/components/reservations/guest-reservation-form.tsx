@@ -131,7 +131,7 @@ export function GuestReservationForm({
   }, []);
 
   useEffect(() => {
-    if (!turnstileSiteKey || !turnstileReady || !turnstileContainer.current) {
+    if (\n      !privacyNoticeApproved ||\n      !turnstileSiteKey ||\n      !turnstileReady ||\n      !turnstileContainer.current\n    ) {
       return;
     }
 
@@ -164,7 +164,7 @@ export function GuestReservationForm({
       }
       widgetId.current = null;
     };
-  }, [turnstileReady, turnstileSiteKey]);
+  }, [privacyNoticeApproved, turnstileReady, turnstileSiteKey]);
 
   const selectedRoom = roomTypes.find((room) => room.id === values.roomTypeId);
   const guestCount = values.adults + values.children;
@@ -345,7 +345,7 @@ export function GuestReservationForm({
 
   return (
     <section className="reservation-form-shell">
-      {turnstileSiteKey ? (
+      {turnstileSiteKey && privacyNoticeApproved ? (
         <Script
           src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
           strategy="afterInteractive"
