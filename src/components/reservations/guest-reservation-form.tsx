@@ -102,6 +102,10 @@ export function GuestReservationForm({
 
   useEffect(() => {
     setMinimumDate(localDateValue());
+    if (!privacyNoticeApproved) {
+      setRoomTypesState("unavailable");
+      return;
+    }
     const controller = new AbortController();
 
     async function loadRoomTypes() {
@@ -128,7 +132,7 @@ export function GuestReservationForm({
 
     void loadRoomTypes();
     return () => controller.abort();
-  }, []);
+  }, [privacyNoticeApproved]);
 
   useEffect(() => {
     if (
@@ -387,7 +391,7 @@ export function GuestReservationForm({
           Checking which room categories are accepting requests…
         </p>
       ) : null}
-      {roomTypesState === "unavailable" ? (
+      {roomTypesState === "unavailable" && privacyNoticeApproved ? (
         <div className="ui-notice ui-notice-warning max-w-none" role="status">
           <p className="ui-notice-title">Online requests are not open yet</p>
           <p className="ui-notice-content">
