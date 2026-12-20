@@ -77,8 +77,10 @@ function formatDate(value: string) {
 
 export function GuestReservationForm({
   turnstileSiteKey,
+  privacyNoticeApproved,
 }: {
   turnstileSiteKey?: string;
+  privacyNoticeApproved: boolean;
 }) {
   const formId = useId();
   const turnstileContainer = useRef<HTMLDivElement>(null);
@@ -173,7 +175,7 @@ export function GuestReservationForm({
     values.checkIn >= minimumDate;
   const contactValid = Boolean(values.email.trim() || values.phoneE164.trim());
   const formEnabled =
-    roomTypesState === "ready" && Boolean(turnstileSiteKey) && Boolean(turnstileToken);
+    privacyNoticeApproved &&\n    roomTypesState === "ready" &&\n    Boolean(turnstileSiteKey) &&\n    Boolean(turnstileToken);
 
   function update<K extends keyof FormValues>(key: K, value: FormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -364,7 +366,7 @@ export function GuestReservationForm({
         </p>
       </div>
 
-      {roomTypesState === "loading" ? (
+      {!privacyNoticeApproved ? (\n        <div className="ui-notice ui-notice-warning max-w-none" role="status">\n          <p className="ui-notice-title">Guest privacy approval is pending</p>\n          <p className="ui-notice-content">\n            The hotel must approve its guest privacy notice before this form can collect personal information.\n          </p>\n        </div>\n      ) : null}\n      {roomTypesState === "loading" ? (
         <p className="text-sm text-[var(--muted)]" role="status">
           Checking which room categories are accepting requests…
         </p>
@@ -386,7 +388,7 @@ export function GuestReservationForm({
       ) : null}
 
       <form className="mt-8 space-y-9" onSubmit={handleSubmit} noValidate>
-        <fieldset disabled={roomTypesState !== "ready" || !turnstileSiteKey || submitting} className="space-y-9">
+        <fieldset disabled={!privacyNoticeApproved || roomTypesState !== "ready" || !turnstileSiteKey || submitting} className="space-y-9">
           <legend className="sr-only">Your accommodation request details</legend>
 
           <div>
