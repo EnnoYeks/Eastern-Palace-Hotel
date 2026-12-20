@@ -61,6 +61,10 @@ begin
         updated_at = now()
     where id = v_connection.id;
   else
+    if v_connection.status = 'not_connected' then
+      return jsonb_build_object('error', 'not_connected');
+    end if;
+
     v_next_status := 'not_connected';
     v_audit_action := 'connection_disconnected';
 
