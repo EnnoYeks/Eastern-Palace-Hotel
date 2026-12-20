@@ -39,7 +39,10 @@ create table public.notification_deliveries (
   delivered_at timestamptz,
   foreign key (property_id, outbox_id)
     references public.notification_outbox(property_id, id) on delete restrict,
-  check ((status = 'processing') = (locked_at is not null and lock_token is not null)),
+  check (
+    (status = 'processing' and locked_at is not null and lock_token is not null)
+    or (status <> 'processing' and locked_at is null and lock_token is null)
+  ),
   check ((status = 'delivered') = (delivered_at is not null))
 );
 create unique index notification_deliveries_idempotency_idx
