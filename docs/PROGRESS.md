@@ -14,8 +14,8 @@ Last updated: 2026-12-20
 | Stage 2 design system | MERGED | PRs #7–#9 merged; automated checks passed on PR #8 final head. Manual accessibility, visual and real-device performance checks remain open. |
 | Stage 2 responsive primitives and homepage adoption | MERGED | PR #8 merged as `6297bacc`. Responsive navigation, status notice, skeleton, homepage adoption and mobile navigation E2E coverage are in main. |
 | Stage 3 public pages | MERGED | PR #10 merged as `c60418aa7fd3befe3caef1ecb51c13a72cc829fe`; public route shells and shared layout are in main. Manual accessibility, visual and real-device performance checks remain open. |
-| Stage 4 database contract | IMPLEMENTED BUT UNTESTED | `docs/database.md` records the property-scoped schema, reservation lifecycle, RLS, pricing and DB test requirements from Master Brief v2. Documentation only; no SQL migration has been generated or applied. |
-| Stage 4 SQL migrations | IMPLEMENTED — CI PENDING | Core property, staff, room, rate, guest, reservation, allocation, payment, enquiry and audit schema added in PR #13 branch. Local Supabase + pgTAP checks added to CI; no hosted project or production database has been touched. |
+| Stage 4 database contract | IMPLEMENTED BUT UNTESTED | `docs/database.md` records the property-scoped schema, reservation lifecycle, RLS, pricing and DB test requirements from Master Brief v2. |
+| Stage 4 SQL migrations | IMPLEMENTED — CI BLOCKED BY LOCAL SERVICE PORT COLLISION | Core schema migration is applied during CI startup. Supabase Inbucket was still starting despite mailpit exclusion and collided on host port 55324. PR #13 now disables the unused Inbucket service explicitly; rerun CI and pass pgTAP before merge. |
 | Stage 4 pricing engine | MERGED | PR #12 merged after all 13 CI steps passed. Pure decimal-safe quote calculator and unit tests; no rates, taxes or service charges are activated or assumed. |
 | PR #8 automated verification | PASSED | Clean install, Supabase config validation, Prettier, lint, TypeScript, unit tests, Playwright E2E and production build all passed on the final PR head. |
 | Dependency lockfile | BLOCKED | CI still generates a temporary lockfile; commit and review a package-lock.json before relying on reproducible dependency resolution. |
@@ -52,6 +52,5 @@ Last updated: 2026-12-20
 - PR #7: Stage 2 design-system foundations — merged; all CI checks passed.
 - PR #8: responsive primitives, homepage adoption and mobile navigation E2E coverage — merged; final CI passed all 13 workflow steps.
 - PR #10: Stage 3 public website — merged.
-- Stage 4: database contract and boundary ADR on `feat/stage-4-database-foundation`; SQL implementation is not yet claimed.
 - PR #12: deterministic Stage 4 pricing engine — merged after all 13 CI steps passed.
-- PR #13: Stage 4 core database schema and pgTAP CI — open; database verification pending.
+- PR #13: Stage 4 core database schema and pgTAP CI — open; latest change disables unused Inbucket to eliminate the Supabase startup port collision. Full CI and pgTAP verification pending.
