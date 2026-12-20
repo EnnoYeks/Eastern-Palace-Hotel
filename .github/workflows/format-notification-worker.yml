@@ -1,11 +1,10 @@
 name: Format notification worker files
 
 on:
-  push:
+  pull_request:
     branches:
-      - feat/notification-worker-database-store-main
-    paths:
-      - ".github/workflows/format-notification-worker.yml"
+      - main
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: write
