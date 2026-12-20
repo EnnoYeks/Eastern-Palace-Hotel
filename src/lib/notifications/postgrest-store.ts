@@ -58,7 +58,9 @@ function parseDelivery(
       (typeof row.recipient_ref !== "string" || !UUID.test(row.recipient_ref))) ||
     typeof row.template_key !== "string" ||
     !/^[a-z][a-z0-9_]{2,79}$/.test(row.template_key) ||
+    typeof row.attempts !== "number" ||
     !Number.isInteger(row.attempts) ||
+    typeof row.max_attempts !== "number" ||
     !Number.isInteger(row.max_attempts) ||
     (row.attempts as number) < 1 ||
     (row.max_attempts as number) < 1 ||
