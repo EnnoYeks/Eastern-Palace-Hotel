@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(176);
+select plan(181);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1181,6 +1181,40 @@ select ok(
     'public.reconcile_whatsapp_message_status(uuid,text,text,text,timestamptz)'::regprocedure
   ))) > 0,
   'WhatsApp status receipts update only the matching property-scoped provider message'
+);
+
+
+select has_column('public', 'whatsapp_contact_preferences', 'recorded_by', 'WhatsApp consent records the staff member who captured it');
+select ok(
+  to_regprocedure('public.record_whatsapp_contact_consent(uuid,uuid,text,text)') is not null,
+  'staff WhatsApp consent RPC exists'
+);
+select ok(
+  not has_function_privilege('anon', 'public.record_whatsapp_contact_consent(uuid,uuid,text,text)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.record_whatsapp_contact_consent(uuid,uuid,text,text)', 'EXECUTE')
+  and has_function_privilege('service_role', 'public.record_whatsapp_contact_consent(uuid,uuid,text,text)', 'EXECUTE'),
+  'only the server service role can record WhatsApp consent'
+);
+select ok(
+  position('staff_roles' in lower(pg_get_functiondef(
+    'public.record_whatsapp_contact_consent(uuid,uuid,text,text)'::regprocedure
+  ))) > 0
+  and position('staff_recorded' in lower(pg_get_functiondef(
+    'public.record_whatsapp_contact_consent(uuid,uuid,text,text)'::regprocedure
+  ))) > 0
+  and position('recorded_by' in lower(pg_get_functiondef(
+    'public.record_whatsapp_contact_consent(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'WhatsApp consent is property-scoped and records the staff attestation'
+);
+select ok(
+  position('opted_out_at = null' in lower(pg_get_functiondef(
+    'public.record_whatsapp_contact_consent(uuid,uuid,text,text)'::regprocedure
+  ))) > 0
+  and position('recorded_by = null' in lower(pg_get_functiondef(
+    'public.opt_out_whatsapp_contact(uuid,text)'::regprocedure
+  ))) > 0,
+  'new explicit consent clears previous opt-out state and STOP clears the staff attestation'
 );
 
 select * from finish();

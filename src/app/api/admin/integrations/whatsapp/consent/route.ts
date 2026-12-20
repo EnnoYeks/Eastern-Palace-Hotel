@@ -1,0 +1,88 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { hasSameOrigin, requireStaff } from "@/lib/staff/auth";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const schema = z.object({
+  waId: z.string().regex(/^[0-9]{7,20}$/),
+  consentConfirmed: z.literal(true),
+});
+
+function serviceHeaders(key: string): HeadersInit {
+  const headers: Record<string, string> = {
+    apikey: key,
+    "Content-Type": "application/json",
+  };
+  if (!key.startsWith("sb_secret_")) headers.Authorization = `Bearer ${key}`;
+  return headers;
+}
+
+function failure(message: string, status: number) {
+  return NextResponse.json(
+    { error: message },
+    { status, headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+export async function POST(request: Request) {
+  if (!hasSameOrigin(request)) return failure("Request origin is not allowed.", 403);
+
+  const auth = await requireStaff(request, { maxMfaAgeSeconds: 300 });
+  if (!auth.staff) return auth.response;
+
+  if (process.env.WHATSAPP_CONSENT_NOTICE_APPROVED !== "true") {
+    return failure("The hotel has not approved a WhatsApp consent notice.", 503);
+  }
+  const noticeVersion = process.env.WHATSAPP_CONSENT_NOTICE_VERSION;
+  if (!noticeVersion || !/^[A-Za-z0-9._-]{1,40}$/.test(noticeVersion)) {
+    return failure("The approved WhatsApp consent notice version is not configured.", 503);
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return failure("A valid consent record is required.", 400);
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    return failure("Confirm that the guest explicitly agreed before recording consent.", 400);
+  }
+
+  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const serviceKey =
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!baseUrl || !serviceKey) {
+    return failure("WhatsApp consent recording is not configured.", 503);
+  }
+
+  try {
+    const response = await fetch(baseUrl + "/rest/v1/rpc/record_whatsapp_contact_consent", {
+      method: "POST",
+      headers: serviceHeaders(serviceKey),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+      body: JSON.stringify({
+        p_property_id: auth.staff.propertyId,
+        p_actor_user_id: auth.staff.userId,
+        p_wa_id: parsed.data.waId,
+        p_consent_text_version: noticeVersion,
+      }),
+    });
+    if (!response.ok) return failure("WhatsApp consent could not be recorded.", 503);
+    const result = (await response.json()) as { status?: unknown; error?: unknown };
+    if (result.error === "forbidden") return failure("Your staff role cannot record consent.", 403);
+    if (result.error || result.status !== "opted_in") {
+      return failure("WhatsApp consent could not be recorded.", 503);
+    }
+    return NextResponse.json(
+      { ok: true, status: "opted_in" },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch {
+    return failure("WhatsApp consent service is temporarily unavailable.", 503);
+  }
+}
