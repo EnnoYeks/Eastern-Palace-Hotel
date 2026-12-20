@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { accessTokenFromRequest } from "@/lib/staff/session";
 
 export type StaffRole = "owner" | "manager" | "reception";
 
@@ -22,7 +23,7 @@ function error(message: string, status: number): NextResponse {
 function serviceHeaders(key: string): Record<string, string> {
   const headers: Record<string, string> = { apikey: key };
   if (!key.startsWith("sb_secret_")) {
-    headers.Authorization = `Bearer ${key}`;
+    headers.Authorization = "Bearer " + key;
   }
   return headers;
 }
@@ -51,10 +52,13 @@ function readTokenClaims(
 
 /**
  * Verify the access token with Supabase Auth before trusting its subject or
- * assurance claim. Staff membership is then loaded from the server-only
- * service-role endpoint, never from user-editable auth metadata.
+ * assurance claim. Staff membership is loaded server-side, never from
+ * user-editable auth metadata.
  */
-export async function requireStaff(request: Request): Promise<StaffResult> {
+export async function requireStaff(
+  request: Request,
+  options: { allowAal1?: boolean } = {},
+): Promise<StaffResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const serviceKey =
@@ -65,20 +69,18 @@ export async function requireStaff(request: Request): Promise<StaffResult> {
     return { response: error("Staff access is not configured.", 503) };
   }
 
-  const authorization = request.headers.get("authorization") || "";
-  const match = /^Bearer ([A-Za-z0-9._~-]{40,8192})$/.exec(authorization);
-  if (!match) {
+  const accessToken = accessTokenFromRequest(request);
+  if (!accessToken) {
     return { response: error("Sign in to continue.", 401) };
   }
-  const accessToken = match[1];
 
   try {
     const userResponse = await fetch(
-      `${supabaseUrl.replace(/\/$/, "")}/auth/v1/user`,
+      supabaseUrl.replace(/\/$/, "") + "/auth/v1/user",
       {
         headers: {
           apikey: anonKey,
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: "Bearer " + accessToken,
         },
         cache: "no-store",
         signal: AbortSignal.timeout(8_000),
@@ -106,12 +108,12 @@ export async function requireStaff(request: Request): Promise<StaffResult> {
     }
 
     const rolesUrl = new URL(
-      `${supabaseUrl.replace(/\/$/, "")}/rest/v1/staff_roles`,
+      supabaseUrl.replace(/\/$/, "") + "/rest/v1/staff_roles",
     );
     rolesUrl.search = new URLSearchParams({
       select: "role",
-      property_id: `eq.${propertyId}`,
-      user_id: `eq.${user.id}`,
+      property_id: "eq." + propertyId,
+      user_id: "eq." + user.id,
       limit: "1",
     }).toString();
 
@@ -134,7 +136,11 @@ export async function requireStaff(request: Request): Promise<StaffResult> {
       };
     }
 
-    if ((role === "owner" || role === "manager") && claims.aal !== "aal2") {
+    if (
+      !options.allowAal1 &&
+      (role === "owner" || role === "manager") &&
+      claims.aal !== "aal2"
+    ) {
       return {
         response: error("Complete two-factor verification to continue.", 403),
       };
