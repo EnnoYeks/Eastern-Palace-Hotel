@@ -9,6 +9,14 @@ const statusRequestSchema = z.object({
   token: z.string().min(32).max(128).regex(/^[A-Za-z0-9_-]+$/),
 });
 
+function getSupabaseHeaders(key: string): Record<string, string> {
+  const headers: Record<string, string> = { apikey: key };
+  if (!key.startsWith("sb_secret_")) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
+}
+
 export async function POST(request: Request) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey =
@@ -18,6 +26,13 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Guest status is not available yet." },
       { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  if (!request.headers.get("content-type")?.includes("application/json")) {
+    return NextResponse.json(
+      { error: "Invalid request." },
+      { status: 415, headers: { "Cache-Control": "no-store" } },
     );
   }
 
@@ -54,10 +69,7 @@ export async function POST(request: Request) {
 
   try {
     const response = await fetch(url, {
-      headers: {
-        apikey: supabaseKey,
-        Authorization: `Bearer ${supabaseKey}`,
-      },
+      headers: getSupabaseHeaders(supabaseKey),
       cache: "no-store",
       signal: AbortSignal.timeout(8_000),
     });
@@ -74,7 +86,6 @@ export async function POST(request: Request) {
       status: string;
       check_in: string;
       check_out: string;
-      guest_status_token_expires_at: string;
     }>;
     const reservation = rows[0];
 
