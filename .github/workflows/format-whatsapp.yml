@@ -1,4 +1,5 @@
 # Re-run Prettier after provider-secret envelope normalization.
+# Keep the formatter scoped to the WhatsApp integration branch.
 name: Format WhatsApp branch files
 
 on:
