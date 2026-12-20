@@ -146,9 +146,7 @@ export function createPostgrestNotificationStore(
         throw new Error("Notification claim response was invalid.");
       }
 
-      return rows.map((row) =>
-        parseDelivery(row as ClaimedRow, channels),
-      );
+      return rows.map((row) => parseDelivery(row as ClaimedRow, channels));
     },
 
     async finish(input) {
