@@ -161,7 +161,7 @@ function whatsappWebhookReady(): boolean {
   );
 }
 
-function calendarSyncWorkerReady(): boolean {
+function whatsappConnectReady(): boolean {\n  const key = process.env.INTEGRATION_ENCRYPTION_KEY;\n  if (!process.env.WHATSAPP_API_VERSION || !key || !process.env.NEXT_PUBLIC_SUPABASE_URL || !(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)) return false;\n  const decoded = Buffer.from(key, "base64");\n  return decoded.length === 32 && decoded.toString("base64") === key;\n}\n\nfunction calendarSyncWorkerReady(): boolean {
   const serviceKey =
     process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   const encryptionKey = process.env.INTEGRATION_ENCRYPTION_KEY;
@@ -298,7 +298,7 @@ export async function GET(request: Request) {
         connectionActions: {
           googleCalendarConnectReady: googleCalendarOAuthReady(),
           calendarSyncWorkerReady: calendarSyncWorkerReady(),
-          whatsappWebhookReady: whatsappWebhookReady(),
+          whatsappWebhookReady: whatsappWebhookReady(),\n          whatsappConnectReady: whatsappConnectReady(),
         },
         controlsAvailable: true,
         controlsMessage:
