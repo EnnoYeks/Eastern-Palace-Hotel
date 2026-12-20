@@ -71,8 +71,8 @@ export async function dispatchNotificationBatch(input: {
   now?: () => Date;
   random?: () => number;
 }): Promise<DispatchSummary> {
-  const channels = (["email", "whatsapp", "staff"] as const).filter(
-    (channel) => Boolean(input.adapters[channel]),
+  const channels = (["email", "whatsapp", "staff"] as const).filter((channel) =>
+    Boolean(input.adapters[channel]),
   );
   const summary: DispatchSummary = {
     claimed: 0,
