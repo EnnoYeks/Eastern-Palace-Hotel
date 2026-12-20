@@ -1,0 +1,103 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { hashGuestStatusToken } from "@/lib/reservations/request";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const statusRequestSchema = z.object({
+  token: z.string().min(32).max(128).regex(/^[A-Za-z0-9_-]+$/),
+});
+
+export async function POST(request: Request) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey =
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    return NextResponse.json(
+      { error: "Guest status is not available yet." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const parsed = statusRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Enter a valid status link." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const tokenHash = hashGuestStatusToken(parsed.data.token);
+  const url = new URL(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/reservations`);
+  url.searchParams.set(
+    "select",
+    "public_reference,status,check_in,check_out,guest_status_token_expires_at",
+  );
+  url.searchParams.set("guest_status_token_hash", `eq.${tokenHash}`);
+  url.searchParams.set(
+    "guest_status_token_expires_at",
+    `gt.${new Date().toISOString()}`,
+  );
+  url.searchParams.set("limit", "1");
+
+  try {
+    const response = await fetch(url, {
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
+
+    if (!response.ok) {
+      return NextResponse.json(
+        { error: "Guest status is temporarily unavailable." },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    const rows = (await response.json()) as Array<{
+      public_reference: string;
+      status: string;
+      check_in: string;
+      check_out: string;
+      guest_status_token_expires_at: string;
+    }>;
+    const reservation = rows[0];
+
+    if (!reservation) {
+      return NextResponse.json(
+        { error: "This status link is invalid or has expired." },
+        { status: 404, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    return NextResponse.json(
+      {
+        reference: reservation.public_reference,
+        status: reservation.status,
+        checkIn: reservation.check_in,
+        checkOut: reservation.check_out,
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Guest status is temporarily unavailable." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+}
