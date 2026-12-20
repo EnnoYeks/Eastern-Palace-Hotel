@@ -389,6 +389,13 @@ export function IntegrationsConsole() {
                           : "Calendar projection is paused. No events are being sent."}
                       </p>
                     ) : null}
+                    {integration.id === "whatsapp" ? (
+                      <p className="integration-sync-note" role="status">
+                        {data.connectionActions.whatsappWebhookReady
+                          ? "Inbound webhook is configured. Outbound messaging remains disabled until an approved sender, templates, consent policy and delivery adapter are verified."
+                          : "Inbound webhook is not configured. No WhatsApp messages are currently received or sent."}
+                      </p>
+                    ) : null}
                     <p className="integration-detail">
                       {integration.status === "connected"
                         ? "Verified account: " +
