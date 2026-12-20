@@ -636,9 +636,11 @@ export function StaffConsole() {
           <Link className="staff-side-link is-active" href="/admin" aria-current="page">
             <span aria-hidden="true">▤</span> Reservations
           </Link>
-          <Link className="staff-side-link" href="/admin/integrations">
-            <span aria-hidden="true">◈</span> Integrations
-          </Link>
+          {role === "owner" || role === "manager" ? (
+            <Link className="staff-side-link" href="/admin/integrations">
+              <span aria-hidden="true">◈</span> Integrations
+            </Link>
+          ) : null}
           <div className="staff-sidebar-note">
             <span className="staff-live-dot" aria-hidden="true" />
             <div>
