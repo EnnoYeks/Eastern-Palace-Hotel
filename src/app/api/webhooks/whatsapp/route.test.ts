@@ -55,6 +55,7 @@ function messagePayload() {
 
 describe("WhatsApp webhook route", () => {
   beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn());
     vi.stubEnv("WHATSAPP_WEBHOOK_ENABLED", "false");
     vi.stubEnv("WHATSAPP_APP_SECRET", APP_SECRET);
     vi.stubEnv("WHATSAPP_WEBHOOK_VERIFY_TOKEN", VERIFY_TOKEN);
