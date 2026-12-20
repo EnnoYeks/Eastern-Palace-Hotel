@@ -224,6 +224,15 @@ export async function GET(request: Request) {
         },
         integrations,
         auditEvents,
+        connectionActions: {
+          googleCalendarConnectReady: Boolean(
+            process.env.GOOGLE_CALENDAR_CLIENT_ID &&
+              process.env.GOOGLE_CALENDAR_CLIENT_SECRET &&
+              process.env.GOOGLE_CALENDAR_REDIRECT_URI &&
+              process.env.INTEGRATION_ENCRYPTION_KEY &&
+              process.env.NEXT_PUBLIC_SITE_URL,
+          ),
+        },
         controlsAvailable: false,
         controlsMessage:
           "Connection controls will appear after hotel management approves provider ownership, credentials, consent rules and operating costs.",
