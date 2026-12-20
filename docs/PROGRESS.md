@@ -97,3 +97,4 @@ The project remains a no-cost development prototype using synthetic data only. S
 - PR #36: gated Google Calendar OAuth connection — merged; full CI passed; no app credentials provisioned.
 - PR #37: disabled-by-default Google Calendar sync worker — merged; full CI passed; no scheduler or credentials.
 - Next: explicit owner/manager calendar sync controls on `feat/calendar-sync-management-controls`.
+The Integrations Hub now distinguishes provider connection readiness from worker readiness. Calendar sync enable is shown only when the verified account, encrypted token envelope and disabled-by-default worker configuration are all ready; the committed state is read back from the database.
