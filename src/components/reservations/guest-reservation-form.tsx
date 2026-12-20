@@ -90,8 +90,8 @@ export function GuestReservationForm({
   const [roomTypes, setRoomTypes] = useState<RoomType[]>([]);
   const [roomTypesState, setRoomTypesState] = useState<
     "loading" | "ready" | "unavailable"
-  >("loading");
-  const [minimumDate, setMinimumDate] = useState("");
+  >(privacyNoticeApproved ? "loading" : "unavailable");
+  const [minimumDate] = useState(localDateValue);
   const [turnstileReady, setTurnstileReady] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [securityError, setSecurityError] = useState("");
@@ -101,11 +101,7 @@ export function GuestReservationForm({
   const [success, setSuccess] = useState<RequestSuccess | null>(null);
 
   useEffect(() => {
-    setMinimumDate(localDateValue());
-    if (!privacyNoticeApproved) {
-      setRoomTypesState("unavailable");
-      return;
-    }
+    if (!privacyNoticeApproved) return;
     const controller = new AbortController();
 
     async function loadRoomTypes() {
@@ -145,12 +141,7 @@ export function GuestReservationForm({
     }
 
     const turnstile = window.turnstile;
-    if (!turnstile) {
-      setSecurityError(
-        "Security verification could not load. Refresh and try again.",
-      );
-      return;
-    }
+    if (!turnstile) return;
 
     widgetId.current = turnstile.render(turnstileContainer.current, {
       sitekey: turnstileSiteKey,
