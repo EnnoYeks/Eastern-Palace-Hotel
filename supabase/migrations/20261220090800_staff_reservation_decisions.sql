@@ -29,9 +29,13 @@ begin
   if p_property_id is null
     or p_reservation_id is null
     or p_actor_user_id is null
+    or p_decision is null
     or p_decision not in ('accept', 'decline', 'alternative')
+    or p_idempotency_hash is null
     or p_idempotency_hash !~ '^[a-f0-9]{64}$'
+    or p_request_hash is null
     or p_request_hash !~ '^[a-f0-9]{64}$'
+    or p_idempotency_expires_at is null
     or p_idempotency_expires_at <= now()
     or length(coalesce(p_note, '')) > 1000
     or (p_decision = 'accept' and p_room_id is null)
@@ -39,6 +43,7 @@ begin
     or (p_decision = 'alternative' and (
       p_alternative is null or jsonb_typeof(p_alternative) <> 'object'
     ))
+    or (p_decision <> 'alternative' and p_alternative is not null)
   then
     return jsonb_build_object('error', 'invalid_request');
   end if;
