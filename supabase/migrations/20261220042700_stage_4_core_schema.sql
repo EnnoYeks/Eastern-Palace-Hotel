@@ -1,6 +1,7 @@
 -- Stage 4 core property, staff, reservation and audit schema.
 -- Operational values remain unconfigured; no hotel data is seeded.
 create extension if not exists btree_gist with schema extensions;
+create extension if not exists pgtap with schema extensions;
 
 create table public.properties (
   id uuid primary key default gen_random_uuid(),
@@ -154,8 +155,8 @@ create table public.stay_allocations (
   stay_range daterange generated always as (daterange(check_in, check_out, '[)')) stored,
   hold_expires_at timestamptz,
   created_at timestamptz not null default now(),
-  check (check_out > check_in),
-  check (status not in ('held','confirmed') or room_id is not null),
+  constraint stay_allocations_valid_dates check (check_out > check_in),
+  constraint stay_allocations_active_room_required check (status not in ('held','confirmed') or room_id is not null),
   foreign key (property_id, reservation_id) references public.reservations(property_id, id) on delete restrict,
   foreign key (property_id, room_id) references public.rooms(property_id, id) on delete restrict
 );
