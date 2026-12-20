@@ -131,7 +131,12 @@ export function GuestReservationForm({
   }, []);
 
   useEffect(() => {
-    if (\n      !privacyNoticeApproved ||\n      !turnstileSiteKey ||\n      !turnstileReady ||\n      !turnstileContainer.current\n    ) {
+    if (
+      !privacyNoticeApproved ||
+      !turnstileSiteKey ||
+      !turnstileReady ||
+      !turnstileContainer.current
+    ) {
       return;
     }
 
