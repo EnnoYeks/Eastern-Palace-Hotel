@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(81);
+select plan(99);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -52,11 +52,11 @@ select ok(
 );
 
 select ok(
-  (select count(*) = 22
+  (select count(*) = 24
    from pg_class c
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
-  'RLS is enabled on all 20 public tables'
+  'RLS is enabled on all 24 public tables'
 );
 select ok(
   (select relrowsecurity
@@ -509,6 +509,129 @@ select is(
    where id = '00000000-0000-4000-8000-000000000013'),
   'queued',
   'disabled WhatsApp delivery remains queued and unleased'
+);
+
+select has_table('public', 'integration_connections', 'integration connection registry exists');
+select has_table('public', 'integration_audit_events', 'integration audit event table exists');
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.integration_connections'::regclass),
+  'integration connections enforce row-level security'
+);
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.integration_audit_events'::regclass),
+  'integration audit events enforce row-level security'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.integration_connections', 'select')
+  and not has_table_privilege('authenticated', 'public.integration_connections', 'insert')
+  and not has_table_privilege('authenticated', 'public.integration_connections', 'update'),
+  'browser-authenticated users cannot read or mutate integration connections'
+);
+select ok(
+  not has_table_privilege('anon', 'public.integration_audit_events', 'select')
+  and not has_table_privilege('authenticated', 'public.integration_audit_events', 'select')
+  and not has_table_privilege('authenticated', 'public.integration_audit_events', 'insert'),
+  'browser roles cannot read or append integration audit events'
+);
+select ok(
+  has_table_privilege('service_role', 'public.integration_connections', 'select')
+  and has_table_privilege('service_role', 'public.integration_connections', 'insert')
+  and has_table_privilege('service_role', 'public.integration_connections', 'update'),
+  'the server service role can manage integration connection metadata'
+);
+select ok(
+  has_table_privilege('service_role', 'public.integration_audit_events', 'select')
+  and has_table_privilege('service_role', 'public.integration_audit_events', 'insert'),
+  'the server service role can read and append integration audit events'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_connections'::regclass
+      and conname = 'integration_connections_property_id_provider_key_key'
+      and contype = 'u'
+  ),
+  'each property can have only one registry row per provider'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_connections'::regclass
+      and contype = 'c'
+      and position('last_verified_at' in lower(pg_get_constraintdef(oid))) > 0
+  ),
+  'a provider cannot be marked connected without a successful verification timestamp'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_connections'::regclass
+      and contype = 'c'
+      and position('last_error_code' in lower(pg_get_constraintdef(oid))) > 0
+  ),
+  'error connection states require a normalized safe error code'
+);
+select ok(
+  exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.integration_audit_events'::regclass
+      and tgname = 'integration_audit_events_append_only'
+      and not tgisinternal
+  ),
+  'integration audit events are protected by an append-only trigger'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_audit_events'::regclass
+      and contype = 'c'
+      and position('2048' in pg_get_constraintdef(oid)) > 0
+  ),
+  'integration audit metadata has a strict size bound'
+);
+select ok(
+  exists (
+    select 1 from pg_index
+    where indrelid = 'public.integration_audit_events'::regclass
+      and indexrelid = 'public.integration_audit_events_property_created_idx'::regclass
+  ),
+  'integration audit history is indexed by property and time'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_connections'::regclass
+      and contype = 'c'
+      and position('external_account_ref' in lower(pg_get_constraintdef(oid))) > 0
+  ),
+  'connected providers require an external account reference'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_connections'::regclass
+      and contype = 'c'
+      and position('provider_key' in lower(pg_get_constraintdef(oid))) > 0
+  ),
+  'integration registry accepts only supported provider keys'
+);
+select ok(
+  not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name in ('integration_connections', 'integration_audit_events')
+      and column_name in ('access_token', 'refresh_token', 'client_secret', 'credential')
+  ),
+  'integration registry and audit tables do not store provider secrets'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_audit_events'::regclass
+      and contype = 'c'
+      and position('safe_error_code' in lower(pg_get_constraintdef(oid))) > 0
+  ),
+  'integration audit errors are constrained to safe normalized codes'
 );
 
 select * from finish();
