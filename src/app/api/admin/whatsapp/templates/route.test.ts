@@ -15,14 +15,19 @@ const owner = {
 function request(body?: unknown) {
   return new Request("https://hotel.example/api/admin/whatsapp/templates", {
     method: "POST",
-    headers: { origin: "https://hotel.example", "content-type": "application/json" },
-    body: JSON.stringify(body ?? {
-      templateName: "reservation_confirmed",
-      languageCode: "en_US",
-      category: "utility",
-      purpose: "Tell a guest that staff confirmed a reservation.",
-      parameterCount: 2,
-    }),
+    headers: {
+      origin: "https://hotel.example",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify(
+      body ?? {
+        templateName: "reservation_confirmed",
+        languageCode: "en_US",
+        category: "utility",
+        purpose: "Tell a guest that staff confirmed a reservation.",
+        parameterCount: 2,
+      },
+    ),
   });
 }
 
@@ -35,18 +40,35 @@ describe("WhatsApp template registry", () => {
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
     vi.stubGlobal("fetch", vi.fn());
   });
-  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
 
   it("lists only the authenticated property's templates and never caches", async () => {
-    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify([
-      { template_name: "reservation_confirmed", status: "pending_review" },
-    ]), { status: 200 }));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify([
+            {
+              template_name: "reservation_confirmed",
+              status: "pending_review",
+            },
+          ]),
+          { status: 200 },
+        ),
+      );
     vi.stubGlobal("fetch", fetcher);
-    const response = await GET(new Request("https://hotel.example/api/admin/whatsapp/templates"));
+    const response = await GET(
+      new Request("https://hotel.example/api/admin/whatsapp/templates"),
+    );
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
-    expect(String(fetcher.mock.calls[0][0])).toContain("property_id=eq." + owner.propertyId);
+    expect(String(fetcher.mock.calls[0][0])).toContain(
+      "property_id=eq." + owner.propertyId,
+    );
     expect(payload.templates[0].status).toBe("pending_review");
   });
 
@@ -61,26 +83,46 @@ describe("WhatsApp template registry", () => {
     requireStaff.mockResolvedValue({ staff: { ...owner, role: "reception" } });
     const response = await POST(request());
     expect(response.status).toBe(403);
-    expect(requireStaff).toHaveBeenCalledWith(expect.any(Request), { maxMfaAgeSeconds: 300 });
+    expect(requireStaff).toHaveBeenCalledWith(expect.any(Request), {
+      maxMfaAgeSeconds: 300,
+    });
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("rejects invalid template definitions", async () => {
-    const response = await POST(request({ templateName: "Bad Name", languageCode: "en_US", category: "utility", purpose: "Hello", parameterCount: 1 }));
+    const response = await POST(
+      request({
+        templateName: "Bad Name",
+        languageCode: "en_US",
+        category: "utility",
+        purpose: "Hello",
+        parameterCount: 1,
+      }),
+    );
     expect(response.status).toBe(400);
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("registers metadata through the service-only RPC and does not mark it approved", async () => {
-    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
-      status: "saved",
-      template: { template_name: "reservation_confirmed", status: "pending_review" },
-    }), { status: 200 }));
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          status: "saved",
+          template: {
+            template_name: "reservation_confirmed",
+            status: "pending_review",
+          },
+        }),
+        { status: 200 },
+      ),
+    );
     vi.stubGlobal("fetch", fetcher);
     const response = await POST(request());
     const payload = await response.json();
     expect(response.status).toBe(200);
-    expect(String(fetcher.mock.calls[0][0])).toContain("register_whatsapp_template");
+    expect(String(fetcher.mock.calls[0][0])).toContain(
+      "register_whatsapp_template",
+    );
     expect(JSON.parse(String(fetcher.mock.calls[0][1].body))).toMatchObject({
       p_property_id: owner.propertyId,
       p_actor_user_id: owner.userId,

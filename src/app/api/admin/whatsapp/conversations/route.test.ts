@@ -11,7 +11,9 @@ const staff = {
 };
 
 function request(query = "") {
-  return new Request("https://hotel.example/api/admin/whatsapp/conversations" + query);
+  return new Request(
+    "https://hotel.example/api/admin/whatsapp/conversations" + query,
+  );
 }
 
 describe("GET /api/admin/whatsapp/conversations", () => {
@@ -29,7 +31,9 @@ describe("GET /api/admin/whatsapp/conversations", () => {
   });
 
   it("returns the authentication response without querying data", async () => {
-    const response = new Response(JSON.stringify({ error: "Sign in" }), { status: 401 });
+    const response = new Response(JSON.stringify({ error: "Sign in" }), {
+      status: 401,
+    });
     requireStaff.mockResolvedValue({ response });
     const result = await GET(request());
     expect(result).toBe(response);
@@ -37,9 +41,20 @@ describe("GET /api/admin/whatsapp/conversations", () => {
   });
 
   it("lists only conversations belonging to the authenticated property", async () => {
-    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify([
-      { id: "b6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2", wa_id: "256700000000", profile_name: "Guest" },
-    ]), { status: 200 }));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify([
+            {
+              id: "b6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
+              wa_id: "256700000000",
+              profile_name: "Guest",
+            },
+          ]),
+          { status: 200 },
+        ),
+      );
     vi.stubGlobal("fetch", fetcher);
     const response = await GET(request("?limit=999&offset=-2"));
     const payload = await response.json();
@@ -47,7 +62,9 @@ describe("GET /api/admin/whatsapp/conversations", () => {
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(payload.limit).toBe(100);
     expect(payload.offset).toBe(0);
-    expect(String(fetcher.mock.calls[0][0])).toContain("property_id=eq." + staff.propertyId);
+    expect(String(fetcher.mock.calls[0][0])).toContain(
+      "property_id=eq." + staff.propertyId,
+    );
   });
 
   it("rejects malformed conversation identifiers", async () => {
@@ -58,20 +75,45 @@ describe("GET /api/admin/whatsapp/conversations", () => {
 
   it("loads a property-scoped thread and its messages", async () => {
     const conversationId = "b6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2";
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify([
-        { id: conversationId, wa_id: "256700000000", profile_name: "Guest" },
-      ]), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify([
-        { id: "c6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2", body: "Hello", direction: "inbound" },
-      ]), { status: 200 }));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: conversationId,
+              wa_id: "256700000000",
+              profile_name: "Guest",
+            },
+          ]),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: "c6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
+              body: "Hello",
+              direction: "inbound",
+            },
+          ]),
+          { status: 200 },
+        ),
+      );
     vi.stubGlobal("fetch", fetcher);
     const response = await GET(request("?conversationId=" + conversationId));
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(payload.messages).toHaveLength(1);
-    expect(String(fetcher.mock.calls[0][0])).toContain("property_id=eq." + staff.propertyId);
-    expect(String(fetcher.mock.calls[1][0])).toContain("conversation_id=eq." + conversationId);
-    expect(String(fetcher.mock.calls[1][0])).toContain("property_id=eq." + staff.propertyId);
+    expect(String(fetcher.mock.calls[0][0])).toContain(
+      "property_id=eq." + staff.propertyId,
+    );
+    expect(String(fetcher.mock.calls[1][0])).toContain(
+      "conversation_id=eq." + conversationId,
+    );
+    expect(String(fetcher.mock.calls[1][0])).toContain(
+      "property_id=eq." + staff.propertyId,
+    );
   });
 });
