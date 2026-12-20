@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(198);
+select plan(200);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1240,6 +1240,10 @@ select ok(position('staff_roles' in lower(pg_get_functiondef('public.sync_whatsa
 select has_table('public', 'whatsapp_delivery_controls', 'WhatsApp outbound delivery control table exists');
 select ok((select relrowsecurity from pg_class where oid = 'public.whatsapp_delivery_controls'::regclass), 'WhatsApp outbound controls enforce RLS');
 select ok(to_regprocedure('public.manage_whatsapp_outbound_delivery(uuid,uuid,text)') is not null and not has_function_privilege('anon', 'public.manage_whatsapp_outbound_delivery(uuid,uuid,text)', 'EXECUTE') and not has_function_privilege('authenticated', 'public.manage_whatsapp_outbound_delivery(uuid,uuid,text)', 'EXECUTE') and has_function_privilege('service_role', 'public.manage_whatsapp_outbound_delivery(uuid,uuid,text)', 'EXECUTE'), 'only service role can change WhatsApp outbound controls');
+
+
+select has_column('public', 'whatsapp_webhook_receipts', 'delivery_status', 'WhatsApp webhook receipts retain provider delivery state');
+select ok(position('notification_deliveries' in lower(pg_get_functiondef('public.reconcile_whatsapp_message_status(uuid,text,text,text,timestamptz)'::regprocedure))) > 0 and position('whatsapp_webhook_receipts' in lower(pg_get_functiondef('public.reconcile_whatsapp_message_status(uuid,text,text,text,timestamptz)'::regprocedure))) > 0, 'Meta status receipts reconcile notification outbox deliveries and are retained for race safety');
 
 select * from finish();
 rollback;
