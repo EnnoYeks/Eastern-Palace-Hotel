@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(43);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -12,6 +12,25 @@ select has_column('public', 'stay_allocations', 'stay_range', 'stay range is gen
 select has_column('public', 'reservations', 'requested_room_type_id', 'reservation stores the requested room category');
 select has_column('public', 'reservations', 'guest_status_token_hash', 'only a guest status token hash is stored');
 select has_table('public', 'guest_request_rate_limits', 'guest request rate limit table exists');
+select has_table('public', 'guest_status_rate_limits', 'guest status rate limit table exists');
+select ok(
+  (select relrowsecurity
+   from pg_class
+   where oid = 'public.guest_status_rate_limits'::regclass),
+  'guest status rate limits enforce row-level security'
+);
+select ok(
+  not has_function_privilege(
+    'anon', 'public.consume_guest_status_rate_limit(uuid,text)', 'EXECUTE'
+  ),
+  'anonymous users cannot execute the guest status rate limit function'
+);
+select ok(
+  has_function_privilege(
+    'service_role', 'public.consume_guest_status_rate_limit(uuid,text)', 'EXECUTE'
+  ),
+  'only the server service role can execute the guest status rate limit function'
+);
 select has_column('public', 'idempotency_keys', 'request_hash', 'idempotency keys bind to request payload hashes');
 select col_not_null('public', 'reservations', 'quote_snapshot', 'quote snapshot is required');
 select ok(
@@ -33,11 +52,11 @@ select ok(
 );
 
 select ok(
-  (select count(*) = 19
+  (select count(*) = 20
    from pg_class c
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
-  'RLS is enabled on all 19 core tables'
+  'RLS is enabled on all 20 public tables'
 );
 select ok(
   (select relrowsecurity
@@ -63,6 +82,25 @@ select ok(
 );
 insert into public.properties (id, name)
 values ('00000000-0000-4000-8000-000000000001', 'DEV_PLACEHOLDER test property');
+select ok(
+  public.consume_guest_status_rate_limit(
+    '00000000-0000-4000-8000-000000000001', repeat('e', 64)
+  ),
+  'the first guest status lookup is allowed'
+);
+select ok(
+  (select bool_and(public.consume_guest_status_rate_limit(
+    '00000000-0000-4000-8000-000000000001', repeat('e', 64)
+  )) from generate_series(1, 19)),
+  'the first 20 guest status lookups are allowed within the window'
+);
+select ok(
+  not public.consume_guest_status_rate_limit(
+    '00000000-0000-4000-8000-000000000001', repeat('e', 64)
+  ),
+  'the 21st guest status lookup is rate limited'
+);
+
 insert into public.room_types (id, property_id, name, max_guests, active)
 values (
   '00000000-0000-4000-8000-000000000002',

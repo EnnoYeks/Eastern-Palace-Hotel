@@ -13,33 +13,50 @@ export default function PrivacyPage() {
   return (
     <PublicPage
       eyebrow="Privacy information"
-      title="Privacy information is being prepared."
-      description="A final guest privacy notice requires review and approval by the hotel before any personal-data collection is enabled."
+      title="Your information deserves a clear explanation."
+      description="The hotel has not yet approved its final guest privacy notice. For that reason, online accommodation requests remain disabled."
     >
-      <PlaceholderPanel
-        label="Current preview"
-        title="No guest enquiry or booking forms are active."
-      >
-        This development preview does not offer active guest enquiry, dining,
-        event or accommodation request forms. Do not submit personal or payment
-        information through this website.
-      </PlaceholderPanel>
-      <PlaceholderPanel
-        label="Before launch"
-        title="A complete notice will be published."
-      >
-        Before any guest information is collected, the hotel must approve the
-        purposes and legal basis for processing, the data collected, recipients,
-        retention periods, security arrangements and how people can exercise
-        their rights.
-      </PlaceholderPanel>
-      <PlaceholderPanel
-        label="Questions"
-        title="Contact details are pending verification."
-      >
-        The official privacy contact and data-controller details will be
-        published after they are confirmed by hotel management.
-      </PlaceholderPanel>
+      <div className="space-y-6">
+        <PlaceholderPanel
+          label="Current status"
+          title="Guest data collection is not enabled."
+        >
+          The accommodation request form stays disabled until hotel management
+          approves the privacy notice and explicitly enables the request
+          service. Do not submit personal, payment or identity-document
+          information through this development preview.
+        </PlaceholderPanel>
+        <PlaceholderPanel
+          label="Information the request form is designed to ask for"
+          title="Only details needed to respond to a stay request."
+        >
+          If the hotel approves and activates the service, the form will ask for
+          a guest name, requested dates, room category, adult and child guest
+          counts, and at least one contact method (email or phone). A short
+          optional message may also be provided. The form does not request
+          payment-card details or identity-document numbers.
+        </PlaceholderPanel>
+        <PlaceholderPanel
+          label="Security and service providers"
+          title="Abuse prevention is part of the request flow."
+        >
+          The planned request flow uses Cloudflare Turnstile for anti-abuse
+          verification. The application stores keyed IP fingerprints for request
+          and private status-link rate limiting rather than raw IP addresses in
+          those rate-limit tables. Hosting and security providers may process
+          connection data under their own terms.
+        </PlaceholderPanel>
+        <PlaceholderPanel
+          label="Details still awaiting approval"
+          title="The final notice must answer the important questions."
+        >
+          The hotel must confirm the data controller and privacy contact,
+          purposes and legal basis, recipients and processors, retention and
+          deletion periods, security arrangements, and how guests can exercise
+          their rights. These details are not being guessed or presented as
+          approved policy.
+        </PlaceholderPanel>
+      </div>
     </PublicPage>
   );
 }

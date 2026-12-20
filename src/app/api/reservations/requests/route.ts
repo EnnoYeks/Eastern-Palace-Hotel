@@ -73,6 +73,8 @@ export async function POST(request: Request) {
   const propertyId = process.env.RESERVATION_PROPERTY_ID;
   const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
   const requestSecret = process.env.GUEST_REQUEST_SECRET;
+  const privacyNoticeApproved =
+    process.env.GUEST_PRIVACY_NOTICE_APPROVED === "true";
 
   if (
     !supabaseUrl ||
@@ -81,7 +83,8 @@ export async function POST(request: Request) {
     !propertyId ||
     !turnstileSecret ||
     !requestSecret ||
-    requestSecret.length < 32
+    requestSecret.length < 32 ||
+    !privacyNoticeApproved
   ) {
     return jsonError("Reservation requests are not configured yet.", 503);
   }

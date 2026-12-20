@@ -37,9 +37,9 @@ export function PublicPage({
             tone="warning"
             className="mb-10 max-w-none"
           >
-            This page is a development preview. Hotel details will be published
-            only after management verification. This website is not accepting
-            bookings or service reservations.
+            This is a development preview. Only features explicitly shown as
+            available can be used. An accommodation request is not a booking
+            until hotel staff confirm it.
           </StatusNotice>
           {children}
         </div>
@@ -68,7 +68,7 @@ export function PublicFooter() {
             Privacy
           </Link>
           <Link className="hover:text-white" href="/status">
-            Website status
+            Guest request status
           </Link>
         </nav>
       </div>

@@ -44,7 +44,7 @@ const publicRoutes = [
   { path: "/gallery", title: "Gallery" },
   { path: "/contact", title: "Contact" },
   { path: "/privacy", title: "Privacy" },
-  { path: "/status", title: "Website status" },
+  { path: "/status", title: "Guest request status" },
 ];
 
 for (const route of publicRoutes) {
@@ -87,4 +87,45 @@ test("public pages expose a keyboard skip link and keyboard-operable mobile menu
   await page.keyboard.press("Enter");
   await expect(menu).toHaveAttribute("open", "");
   await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
+});
+
+
+test("accommodation request form stays safely unavailable until approved setup exists", async ({ page }) => {
+  await page.goto("/accommodation");
+
+  await expect(
+    page.getByRole("heading", { name: "Tell us about your stay." }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Guest privacy approval is pending"),
+  ).toBeVisible();
+  await expect(
+    page.locator('script[src*="challenges.cloudflare.com"]'),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /Send accommodation request/ }),
+  ).toBeDisabled();
+  await expect(
+    page.getByText(/must approve its guest privacy notice before this form can collect personal information/),
+  ).toBeVisible();
+});
+
+test("private guest status link exchanges its fragment token and removes it from the address bar", async ({ page }) => {
+  await page.route("**/api/reservations/status", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        reference: "EPH-0123456789ABCDEFG",
+        status: "pending",
+        checkIn: "2027-02-10",
+        checkOut: "2027-02-12",
+      }),
+    });
+  });
+
+  await page.goto("/status#token=abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG");
+  await expect(page.getByRole("heading", { name: "Under review" })).toBeVisible();
+  await expect(page.getByText("EPH-0123456789ABCDEFG")).toBeVisible();
+  await expect(page).toHaveURL(/\/status$/);
 });
