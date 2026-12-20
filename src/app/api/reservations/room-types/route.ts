@@ -57,6 +57,8 @@ export async function GET() {
         (row) =>
           typeof row.id === "string" &&
           typeof row.name === "string" &&
+          !row.name.toUpperCase().includes("DEV_PLACEHOLDER") &&
+          !(row.description ?? "").toUpperCase().includes("DEV_PLACEHOLDER") &&
           Number.isInteger(row.max_guests) &&
           row.max_guests >= 1 &&
           row.max_guests <= 30,
