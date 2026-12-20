@@ -92,6 +92,7 @@ export async function POST(request: Request) {
     if (!response.ok) return reply({ error: "Template registration could not be saved." }, 503);
     const result = await response.json() as { status?: string; error?: string; template?: unknown };
     if (result.error === "forbidden") return reply({ error: "Template registration is not permitted." }, 403);
+    if (result.error === "template_locked") return reply({ error: "This template is already reviewed and cannot be edited here." }, 409);
     if (result.error || result.status !== "saved" || !result.template) {
       return reply({ error: "Template registration could not be saved." }, 400);
     }

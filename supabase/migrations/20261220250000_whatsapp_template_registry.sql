@@ -84,7 +84,12 @@ begin
         purpose = excluded.purpose,
         parameter_count = excluded.parameter_count,
         updated_at = now()
+    where public.whatsapp_templates.status = 'pending_review'
   returning * into v_template;
+
+  if not found then
+    return jsonb_build_object('error', 'template_locked');
+  end if;
 
   insert into public.integration_audit_events (
     property_id, actor_user_id, provider_key, action, outcome, metadata

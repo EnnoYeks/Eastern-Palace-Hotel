@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(188);
+select plan(189);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1224,6 +1224,7 @@ select ok(has_table_privilege('service_role', 'public.whatsapp_templates', 'SELE
 select ok(to_regprocedure('public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)') is not null, 'WhatsApp template registration RPC exists');
 select ok(not has_function_privilege('anon', 'public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)', 'EXECUTE') and not has_function_privilege('authenticated', 'public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)', 'EXECUTE') and has_function_privilege('service_role', 'public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)', 'EXECUTE'), 'only the server service role can register WhatsApp templates');
 select ok(position('pending_review' in lower(pg_get_functiondef('public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)'::regprocedure))) > 0 and position('staff_roles' in lower(pg_get_functiondef('public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)'::regprocedure))) > 0, 'template registration is staff-authorized and never grants approval');
+select ok(position('template_locked' in lower(pg_get_functiondef('public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)'::regprocedure))) > 0 and position('status = ''pending_review''' in lower(pg_get_functiondef('public.register_whatsapp_template(uuid,uuid,text,text,text,text,smallint)'::regprocedure))) > 0, 'reviewed templates cannot be silently edited through draft registration');
 
 select * from finish();
 rollback;
