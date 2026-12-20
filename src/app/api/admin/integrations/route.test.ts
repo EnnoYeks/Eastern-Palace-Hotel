@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextResponse } from "next/server";
 import { GET } from "./route";
 
@@ -8,9 +8,46 @@ const { requireStaff } = vi.hoisted(() => ({
 
 vi.mock("@/lib/staff/auth", () => ({ requireStaff }));
 
+const owner = {
+  userId: "d6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
+  propertyId: "d6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
+  role: "owner" as const,
+};
+
+function mockRegistryFetch(
+  registry: unknown[] = [],
+  audit: unknown[] = [],
+  status = 200,
+) {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify(registry), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      }),
+    )
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify(audit), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+  vi.stubGlobal("fetch", fetcher);
+  return fetcher;
+}
+
 describe("GET /api/admin/integrations", () => {
   beforeEach(() => {
     requireStaff.mockReset();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "sb_secret_test_key");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("returns the verified authentication response when staff access fails", async () => {
@@ -25,15 +62,12 @@ describe("GET /api/admin/integrations", () => {
     );
 
     expect(result).toBe(response);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("restricts integration visibility to owners and managers", async () => {
     requireStaff.mockResolvedValue({
-      staff: {
-        userId: "d6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
-        propertyId: "d6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
-        role: "reception",
-      },
+      staff: { ...owner, role: "reception" },
     });
 
     const response = await GET(
@@ -44,16 +78,12 @@ describe("GET /api/admin/integrations", () => {
     await expect(response.json()).resolves.toMatchObject({
       error: "Only hotel owners and managers can view integrations.",
     });
+    expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("reports planned providers as disconnected and dispatch as disabled", async () => {
-    requireStaff.mockResolvedValue({
-      staff: {
-        userId: "d6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
-        propertyId: "d6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
-        role: "owner",
-      },
-    });
+  it("returns safe disconnected defaults when the registry has no rows", async () => {
+    requireStaff.mockResolvedValue({ staff: owner });
+    const fetcher = mockRegistryFetch();
 
     const response = await GET(
       new Request("https://hotel.example/api/admin/integrations"),
@@ -68,21 +98,86 @@ describe("GET /api/admin/integrations", () => {
         (item: { status: string }) => item.status === "not_connected",
       ),
     ).toBe(true);
+    expect(payload.auditEvents).toEqual([]);
     expect(payload.notificationEngine).toMatchObject({
       adapterCount: 0,
       dispatchEnabled: false,
     });
     expect(payload.controlsAvailable).toBe(false);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(String(fetcher.mock.calls[0][0])).toContain(
+      "property_id=eq." + owner.propertyId,
+    );
+  });
+
+  it("reflects verified registry state and safe audit events without exposing secrets", async () => {
+    requireStaff.mockResolvedValue({ staff: owner });
+    mockRegistryFetch(
+      [
+        {
+          provider_key: "google_calendar",
+          status: "connected",
+          account_label: "Hotel operations calendar",
+          last_verified_at: "2026-12-20T10:00:00.000Z",
+          last_error_code: null,
+        },
+      ],
+      [
+        {
+          id: "9a7d6d70-2a32-4e1a-94ac-9d2f47a0a6e1",
+          provider_key: "google_calendar",
+          action: "connection_verified",
+          outcome: "success",
+          safe_error_code: null,
+          created_at: "2026-12-20T10:00:00.000Z",
+        },
+      ],
+    );
+
+    const response = await GET(
+      new Request("https://hotel.example/api/admin/integrations"),
+    );
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.integrations).toContainEqual(
+      expect.objectContaining({
+        id: "google_calendar",
+        status: "connected",
+        accountLabel: "Hotel operations calendar",
+      }),
+    );
+    expect(payload.auditEvents).toContainEqual(
+      expect.objectContaining({
+        provider: "google_calendar",
+        action: "connection_verified",
+        outcome: "success",
+      }),
+    );
+    expect(JSON.stringify(payload)).not.toMatch(
+      /access_token|refresh_token|client_secret|guest@example/i,
+    );
+  });
+
+  it("fails closed when the registry cannot be read", async () => {
+    requireStaff.mockResolvedValue({ staff: owner });
+    mockRegistryFetch([], [], 503);
+
+    const response = await GET(
+      new Request("https://hotel.example/api/admin/integrations"),
+    );
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({
+      error: "Integration status is temporarily unavailable.",
+    });
   });
 
   it("allows managers with verified staff access", async () => {
     requireStaff.mockResolvedValue({
-      staff: {
-        userId: "d6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
-        propertyId: "d6b7e4e8-9a6f-4b14-ae18-6c9a9d7f10b2",
-        role: "manager",
-      },
+      staff: { ...owner, role: "manager" },
     });
+    mockRegistryFetch();
 
     const response = await GET(
       new Request("https://hotel.example/api/admin/integrations"),
