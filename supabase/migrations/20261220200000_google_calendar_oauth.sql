@@ -35,7 +35,7 @@ begin
     or p_iv_base64 !~ '^[A-Za-z0-9+/]{16}$'
     or p_auth_tag_base64 is null
     or p_auth_tag_base64 !~ '^[A-Za-z0-9+/]{22}==$'
-    or p_key_version <> 1
+    or p_key_version is distinct from 1
   then
     return jsonb_build_object('error', 'invalid_connection');
   end if;
