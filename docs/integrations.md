@@ -61,7 +61,7 @@ Each provider remains independently disabled until management approval, hotel-ow
 - A provider cannot be marked `connected` without an actor, connection timestamp, successful verification timestamp and external account reference.
 - `integration_audit_events` is append-only, property-scoped and size-bounded. It records safe action/outcome metadata, not tokens or message content.
 - Both tables have RLS enabled and no browser-role grants or policies. Only the server service role can access them, after application authorization.
-- The encrypted secret-vault foundation is now implemented in PR #33. No OAuth callback, provider handshake or live provider is implemented. The encryption key remains unprovisioned, and no provider credentials are stored.
+- The encrypted secret-vault foundation is implemented in PR #33. The projection queue is implemented in PR #34. No OAuth callback, provider handshake, calendar adapter or live provider is implemented. The encryption key remains unprovisioned, and no provider credentials are stored.
 
 ## Live management view
 
@@ -92,4 +92,7 @@ The Integrations Hub reads the property-scoped connection registry and the lates
 - Work is claimable only when the Google Calendar registry row is verified `connected` and `sync_enabled = true`. No connection is currently active, so no work can be claimed.
 - The generated event is an all-day private event titled “Reserved stay”, using check-in and checkout-exclusive dates and the property's timezone. It excludes guest names, contact details, reservation references and room identifiers.
 - A stable provider event ID is derived from the reservation UUID for idempotent provider upserts.
-- No Google OAuth flow, calendar adapter, scheduler, webhook, provider credentials or external calendar call is active. The hotel database remains the sole reservation and inventory authority.
+- PR #34 implements the database projection queue and privacy-minimised payload only. No Google OAuth flow, calendar API adapter, scheduler, webhook, provider credentials or external calendar call is active.
+- The next implementation stage is a secure OAuth connection lifecycle with state/PKCE validation, minimum read/write calendar scope, encrypted token storage, token refresh/revocation and recent-MFA owner/manager authorization. It must remain disabled until management approves a hotel-owned Google account and configures credentials.
+- A later worker will claim queue items only for a verified connected integration with `sync_enabled = true`, upsert the stable event ID, and complete with the lease token. It must handle token expiry, revoked consent, rate limits, provider outages and reconciliation without affecting reservations.
+- The hotel database remains the sole reservation and inventory authority.
