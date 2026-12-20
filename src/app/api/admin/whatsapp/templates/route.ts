@@ -62,7 +62,7 @@ export async function GET(request: Request) {
     const templates: unknown = await response.json();
     if (!Array.isArray(templates))
       return reply({ error: "Template registry response was invalid." }, 503);
-    return reply({ templates });
+    return reply({ templates, role: auth.staff.role });
   } catch {
     return reply(
       { error: "Template registry is temporarily unavailable." },

@@ -20,6 +20,13 @@ export default function IntegrationsPage() {
         <Link className="ui-button ui-button-secondary" href="/admin/whatsapp">
           Open WhatsApp inbox
         </Link>
+        <Link
+          className="ui-button ui-button-secondary"
+          href="/admin/whatsapp/templates"
+          style={{ marginLeft: "0.75rem" }}
+        >
+          Manage message templates
+        </Link>
       </div>
       <IntegrationsConsole />
     </>

@@ -52,6 +52,7 @@ function statusLabel(status: Template["status"]) {
 
 export function WhatsAppTemplates() {
   const [templates, setTemplates] = useState<Template[]>([]);
+  const [role, setRole] = useState<"owner" | "manager" | "reception" | "staff">("staff");
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -62,10 +63,11 @@ export function WhatsAppTemplates() {
     setLoading(true);
     setError("");
     try {
-      const result = await requestJson<{ templates: Template[] }>(
+      const result = await requestJson<{ templates: Template[]; role?: "owner" | "manager" | "reception" | "staff" }>(
         "/api/admin/whatsapp/templates",
       );
       setTemplates(result.templates);
+      setRole(result.role || "staff");
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not load templates.",
@@ -153,6 +155,7 @@ export function WhatsAppTemplates() {
         </section>
 
         <div className="wa-template-layout">
+          {role === "owner" || role === "manager" ? (
           <section className="ui-surface wa-template-form">
             <div className="wa-section-heading">
               <div>
@@ -273,6 +276,12 @@ export function WhatsAppTemplates() {
               </p>
             ) : null}
           </section>
+          ) : (
+            <section className="ui-surface wa-template-form" aria-label="Template registration permissions">
+              <strong>Template registration is restricted</strong>
+              <p className="wa-muted">Only hotel owners and managers can register template records. You can still review the property template inventory.</p>
+            </section>
+          )}
 
           <section
             className="ui-surface wa-template-list"
