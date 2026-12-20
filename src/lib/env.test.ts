@@ -55,7 +55,15 @@ describe("server environment", () => {
     ).toBe("s".repeat(32));
   });
 
-  it("keeps WhatsApp webhook processing disabled until explicitly enabled", () => {\n    expect(getServerEnv({ NODE_ENV: "test" }).WHATSAPP_WEBHOOK_ENABLED).toBe("false");\n    expect(() => getServerEnv({ NODE_ENV: "test", WHATSAPP_WEBHOOK_ENABLED: "yes" })).toThrow();\n    expect(() => getServerEnv({ NODE_ENV: "test", WHATSAPP_APP_SECRET: "short" })).toThrow();\n    expect(() => getServerEnv({ NODE_ENV: "test", WHATSAPP_API_VERSION: "latest" })).toThrow();\n    expect(getServerEnv({ NODE_ENV: "test", WHATSAPP_API_VERSION: "v27.0" }).WHATSAPP_API_VERSION).toBe("v27.0");\n  });\n\n  it("rejects malformed configured URLs", () => {
+  it("keeps WhatsApp webhook processing disabled until explicitly enabled", () => {
+    expect(getServerEnv({ NODE_ENV: "test" }).WHATSAPP_WEBHOOK_ENABLED).toBe("false");
+    expect(() => getServerEnv({ NODE_ENV: "test", WHATSAPP_WEBHOOK_ENABLED: "yes" })).toThrow();
+    expect(() => getServerEnv({ NODE_ENV: "test", WHATSAPP_APP_SECRET: "short" })).toThrow();
+    expect(() => getServerEnv({ NODE_ENV: "test", WHATSAPP_API_VERSION: "latest" })).toThrow();
+    expect(getServerEnv({ NODE_ENV: "test", WHATSAPP_API_VERSION: "v27.0" }).WHATSAPP_API_VERSION).toBe("v27.0");
+  });
+
+  it("rejects malformed configured URLs", () => {
     expect(() =>
       getServerEnv({ NODE_ENV: "test", NEXT_PUBLIC_SITE_URL: "not-a-url" }),
     ).toThrow();
