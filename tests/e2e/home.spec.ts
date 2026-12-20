@@ -100,6 +100,12 @@ test("accommodation request form stays safely unavailable until approved setup e
     page.getByText("Online requests are not open yet"),
   ).toBeVisible();
   await expect(
+    page.getByText("Guest privacy approval is pending"),
+  ).toBeVisible();
+  await expect(
+    page.locator('script[src*="challenges.cloudflare.com"]'),
+  ).toHaveCount(0);
+  await expect(
     page.getByRole("button", { name: /Send accommodation request/ }),
   ).toBeDisabled();
   await expect(
