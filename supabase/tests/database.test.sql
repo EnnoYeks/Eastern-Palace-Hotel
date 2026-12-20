@@ -426,9 +426,12 @@ select ok(
 );
 
 select ok(
-  position('lock_token is null' in lower(pg_get_constraintdef(
-    'public.notification_deliveries_check'::regclass
-  ))) > 0,
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.notification_deliveries'::regclass
+      and contype = 'c'
+      and position('lock_token is null' in lower(pg_get_constraintdef(oid))) > 0
+  ),
   'delivery lease columns cannot remain partially populated'
 );
 
