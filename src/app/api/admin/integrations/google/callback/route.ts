@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { encryptIntegrationSecrets } from "@/lib/integrations/secret-vault";
-import { hasSameOrigin, requireStaff } from "@/lib/staff/auth";
+import { requireStaff } from "@/lib/staff/auth";
 import { readCookie } from "@/lib/staff/session";
 
 export const runtime = "nodejs";
@@ -173,6 +173,29 @@ export async function GET(request: Request) {
       userInfo.email_verified !== true
     ) {
       return redirectToIntegrations("account_verification_failed");
+    }
+
+    const calendarResponse = await fetch(
+      "https://www.googleapis.com/calendar/v3/users/me/calendarList/primary",
+      {
+        headers: { Authorization: "Bearer " + tokens.access_token },
+        cache: "no-store",
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+    if (!calendarResponse.ok) {
+      return redirectToIntegrations("calendar_access_failed");
+    }
+    const calendar = (await calendarResponse.json()) as {
+      id?: unknown;
+      accessRole?: unknown;
+    };
+    if (
+      typeof calendar.id !== "string" ||
+      calendar.id.length > 255 ||
+      (calendar.accessRole !== "owner" && calendar.accessRole !== "writer")
+    ) {
+      return redirectToIntegrations("calendar_access_failed");
     }
 
     const encrypted = encryptIntegrationSecrets(
