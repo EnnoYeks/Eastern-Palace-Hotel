@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 
 type Role = "owner" | "manager" | "reception";
 type Step = "checking" | "sign-in" | "mfa" | "enroll" | "inbox";
@@ -127,7 +128,7 @@ export function StaffConsole() {
     }
   }, []);
 
-  const loadInbox = useCallback(async (nextStatus: Status = status) => {
+  const loadInbox = useCallback(async (nextStatus: Status = "pending") => {
     setBusy(true);
     setError("");
     try {
@@ -150,7 +151,7 @@ export function StaffConsole() {
     } finally {
       setBusy(false);
     }
-  }, [status]);
+  }, []);
 
   const checkSession = useCallback(async () => {
     try {
@@ -181,7 +182,7 @@ export function StaffConsole() {
     void checkSession();
   }, [checkSession]);
 
-  async function signIn(event: React.FormEvent<HTMLFormElement>) {
+  async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
@@ -205,7 +206,7 @@ export function StaffConsole() {
     }
   }
 
-  async function verifyCode(event: React.FormEvent<HTMLFormElement>) {
+  async function verifyCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
@@ -227,22 +228,15 @@ export function StaffConsole() {
     }
   }
 
-  async function verifyEnrollment(event: React.FormEvent<HTMLFormElement>) {
+  async function verifyEnrollment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
     try {
       const challenge = await requestJson<{ challengeId: string }>(
         "/api/admin/auth/mfa/challenge",
-        { method: "POST", body: "{}" },
-      ).catch(async () => {
-        const response = await fetch("/api/admin/auth/mfa/enroll", {
-          method: "POST", credentials: "same-origin", cache: "no-store",
-          headers: { "Content-Type": "application/json" }, body: "{}",
-        });
-        if (!response.ok) throw new Error("Authenticator setup expired. Start again.");
-        throw new Error("Finish setup again to create a fresh authenticator.");
-      });
+        { method: "POST", body: JSON.stringify({ factorId }) },
+      );
       await requestJson("/api/admin/auth/mfa/verify", {
         method: "POST",
         body: JSON.stringify({ factorId, challengeId: challenge.challengeId, code }),
