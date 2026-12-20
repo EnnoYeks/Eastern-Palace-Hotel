@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { hasSameOrigin, requireStaff } from "@/lib/staff/auth";
-import { accessTokenFromRequest, setSessionCookies } from "@/lib/staff/session";
+import { accessTokenFromRequest, readCookie, setSessionCookies, tokenClaims } from "@/lib/staff/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     let expiresIn = result.expires_in || 3600;
 
     if (!access || !refresh) {
-      const currentRefresh = (await import("@/lib/staff/session")).readCookie(request, "eph_staff_refresh");
+      const currentRefresh = readCookie(request, "eph_staff_refresh");
       if (!currentRefresh) {
         return NextResponse.json({ error: "Your session expired. Sign in again." }, { status: 401 });
       }
@@ -96,6 +96,19 @@ export async function POST(request: Request) {
     if (!access || !refresh) {
       return NextResponse.json({ error: "The verified session could not be renewed." }, { status: 503 });
     }
+    const verifiedClaims = tokenClaims(access);
+    if (
+      !verifiedClaims ||
+      verifiedClaims.sub !== auth.staff.userId ||
+      verifiedClaims.aal !== "aal2" ||
+      verifiedClaims.exp * 1000 <= Date.now()
+    ) {
+      return NextResponse.json(
+        { error: "Two-factor verification did not produce a fully verified session. Sign in again." },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
     const output = NextResponse.json(
       { ok: true },
       { headers: { "Cache-Control": "no-store" } },
