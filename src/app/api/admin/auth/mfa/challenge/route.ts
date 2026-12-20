@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { hasSameOrigin, requireStaff } from "@/lib/staff/auth";
 import { accessTokenFromRequest } from "@/lib/staff/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const schema = z.object({ factorId: z.string().uuid().optional() });
 
 export async function POST(request: Request) {
   if (!hasSameOrigin(request)) {
@@ -13,6 +16,17 @@ export async function POST(request: Request) {
   if (!auth.staff) return auth.response;
   if (auth.staff.role !== "owner" && auth.staff.role !== "manager") {
     return NextResponse.json({ error: "Two-factor verification is not required." }, { status: 403 });
+  }
+
+  let body: unknown = {};
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid challenge request." }, { status: 400 });
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid authenticator factor." }, { status: 400 });
   }
 
   const token = accessTokenFromRequest(request);
@@ -34,9 +48,11 @@ export async function POST(request: Request) {
     const factors = await factorsResponse.json() as {
       totp?: Array<{ id: string; status: string }>;
     };
-    const factor = (factors.totp || []).find((item) => item.status === "verified");
+    const factor = parsed.data.factorId
+      ? (factors.totp || []).find((item) => item.id === parsed.data.factorId && item.status === "unverified")
+      : (factors.totp || []).find((item) => item.status === "verified");
     if (!factor) {
-      return NextResponse.json({ error: "Set up an authenticator before continuing." }, { status: 409 });
+      return NextResponse.json({ error: "The authenticator factor is unavailable. Start setup again." }, { status: 409 });
     }
 
     const challengeResponse = await fetch(
