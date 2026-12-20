@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import {
   createGuestStatusToken,
@@ -151,13 +152,12 @@ export async function POST(request: Request) {
   }
 
   const token = createGuestStatusToken(propertyId, idempotencyKey, requestSecret);
-  const idempotencyHash = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(idempotencyKey),
-  );
-  const idempotencyHashHex = Array.from(new Uint8Array(idempotencyHash))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
+  const idempotencyHashHex = createHash("sha256")
+    .update(idempotencyKey)
+    .digest("hex");
+  const requestHash = createHash("sha256")
+    .update(JSON.stringify({ ...parsed.data, turnstileToken: undefined }))
+    .digest("hex");
 
   const rpcPayload = {
     p_property_id: propertyId,
@@ -172,6 +172,7 @@ export async function POST(request: Request) {
     p_guest_message: parsed.data.message || null,
     p_public_reference: createPublicReference(),
     p_idempotency_hash: idempotencyHashHex,
+    p_request_hash: requestHash,
     p_idempotency_expires_at: new Date(
       Date.now() + 24 * 60 * 60 * 1000,
     ).toISOString(),
@@ -228,6 +229,9 @@ export async function POST(request: Request) {
         "Online requests are temporarily unavailable. Please contact the hotel.",
         503,
       );
+    }
+    if (result.error === "idempotency_key_reused") {
+      return jsonError("This idempotency key was already used for different request details.", 409);
     }
     if (result.error === "request_in_progress") {
       return jsonError(
