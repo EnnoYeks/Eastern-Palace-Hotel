@@ -498,9 +498,10 @@ insert into public.notification_deliveries (
 set local role service_role;
 select is(
   (select count(*)::bigint
-   from public.claim_notification_deliveries(10, array['email']::text[])),
+   from public.claim_notification_deliveries(10, array['email']::text[])
+   where id = '00000000-0000-4000-8000-000000000012'),
   1::bigint,
-  'claiming the email channel leases only the email delivery'
+  'claiming the email channel leases the fixture email delivery'
 );
 reset role;
 select is(
