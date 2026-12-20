@@ -37,6 +37,8 @@ const schema = z.object({
   GOOGLE_CALENDAR_CLIENT_ID: z.string().optional(),
   GOOGLE_CALENDAR_CLIENT_SECRET: z.string().optional(),
   GOOGLE_CALENDAR_REDIRECT_URI: optionalUrl,
+  CALENDAR_SYNC_WORKER_ENABLED: z.enum(["true", "false"]).default("false"),
+  CALENDAR_SYNC_WORKER_SECRET: optionalSecret,
   R2_ACCOUNT_ID: z.string().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),
   R2_SECRET_ACCESS_KEY: z.string().optional(),
