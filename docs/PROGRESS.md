@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Current status
 
-**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and the owner/manager Integrations Hub are merged. PR #29 is merged. The provider-neutral connection registry and append-only integration audit foundation are being implemented on `feat/integration-registry-audit`.
+**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and the owner/manager Integrations Hub are merged. PR #29 is merged. The provider-neutral connection registry and append-only integration audit foundation are merged in PR #30. The management dashboard is being wired to live registry state and recent audit events on `feat/integrations-live-registry-view`.
 
 The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open. No hotel operational facts, production services, provider credentials, real guest data, paid plans or domain purchases are authorised.
 
@@ -27,7 +27,8 @@ The project remains a no-cost development prototype using synthetic data only. S
 | Channel-scoped notification claims | MERGED | PR #26 merged; database filters claims by explicit channel allowlist. |
 | Database notification store and protected dispatch route | MERGED | PR #28 merged as `3e1385dea0a265231117601ce82f839599c55df7`. Full CI passed on exact head `d8a04b2e2f59e7c5fe5e4cad9f197ea6174b0d36`, including local Supabase/pgTAP, format, lint, typecheck, unit tests, Playwright and production build. Adapter registry remains empty and dispatch remains disabled by default. |
 | Admin Integrations Hub | MERGED | PR #29 merged after all 16 CI stages passed on exact final head. Owner/manager-only read-only status page for email, WhatsApp Business and Google Calendar. No providers are connected or active. |
-| Integration registry and audit foundation | IN IMPLEMENTATION | Branch `feat/integration-registry-audit`. Adds a property-scoped provider registry and append-only audit table. No secrets, OAuth credentials or active provider states are stored. Full CI required before merge. |
+| Integration registry and audit foundation | MERGED | PR #30 merged after all 99 pgTAP assertions and the full 16-stage CI workflow passed. Property-scoped provider metadata and append-only audit history; no secrets stored. |
+| Live Integrations Hub registry view | IN IMPLEMENTATION | Branch `feat/integrations-live-registry-view`. Reads property-scoped provider state and recent safe audit events server-side. No provider controls or external connections are active. |
 | Accessibility | PARTIALLY IMPLEMENTED | Semantic structure, labels, focus styles and reduced-motion support exist. Automated axe/WCAG and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | Real-device and throttled-network measurements remain outstanding. |
 | SEO | PARTIALLY IMPLEMENTED | Base/page metadata and noindex boundaries exist. Sitemap, robots and structured data remain future work. |
@@ -84,4 +85,5 @@ The project remains a no-cost development prototype using synthetic data only. S
 - PR #27: initial worker database-store attempt — closed and superseded.
 - PR #28: secure database notification store and protected provider-disabled dispatch endpoint — merged as `3e1385dea0a265231117601ce82f839599c55df7`; all 16 CI steps passed on exact final head.
 - PR #29: premium owner/manager Admin Integrations Hub — merged; all 16 CI stages passed on exact final head.
-- Next: provider connection registry and append-only audit foundation on `feat/integration-registry-audit`.
+- PR #30: provider connection registry and append-only integration audit foundation — merged; 99 pgTAP assertions and full CI passed.
+- Next: live Integrations Hub registry and audit view on `feat/integrations-live-registry-view`.
