@@ -181,7 +181,11 @@ export async function POST(request: Request) {
       typeof secretRow.iv_base64 !== "string" ||
       typeof secretRow.auth_tag_base64 !== "string" ||
       secretRow.key_version !== 1
-    ) return reply({ error: "The encrypted WhatsApp connection is invalid." }, 409);
+    )
+      return reply(
+        { error: "The encrypted WhatsApp connection is invalid." },
+        409,
+      );
 
     const envelope: EncryptedIntegrationSecrets = {
       ciphertextBase64: secretRow.ciphertext_base64,

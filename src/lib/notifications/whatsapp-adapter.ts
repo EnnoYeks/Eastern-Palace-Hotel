@@ -196,7 +196,11 @@ export async function createWhatsAppNotificationAdapter(
         typeof secretRow.iv_base64 !== "string" ||
         typeof secretRow.auth_tag_base64 !== "string" ||
         secretRow.key_version !== 1
-      ) return { kind: "suppressed", errorCode: "whatsapp_credentials_unavailable" };
+      )
+        return {
+          kind: "suppressed",
+          errorCode: "whatsapp_credentials_unavailable",
+        };
 
       let bundle: Record<string, string>;
       try {
