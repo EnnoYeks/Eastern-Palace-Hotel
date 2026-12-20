@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Project status
 
-**Current stage:** Stage 4 — guest request flow, staff reservation backend, staff sign-in/MFA and reservation inbox are implemented and merged. PR #21 merged as `713d2fcf1b63c3972937929bbff57ade67c98e2b` after all CI steps passed on exact head `88aa965164e9a00ba4e5a34086738c00c38f06bc` (run `50593637769`). PR #22 external integrations and notification architecture is also merged. The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
+**Current stage:** Stage 4 — guest request flow, staff reservation backend, staff sign-in/MFA, reservation inbox and external-integration architecture are merged. PR #21 merged as `713d2fcf1b63c3972937929bbff57ade67c98e2b`; PR #23 recorded the merge and was merged as `be94637b00780b11ba9f0aa6ecc1154b366fa85c`. The transactional notification outbox foundation is now under implementation on `feat/notification-outbox-foundation`. The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
 
 | Area | Status | Evidence / next step |
 |---|---|---|
