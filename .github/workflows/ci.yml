@@ -28,7 +28,7 @@ jobs:
       - name: Validate local Supabase configuration
         run: npm run supabase:config:validate
       - name: Start local Supabase stack
-        run: npm run supabase:start
+        run: npx supabase start --exclude mailpit
       - name: Run database contract tests
         run: npx supabase test db
       - name: Stop local Supabase stack
