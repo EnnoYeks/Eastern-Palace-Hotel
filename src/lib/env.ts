@@ -23,6 +23,7 @@ const schema = z.object({
   TURNSTILE_SECRET_KEY: z.string().optional(),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
   GUEST_REQUEST_SECRET: optionalSecret,
+  GUEST_PRIVACY_NOTICE_APPROVED: z.enum(["true", "false"]).default("false"),
   R2_ACCOUNT_ID: z.string().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),
   R2_SECRET_ACCESS_KEY: z.string().optional(),
