@@ -33,6 +33,14 @@ export async function GET(request: Request) {
   const limit = Number.isInteger(limitRaw) ? Math.min(Math.max(limitRaw, 1), 100) : 40;
   const offset = Number.isInteger(offsetRaw) ? Math.min(Math.max(offsetRaw, 0), 10000) : 0;
 
+  const query = new URLSearchParams({
+    select: "id,wa_id,profile_name,last_message_at,created_at",
+    property_id: "eq." + auth.staff.propertyId,
+    order: "last_message_at.desc.nullslast",
+    limit: String(limit),
+    offset: String(offset),
+  });
+
   if (conversationId) {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)) {
       return reply({ error: "Choose a valid conversation." }, 400);
@@ -47,7 +55,7 @@ export async function GET(request: Request) {
       select: "id,direction,message_type,body,provider_timestamp,delivery_status",
       property_id: "eq." + auth.staff.propertyId,
       conversation_id: "eq." + conversationId,
-      order: "provider_timestamp.desc",
+      order: "provider_timestamp.asc",
       limit: "100",
     });
     try {
@@ -67,19 +75,12 @@ export async function GET(request: Request) {
       if (!Array.isArray(conversations) || conversations.length !== 1 || !Array.isArray(messages)) {
         return reply({ error: "Conversation not found." }, 404);
       }
-      return reply({ conversation: conversations[0], messages: messages.reverse() });
+      return reply({ conversation: conversations[0], messages });
     } catch {
       return reply({ error: "WhatsApp inbox is temporarily unavailable." }, 503);
     }
   }
 
-  const query = new URLSearchParams({
-    select: "id,wa_id,profile_name,last_message_at,created_at",
-    property_id: "eq." + auth.staff.propertyId,
-    order: "last_message_at.desc.nullslast",
-    limit: String(limit),
-    offset: String(offset),
-  });
   try {
     const response = await fetch(base + "/rest/v1/whatsapp_conversations?" + query, {
       headers: headers(key), cache: "no-store", signal: AbortSignal.timeout(8000),

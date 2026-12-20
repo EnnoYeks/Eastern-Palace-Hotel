@@ -83,13 +83,13 @@ export function WhatsAppInbox() {
             <h1>WhatsApp inbox</h1>
             <p>Inbound guest messages received through the verified WhatsApp webhook.</p>
           </div>
-          <Link className="staff-outline-button" href="/admin/integrations">Integrations</Link>
+          <Link className="ui-button ui-button-secondary" href="/admin/integrations">Integrations</Link>
         </header>
         <div className="wa-inbox-grid">
           <section className="wa-conversation-list" aria-label="Conversations">
             <div className="wa-list-heading">
               <h2>Conversations</h2>
-              <button className="staff-quiet-button" type="button" onClick={() => void loadConversations()} disabled={loading}>Refresh</button>
+              <button className="ui-button ui-button-quiet" type="button" onClick={() => void loadConversations()} disabled={loading}>Refresh</button>
             </div>
             {loading ? <p className="wa-muted" role="status">Loading conversations…</p> :
               conversations.length === 0 ? <div className="wa-empty"><strong>No messages yet</strong><p>New inbound messages will appear here once the hotel webhook is connected and enabled.</p></div> :
