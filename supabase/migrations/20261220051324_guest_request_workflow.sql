@@ -88,15 +88,19 @@ begin
     where rt.property_id = p_property_id
       and rt.id = p_room_type_id
       and rt.active = true
+      and rt.max_guests >= (p_adults + p_children)
   ) then
     return jsonb_build_object('error', 'room_type_unavailable');
   end if;
 
-  -- Expired idempotency records may be safely replaced.
+  -- Expired request fingerprints are opportunistically removed. Raw IPs are never stored.
+  delete from public.guest_request_rate_limits
+    where property_id = p_property_id
+      and window_started_at <= now() - interval '1 day';
+
+  -- Expired idempotency records may be safely removed and replaced.
   delete from public.idempotency_keys
     where property_id = p_property_id
-      and operation = 'guest_reservation_request'
-      and key_hash = p_idempotency_hash
       and expires_at <= now();
 
   insert into public.idempotency_keys (
