@@ -1,6 +1,8 @@
 name: Temporary PR 18 formatter
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - feat/stage-4-guest-reservation-experience
 permissions:
   contents: write
 jobs:
@@ -14,7 +16,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: npx prettier --write "src/**/*.{ts,tsx,css}" "*. {json,ts,mjs}" "playwright.config.ts" ".github/**/*.yml"
+      - run: npx prettier --write "src/**/*.{ts,tsx,css}"
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
