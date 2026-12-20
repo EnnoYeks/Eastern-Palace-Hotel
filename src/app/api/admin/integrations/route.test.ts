@@ -40,6 +40,7 @@ function mockRegistryFetch(
 describe("GET /api/admin/integrations", () => {
   beforeEach(() => {
     requireStaff.mockReset();
+    vi.stubGlobal("fetch", vi.fn());
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
     vi.stubEnv("SUPABASE_SECRET_KEY", "sb_secret_test_key");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
