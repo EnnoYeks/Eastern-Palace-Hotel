@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(150);
+select plan(158);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1063,6 +1063,67 @@ select ok(
     'public.mark_google_calendar_connection_error(uuid,text)'::regprocedure
   )) > 0,
   'terminal provider errors append a safe integration audit event'
+);
+
+select ok(
+  position('enable_sync' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0
+  and position('disable_sync' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'integration management supports explicit calendar sync enable and pause actions'
+);
+select ok(
+  position('p_provider_key <> ''google_calendar''' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'calendar sync enable and pause actions are restricted to Google Calendar'
+);
+select ok(
+  position('integration_secrets' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0
+  and position('credential_missing' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'calendar sync cannot be enabled without an encrypted provider credential envelope'
+);
+select ok(
+  position('sync_enabled = (p_action = ''enable_sync'')' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'calendar sync enable and pause update the explicit sync switch'
+);
+select ok(
+  position('settings_changed' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0
+  and position('sync_enabled' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'calendar sync settings changes are appended to the integration audit trail'
+);
+select ok(
+  position('if v_connection.sync_enabled then' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0
+  and position('elsif not v_connection.sync_enabled then' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'repeated enable and pause actions are idempotent'
+);
+select ok(
+  position('v_connection.status <> ''connected''' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'calendar sync cannot be enabled for disabled or unverified provider connections'
+);
+select ok(
+  position('status'', ''connected' in lower(pg_get_functiondef(
+    'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
+  ))) > 0,
+  'enabling or pausing sync preserves the verified provider connection status'
 );
 
 select * from finish();

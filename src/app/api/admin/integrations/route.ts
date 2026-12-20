@@ -54,6 +54,7 @@ type RegistryRow = {
   last_verified_at?: unknown;
   last_error_code?: unknown;
   updated_at?: unknown;
+  sync_enabled?: unknown;
 };
 
 type AuditRow = {
@@ -146,6 +147,26 @@ function googleCalendarOAuthReady(): boolean {
   }
 }
 
+function calendarSyncWorkerReady(): boolean {
+  const serviceKey =
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const encryptionKey = process.env.INTEGRATION_ENCRYPTION_KEY;
+  if (
+    process.env.CALENDAR_SYNC_WORKER_ENABLED !== "true" ||
+    !process.env.CALENDAR_SYNC_WORKER_SECRET ||
+    process.env.CALENDAR_SYNC_WORKER_SECRET.length < 32 ||
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !serviceKey ||
+    !process.env.GOOGLE_CALENDAR_CLIENT_ID ||
+    !process.env.GOOGLE_CALENDAR_CLIENT_SECRET ||
+    !encryptionKey
+  ) {
+    return false;
+  }
+  const key = Buffer.from(encryptionKey, "base64");
+  return key.length === 32 && key.toString("base64") === encryptionKey;
+}
+
 export async function GET(request: Request) {
   const auth = await requireStaff(request);
   if (!auth.staff) return auth.response;
@@ -170,7 +191,7 @@ export async function GET(request: Request) {
   const headers = serviceHeaders(serviceKey);
   const registryQuery = new URLSearchParams({
     select:
-      "provider_key,status,account_label,last_verified_at,last_error_code,updated_at",
+      "provider_key,status,account_label,last_verified_at,last_error_code,updated_at,sync_enabled",
     property_id: `eq.${auth.staff.propertyId}`,
     order: "updated_at.desc",
   });
@@ -224,6 +245,7 @@ export async function GET(request: Request) {
             : null,
         lastErrorCode:
           typeof row?.last_error_code === "string" ? row.last_error_code : null,
+        syncEnabled: row?.sync_enabled === true,
       };
     });
 
@@ -261,10 +283,11 @@ export async function GET(request: Request) {
         auditEvents,
         connectionActions: {
           googleCalendarConnectReady: googleCalendarOAuthReady(),
+          calendarSyncWorkerReady: calendarSyncWorkerReady(),
         },
-        controlsAvailable: false,
+        controlsAvailable: true,
         controlsMessage:
-          "Connection controls will appear after hotel management approves provider ownership, credentials, consent rules and operating costs.",
+          "Provider actions require verified owner or manager access, fresh authenticator verification and explicit management approval. Email and WhatsApp remain unavailable until their providers are configured.",
       },
       { headers: { "Cache-Control": "no-store" } },
     );

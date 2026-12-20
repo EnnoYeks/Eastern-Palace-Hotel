@@ -115,4 +115,17 @@ The Integrations Hub reads the property-scoped connection registry and the lates
 - Invalid refresh credentials, missing secret envelopes or permanent provider rejections mark the integration as needing attention, disable calendar projection and append a safe audit event.
 - The internal dispatch endpoint is protected by a constant-time bearer secret and `CALENDAR_SYNC_WORKER_ENABLED=false` by default. No scheduler is installed.
 - No OAuth client credentials, encryption key, worker secret, Google account, active connection or external calendar call has been provisioned. The queue cannot claim work while sync remains disabled.
-Calendar writes use the deterministic event ID with an update-first upsert; if the event is absent, the worker inserts it, and an insert race is resolved by updating that same ID. This keeps retries idempotent without copying guest details into the event.
+  Calendar writes use the deterministic event ID with an update-first upsert; if the event is absent, the worker inserts it, and an insert race is resolved by updating that same ID. This keeps retries idempotent without copying guest details into the event.
+
+## Calendar sync management
+
+- A verified Google Calendar connection does not automatically enable projection. `sync_enabled` remains false after OAuth.
+- Only an owner or manager with a fresh five-minute TOTP assurance can enable or pause calendar sync from the Integrations Hub.
+- Enabling requires both a connected provider state and an encrypted refresh-token envelope. The database rechecks property-scoped role membership and records each change in the append-only audit log.
+- The UI asks for explicit confirmation and explains that only staff-confirmed stays are projected. The event payload remains private and excludes guest and room identifiers.
+- Pausing sync keeps the Google account connected but prevents new queue claims. Disabling the provider or disconnecting also forces sync off; disconnect additionally deletes the local encrypted credential envelope.
+- The worker endpoint remains disabled by default and has no scheduler. Turning on the per-property sync switch alone does not activate the worker or provision provider access.
+
+Calendar sync controls are exposed only when the verified Google Calendar account and worker configuration are both ready. The enable action requires a fresh owner/manager TOTP check, explicit browser confirmation, a connected registry row and an encrypted refresh-token envelope. The pause action stops queue claims without disconnecting the Google account. Both changes are audited.
+The Integrations Hub reports Google OAuth readiness separately from calendar worker readiness. A connected account is not treated as sync-ready unless the worker's explicit enable flag, bearer secret, Supabase service credential, Google OAuth credentials and encryption key are all present. The UI never exposes an enable action based on a partial configuration.
+The sync management API returns the committed `sync_enabled` state from the database transaction; the dashboard does not optimistically claim a change succeeded before the server confirms it.

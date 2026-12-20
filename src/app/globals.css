@@ -2070,3 +2070,10 @@ button {
   cursor: wait;
   opacity: 0.6;
 }
+
+.integration-sync-note {
+  margin: 0.7rem 0 0;
+  color: var(--staff-muted, #8b93a6);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
