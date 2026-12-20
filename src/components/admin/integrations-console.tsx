@@ -53,7 +53,12 @@ export function IntegrationsConsole() {
   const [actionError, setActionError] = useState("");
   const [connectionBusy, setConnectionBusy] = useState(false);
   const [connectionError, setConnectionError] = useState("");
-  const [connectionNotice, setConnectionNotice] = useState("");\n  const [whatsappAccessToken, setWhatsappAccessToken] = useState("");\n  const [whatsappPhoneNumberId, setWhatsappPhoneNumberId] = useState("");\n  const [whatsappBusy, setWhatsappBusy] = useState(false);\n  const [whatsappError, setWhatsappError] = useState("");\n  const [whatsappNotice, setWhatsappNotice] = useState("");
+  const [connectionNotice, setConnectionNotice] = useState("");
+  const [whatsappAccessToken, setWhatsappAccessToken] = useState("");
+  const [whatsappPhoneNumberId, setWhatsappPhoneNumberId] = useState("");
+  const [whatsappBusy, setWhatsappBusy] = useState(false);
+  const [whatsappError, setWhatsappError] = useState("");
+  const [whatsappNotice, setWhatsappNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -153,6 +158,47 @@ export function IntegrationsConsole() {
       );
     } finally {
       setConnectionBusy(false);
+    }
+  }
+
+  async function connectWhatsApp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setWhatsappBusy(true);
+    setWhatsappError("");
+    setWhatsappNotice("");
+    try {
+      const response = await fetch("/api/admin/integrations/whatsapp/connect", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accessToken: whatsappAccessToken,
+          phoneNumberId: whatsappPhoneNumberId.trim(),
+        }),
+      });
+      const result = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        accountLabel?: string;
+      };
+      if (!response.ok) {
+        throw new Error(result.error || "WhatsApp Business could not be connected.");
+      }
+      setWhatsappAccessToken("");
+      setWhatsappNotice(
+        (result.accountLabel || "WhatsApp Business") +
+          " was verified and connected. Message delivery remains disabled.",
+      );
+      window.location.reload();
+    } catch (cause) {
+      setWhatsappError(
+        cause instanceof Error
+          ? cause.message
+          : "WhatsApp Business could not be connected.",
+      );
+    } finally {
+      setWhatsappBusy(false);
+      setWhatsappAccessToken("");
     }
   }
 
@@ -397,6 +443,80 @@ export function IntegrationsConsole() {
                           ? "Inbound webhook is configured. Outbound messaging remains disabled until an approved sender, templates, consent policy and delivery adapter are verified."
                           : "Inbound webhook is not configured. No WhatsApp messages are currently received or sent."}
                       </p>
+                    ) : null}
+                    {integration.id === "whatsapp" &&
+                    integration.status !== "connected" &&
+                    integration.status !== "disabled" ? (
+                      data.connectionActions.whatsappConnectReady ? (
+                        <form
+                          className="integration-connect-form"
+                          onSubmit={connectWhatsApp}
+                        >
+                          <label>
+                            Meta access token
+                            <input
+                              type="password"
+                              autoComplete="off"
+                              value={whatsappAccessToken}
+                              onChange={(event) =>
+                                setWhatsappAccessToken(event.target.value)
+                              }
+                              minLength={20}
+                              maxLength={4096}
+                              required
+                              disabled={whatsappBusy}
+                            />
+                          </label>
+                          <label>
+                            WhatsApp phone number ID
+                            <input
+                              type="text"
+                              autoComplete="off"
+                              value={whatsappPhoneNumberId}
+                              onChange={(event) =>
+                                setWhatsappPhoneNumberId(event.target.value)
+                              }
+                              pattern="[A-Za-z0-9_-]{1,200}"
+                              maxLength={200}
+                              required
+                              disabled={whatsappBusy}
+                            />
+                          </label>
+                          <button
+                            className="staff-outline-button integration-connect-button"
+                            type="submit"
+                            disabled={
+                              whatsappBusy ||
+                              whatsappAccessToken.length < 20 ||
+                              whatsappPhoneNumberId.trim().length < 1
+                            }
+                          >
+                            {whatsappBusy
+                              ? "Verifying with Meta…"
+                              : "Verify and connect WhatsApp"}
+                          </button>
+                          <p className="integration-pending-note">
+                            The token is submitted directly to the hotel server,
+                            encrypted before storage and never shown again.
+                            Connecting does not enable outbound messages.
+                          </p>
+                          {whatsappError ? (
+                            <p className="integrations-error" role="alert">
+                              {whatsappError}
+                            </p>
+                          ) : null}
+                          {whatsappNotice ? (
+                            <p className="integrations-notice" role="status">
+                              {whatsappNotice}
+                            </p>
+                          ) : null}
+                        </form>
+                      ) : (
+                        <p className="integration-pending-note">
+                          Secure connection setup is pending server-side
+                          configuration. No WhatsApp account is connected.
+                        </p>
+                      )
                     ) : null}
                     <p className="integration-detail">
                       {integration.status === "connected"
