@@ -41,8 +41,7 @@ export function IntegrationsConsole() {
           cache: "no-store",
         });
         const result = (await response.json().catch(() => ({}))) as
-          | IntegrationsPayload
-          | { error?: string };
+          IntegrationsPayload | { error?: string };
         if (!response.ok) {
           throw new Error(
             "error" in result && result.error
@@ -134,7 +133,9 @@ export function IntegrationsConsole() {
             </div>
           </div>
           <div className="staff-sidebar-footer">
-            <p>External services stay inactive until management approves them.</p>
+            <p>
+              External services stay inactive until management approves them.
+            </p>
           </div>
         </aside>
 
@@ -179,7 +180,10 @@ export function IntegrationsConsole() {
             </div>
           ) : data ? (
             <>
-              <section className="integrations-overview" aria-label="Integration overview">
+              <section
+                className="integrations-overview"
+                aria-label="Integration overview"
+              >
                 <div className="integrations-overview-copy">
                   <span className="integrations-kicker">SYSTEM FOUNDATION</span>
                   <h2>Ready for controlled connections.</h2>
@@ -195,7 +199,9 @@ export function IntegrationsConsole() {
                     <span>Active adapters</span>
                   </div>
                   <div>
-                    <strong>{data.notificationEngine.dispatchEnabled ? "On" : "Off"}</strong>
+                    <strong>
+                      {data.notificationEngine.dispatchEnabled ? "On" : "Off"}
+                    </strong>
                     <span>Delivery dispatch</span>
                   </div>
                 </div>
@@ -213,7 +219,13 @@ export function IntegrationsConsole() {
                 {data.integrations.map((integration) => (
                   <article className="integration-card" key={integration.id}>
                     <div className="integration-card-top">
-                      <div className={"integration-symbol integration-symbol-" + integration.id} aria-hidden="true">
+                      <div
+                        className={
+                          "integration-symbol integration-symbol-" +
+                          integration.id
+                        }
+                        aria-hidden="true"
+                      >
                         {integration.id === "email"
                           ? "✉"
                           : integration.id === "whatsapp"
@@ -225,7 +237,9 @@ export function IntegrationsConsole() {
                         Not connected
                       </span>
                     </div>
-                    <p className="integration-provider">{integration.provider}</p>
+                    <p className="integration-provider">
+                      {integration.provider}
+                    </p>
                     <h3>{integration.name}</h3>
                     <p className="integration-summary">{integration.summary}</p>
                     <p className="integration-detail">{integration.detail}</p>
@@ -239,7 +253,10 @@ export function IntegrationsConsole() {
                     </div>
                     <div className="integration-card-footer">
                       <span>Awaiting management approval</span>
-                      <span className="integration-lock" aria-label="Connection locked">
+                      <span
+                        className="integration-lock"
+                        aria-label="Connection locked"
+                      >
                         ◈
                       </span>
                     </div>
@@ -247,19 +264,36 @@ export function IntegrationsConsole() {
                 ))}
               </div>
 
-              <section className="integrations-guardrail" aria-labelledby="integrations-guardrail-title">
+              <section
+                className="integrations-guardrail"
+                aria-labelledby="integrations-guardrail-title"
+              >
                 <div className="integrations-guardrail-mark" aria-hidden="true">
                   ◈
                 </div>
                 <div>
                   <p className="eyebrow">CONTROL & SECURITY</p>
-                  <h2 id="integrations-guardrail-title">No silent connections. No surprise messages.</h2>
+                  <h2 id="integrations-guardrail-title">
+                    No silent connections. No surprise messages.
+                  </h2>
                   <p>{data.controlsMessage}</p>
                   <ul>
-                    <li>Provider credentials remain server-side and are never stored in the browser.</li>
-                    <li>WhatsApp requires guest opt-in, approved templates and verified webhook handling.</li>
-                    <li>Calendar events are projections only. The hotel database remains the source of truth.</li>
-                    <li>Every connection change will require owner or manager access with recent two-factor verification.</li>
+                    <li>
+                      Provider credentials remain server-side and are never
+                      stored in the browser.
+                    </li>
+                    <li>
+                      WhatsApp requires guest opt-in, approved templates and
+                      verified webhook handling.
+                    </li>
+                    <li>
+                      Calendar events are projections only. The hotel database
+                      remains the source of truth.
+                    </li>
+                    <li>
+                      Every connection change will require owner or manager
+                      access with recent two-factor verification.
+                    </li>
                   </ul>
                 </div>
               </section>

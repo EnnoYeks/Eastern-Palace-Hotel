@@ -633,7 +633,11 @@ export function StaffConsole() {
       <div className="staff-workspace">
         <aside className="staff-sidebar">
           <p className="staff-sidebar-label">WORKSPACE</p>
-          <Link className="staff-side-link is-active" href="/admin" aria-current="page">
+          <Link
+            className="staff-side-link is-active"
+            href="/admin"
+            aria-current="page"
+          >
             <span aria-hidden="true">▤</span> Reservations
           </Link>
           {role === "owner" || role === "manager" ? (

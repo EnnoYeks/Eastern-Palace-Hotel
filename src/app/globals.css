@@ -1575,7 +1575,6 @@ button {
   }
 }
 
-
 /* Admin integrations hub */
 .integrations-main {
   max-width: 100%;
@@ -1594,7 +1593,11 @@ button {
   border: 1px solid rgb(200 168 121 / 22%);
   border-radius: 1rem;
   background:
-    radial-gradient(ellipse at 90% 0%, rgb(200 168 121 / 12%), transparent 24rem),
+    radial-gradient(
+      ellipse at 90% 0%,
+      rgb(200 168 121 / 12%),
+      transparent 24rem
+    ),
     linear-gradient(135deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
   padding: clamp(1.2rem, 3vw, 2rem);
 }
@@ -1686,7 +1689,11 @@ button {
   flex-direction: column;
   border: 1px solid rgb(255 255 255 / 9%);
   border-radius: 0.9rem;
-  background: linear-gradient(155deg, rgb(255 255 255 / 4%), rgb(255 255 255 / 1%));
+  background: linear-gradient(
+    155deg,
+    rgb(255 255 255 / 4%),
+    rgb(255 255 255 / 1%)
+  );
   padding: 1.1rem;
 }
 

@@ -20,7 +20,9 @@ describe("GET /api/admin/integrations", () => {
     );
     requireStaff.mockResolvedValue({ response });
 
-    const result = await GET(new Request("https://hotel.example/api/admin/integrations"));
+    const result = await GET(
+      new Request("https://hotel.example/api/admin/integrations"),
+    );
 
     expect(result).toBe(response);
   });
@@ -34,7 +36,9 @@ describe("GET /api/admin/integrations", () => {
       },
     });
 
-    const response = await GET(new Request("https://hotel.example/api/admin/integrations"));
+    const response = await GET(
+      new Request("https://hotel.example/api/admin/integrations"),
+    );
 
     expect(response.status).toBe(403);
     await expect(response.json()).resolves.toMatchObject({
@@ -51,13 +55,19 @@ describe("GET /api/admin/integrations", () => {
       },
     });
 
-    const response = await GET(new Request("https://hotel.example/api/admin/integrations"));
+    const response = await GET(
+      new Request("https://hotel.example/api/admin/integrations"),
+    );
     const payload = await response.json();
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(payload.integrations).toHaveLength(3);
-    expect(payload.integrations.every((item: { status: string }) => item.status === "not_connected")).toBe(true);
+    expect(
+      payload.integrations.every(
+        (item: { status: string }) => item.status === "not_connected",
+      ),
+    ).toBe(true);
     expect(payload.notificationEngine).toMatchObject({
       adapterCount: 0,
       dispatchEnabled: false,
@@ -74,7 +84,9 @@ describe("GET /api/admin/integrations", () => {
       },
     });
 
-    const response = await GET(new Request("https://hotel.example/api/admin/integrations"));
+    const response = await GET(
+      new Request("https://hotel.example/api/admin/integrations"),
+    );
 
     expect(response.status).toBe(200);
   });
