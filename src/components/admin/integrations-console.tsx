@@ -7,7 +7,10 @@ type Integration = {
   id: string;
   name: string;
   provider: string;
-  status: "not_connected";
+  status: "not_connected" | "pending" | "connected" | "disabled" | "error";
+  accountLabel: string | null;
+  lastVerifiedAt: string | null;
+  lastErrorCode: string | null;
   summary: string;
   detail: string;
   requirements: string[];
@@ -22,6 +25,7 @@ type IntegrationsPayload = {
     message: string;
   };
   integrations: Integration[];
+  auditEvents: { id: string; provider: string; action: string; outcome: string; errorCode: string | null; createdAt: string }[];
   controlsAvailable: boolean;
   controlsMessage: string;
 };
@@ -242,7 +246,7 @@ export function IntegrationsConsole() {
                     </p>
                     <h3>{integration.name}</h3>
                     <p className="integration-summary">{integration.summary}</p>
-                    <p className="integration-detail">{integration.detail}</p>
+                    <p className="integration-detail">{integration.status === "connected" ? "Verified account: " + (integration.accountLabel || "Provider verified") : integration.status === "error" ? "Connection error: " + (integration.lastErrorCode || "verification_required") : integration.detail}</p>\n                    {integration.lastVerifiedAt ? <p className="integration-verified">Last verified {new Date(integration.lastVerifiedAt).toLocaleString()}</p> : null}
                     <div className="integration-requirements">
                       <h4>Before activation</h4>
                       <ul>
