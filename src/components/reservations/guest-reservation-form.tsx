@@ -175,7 +175,10 @@ export function GuestReservationForm({
     values.checkIn >= minimumDate;
   const contactValid = Boolean(values.email.trim() || values.phoneE164.trim());
   const formEnabled =
-    privacyNoticeApproved &&\n    roomTypesState === "ready" &&\n    Boolean(turnstileSiteKey) &&\n    Boolean(turnstileToken);
+    privacyNoticeApproved &&
+    roomTypesState === "ready" &&
+    Boolean(turnstileSiteKey) &&
+    Boolean(turnstileToken);
 
   function update<K extends keyof FormValues>(key: K, value: FormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -366,7 +369,15 @@ export function GuestReservationForm({
         </p>
       </div>
 
-      {!privacyNoticeApproved ? (\n        <div className="ui-notice ui-notice-warning max-w-none" role="status">\n          <p className="ui-notice-title">Guest privacy approval is pending</p>\n          <p className="ui-notice-content">\n            The hotel must approve its guest privacy notice before this form can collect personal information.\n          </p>\n        </div>\n      ) : null}\n      {roomTypesState === "loading" ? (
+      {!privacyNoticeApproved ? (
+        <div className="ui-notice ui-notice-warning max-w-none" role="status">
+          <p className="ui-notice-title">Guest privacy approval is pending</p>
+          <p className="ui-notice-content">
+            The hotel must approve its guest privacy notice before this form can collect personal information.
+          </p>
+        </div>
+      ) : null}
+      {roomTypesState === "loading" ? (
         <p className="text-sm text-[var(--muted)]" role="status">
           Checking which room categories are accepting requests…
         </p>
