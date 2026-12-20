@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { IntegrationsConsole } from "@/components/admin/integrations-console";
 
 export const metadata: Metadata = {
@@ -7,5 +8,14 @@ export const metadata: Metadata = {
 };
 
 export default function IntegrationsPage() {
-  return <IntegrationsConsole />;
+  return (
+    <>
+      <div style={{ maxWidth: "80rem", margin: "1rem auto 0", padding: "0 1.25rem" }}>
+        <Link className="staff-outline-button" href="/admin/whatsapp">
+          Open WhatsApp inbox
+        </Link>
+      </div>
+      <IntegrationsConsole />
+    </>
+  );
 }
