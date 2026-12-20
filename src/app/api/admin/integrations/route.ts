@@ -311,9 +311,11 @@ export async function GET(request: Request) {
     const whatsappOutboundReady =
       process.env.WHATSAPP_OUTBOUND_ENABLED === "true" &&
       process.env.WHATSAPP_CONSENT_NOTICE_APPROVED === "true" &&
-      Boolean(process.env.WHATSAPP_CONSENT_NOTICE_VERSION) &&
+      /^[A-Za-z0-9._-]{1,40}$/.test(process.env.WHATSAPP_CONSENT_NOTICE_VERSION || "") &&
+      (process.env.WHATSAPP_CONSENT_NOTICE_TEXT?.trim().length ?? 0) >= 20 &&
+      (process.env.WHATSAPP_CONSENT_NOTICE_TEXT?.trim().length ?? 0) <= 2000 &&
       process.env.NOTIFICATION_WORKER_ENABLED === "true" &&
-      Boolean(process.env.NOTIFICATION_WORKER_SECRET) &&
+      (process.env.NOTIFICATION_WORKER_SECRET?.length ?? 0) >= 32 &&
       whatsappConnectReady() &&
       registry.get("whatsapp")?.status === "connected" &&
       approvedTemplates.length > 0;

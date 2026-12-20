@@ -65,6 +65,8 @@ export async function POST(request: Request) {
       env.WHATSAPP_OUTBOUND_ENABLED === "true" &&
       env.WHATSAPP_CONSENT_NOTICE_APPROVED === "true" &&
       env.WHATSAPP_CONSENT_NOTICE_VERSION &&
+      (env.WHATSAPP_CONSENT_NOTICE_TEXT?.trim().length ?? 0) >= 20 &&
+      (env.WHATSAPP_CONSENT_NOTICE_TEXT?.trim().length ?? 0) <= 2000 &&
       env.RESERVATION_PROPERTY_ID &&
       env.NEXT_PUBLIC_SUPABASE_URL
         ? await createWhatsAppNotificationAdapter({

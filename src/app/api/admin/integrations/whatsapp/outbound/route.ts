@@ -49,6 +49,8 @@ export async function POST(request: Request) {
       !/^[A-Za-z0-9._-]{1,40}$/.test(
         process.env.WHATSAPP_CONSENT_NOTICE_VERSION || "",
       ) ||
+      (process.env.WHATSAPP_CONSENT_NOTICE_TEXT?.trim().length ?? 0) < 20 ||
+      (process.env.WHATSAPP_CONSENT_NOTICE_TEXT?.trim().length ?? 0) > 2000 ||
       process.env.NOTIFICATION_WORKER_ENABLED !== "true" ||
       (process.env.NOTIFICATION_WORKER_SECRET || "").length < 32 ||
       !/^v[0-9]{1,3}\\.[0-9]+$/.test(process.env.WHATSAPP_API_VERSION || "") ||

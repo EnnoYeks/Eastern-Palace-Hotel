@@ -1,4 +1,4 @@
-# Re-run Prettier after the worker adapter wiring and consent notice changes.
+# Re-run Prettier after the worker adapter wiring and consent notice text gates.
 name: Format WhatsApp branch files
 
 on:
