@@ -51,7 +51,10 @@ function safeErrorCode(value: string | undefined): string {
 }
 
 function retryDelayMs(attempt: number, random: () => number): number {
-  const base = Math.min(30_000 * 2 ** Math.max(0, attempt - 1), 6 * 60 * 60 * 1000);
+  const base = Math.min(
+    30_000 * 2 ** Math.max(0, attempt - 1),
+    6 * 60 * 60 * 1000,
+  );
   const jitter = 0.5 + Math.min(Math.max(random(), 0), 1);
   return Math.min(Math.round(base * jitter), 24 * 60 * 60 * 1000);
 }
