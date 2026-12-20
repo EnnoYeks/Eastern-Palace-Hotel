@@ -5,6 +5,7 @@ import {
   dispatchCalendarSyncBatch,
   type CalendarSyncItem,
   type CalendarSyncStore,
+  type GoogleCalendarProvider,
 } from "./sync-worker";
 
 const item: CalendarSyncItem = {
@@ -39,7 +40,7 @@ function store(overrides: Partial<CalendarSyncStore> = {}): CalendarSyncStore {
   };
 }
 
-function provider(overrides: Record<string, unknown> = {}) {
+function provider(overrides: Partial<GoogleCalendarProvider> = {}) {
   return {
     refreshAccessToken: vi.fn().mockResolvedValue("synthetic-access-token"),
     upsertEvent: vi.fn().mockResolvedValue(event.id),
