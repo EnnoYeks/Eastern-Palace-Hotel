@@ -52,7 +52,9 @@ function statusLabel(status: Template["status"]) {
 
 export function WhatsAppTemplates() {
   const [templates, setTemplates] = useState<Template[]>([]);
-  const [role, setRole] = useState<"owner" | "manager" | "reception" | "staff">("staff");
+  const [role, setRole] = useState<"owner" | "manager" | "reception" | "staff">(
+    "staff",
+  );
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -64,9 +66,10 @@ export function WhatsAppTemplates() {
     setLoading(true);
     setError("");
     try {
-      const result = await requestJson<{ templates: Template[]; role?: "owner" | "manager" | "reception" | "staff" }>(
-        "/api/admin/whatsapp/templates",
-      );
+      const result = await requestJson<{
+        templates: Template[];
+        role?: "owner" | "manager" | "reception" | "staff";
+      }>("/api/admin/whatsapp/templates");
       setTemplates(result.templates);
       setRole(result.role || "staff");
     } catch (cause) {
@@ -123,10 +126,18 @@ export function WhatsAppTemplates() {
         "/api/admin/integrations/whatsapp/templates/sync",
         { method: "POST", body: "{}" },
       );
-      setNotice("Verified Meta status for " + result.synced + " registered template records.");
+      setNotice(
+        "Verified Meta status for " +
+          result.synced +
+          " registered template records.",
+      );
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Meta template status sync failed.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Meta template status sync failed.",
+      );
     } finally {
       setSyncing(false);
     }
@@ -175,130 +186,136 @@ export function WhatsAppTemplates() {
 
         <div className="wa-template-layout">
           {role === "owner" || role === "manager" ? (
-          <section className="ui-surface wa-template-form">
-            <div className="wa-section-heading">
-              <div>
-                <p className="eyebrow">OWNER / MANAGER</p>
-                <h2>Register template details</h2>
+            <section className="ui-surface wa-template-form">
+              <div className="wa-section-heading">
+                <div>
+                  <p className="eyebrow">OWNER / MANAGER</p>
+                  <h2>Register template details</h2>
+                </div>
               </div>
-            </div>
-            <form onSubmit={submit}>
-              <label className="ui-label" htmlFor="wa-template-name">
-                Meta template name
-              </label>
-              <input
-                className="ui-input"
-                id="wa-template-name"
-                name="templateName"
-                autoComplete="off"
-                required
-                minLength={3}
-                maxLength={512}
-                pattern="[a-z][a-z0-9_]+"
-                value={form.templateName}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    templateName: event.target.value,
-                  }))
-                }
-                placeholder="reservation_confirmed"
-              />
-              <label className="ui-label" htmlFor="wa-template-language">
-                Language code
-              </label>
-              <input
-                className="ui-input"
-                id="wa-template-language"
-                name="languageCode"
-                required
-                pattern="[a-z]{2,3}(_[A-Z]{2})?"
-                value={form.languageCode}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    languageCode: event.target.value,
-                  }))
-                }
-              />
-              <label className="ui-label" htmlFor="wa-template-category">
-                Meta category
-              </label>
-              <select
-                className="ui-input"
-                id="wa-template-category"
-                value={form.category}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    category: event.target.value as typeof current.category,
-                  }))
-                }
-              >
-                <option value="utility">Utility</option>
-                <option value="authentication">Authentication</option>
-                <option value="marketing">Marketing</option>
-              </select>
-              <label className="ui-label" htmlFor="wa-template-purpose">
-                Internal purpose
-              </label>
-              <textarea
-                className="ui-input"
-                id="wa-template-purpose"
-                required
-                minLength={3}
-                maxLength={240}
-                rows={3}
-                value={form.purpose}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    purpose: event.target.value,
-                  }))
-                }
-                placeholder="Describe what this template is intended to communicate."
-              />
-              <label className="ui-label" htmlFor="wa-template-parameters">
-                Number of body parameters
-              </label>
-              <input
-                className="ui-input"
-                id="wa-template-parameters"
-                type="number"
-                min={0}
-                max={10}
-                step={1}
-                value={form.parameterCount}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    parameterCount: event.target.value,
-                  }))
-                }
-              />
-              <button
-                className="ui-button ui-button-primary"
-                type="submit"
-                disabled={saving}
-              >
-                {saving ? "Saving…" : "Save as pending review"}
-              </button>
-            </form>
-            {notice ? (
-              <p className="wa-template-success" role="status">
-                {notice}
-              </p>
-            ) : null}
-            {error ? (
-              <p className="wa-template-error" role="alert">
-                {error}
-              </p>
-            ) : null}
-          </section>
+              <form onSubmit={submit}>
+                <label className="ui-label" htmlFor="wa-template-name">
+                  Meta template name
+                </label>
+                <input
+                  className="ui-input"
+                  id="wa-template-name"
+                  name="templateName"
+                  autoComplete="off"
+                  required
+                  minLength={3}
+                  maxLength={512}
+                  pattern="[a-z][a-z0-9_]+"
+                  value={form.templateName}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      templateName: event.target.value,
+                    }))
+                  }
+                  placeholder="reservation_confirmed"
+                />
+                <label className="ui-label" htmlFor="wa-template-language">
+                  Language code
+                </label>
+                <input
+                  className="ui-input"
+                  id="wa-template-language"
+                  name="languageCode"
+                  required
+                  pattern="[a-z]{2,3}(_[A-Z]{2})?"
+                  value={form.languageCode}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      languageCode: event.target.value,
+                    }))
+                  }
+                />
+                <label className="ui-label" htmlFor="wa-template-category">
+                  Meta category
+                </label>
+                <select
+                  className="ui-input"
+                  id="wa-template-category"
+                  value={form.category}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      category: event.target.value as typeof current.category,
+                    }))
+                  }
+                >
+                  <option value="utility">Utility</option>
+                  <option value="authentication">Authentication</option>
+                  <option value="marketing">Marketing</option>
+                </select>
+                <label className="ui-label" htmlFor="wa-template-purpose">
+                  Internal purpose
+                </label>
+                <textarea
+                  className="ui-input"
+                  id="wa-template-purpose"
+                  required
+                  minLength={3}
+                  maxLength={240}
+                  rows={3}
+                  value={form.purpose}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      purpose: event.target.value,
+                    }))
+                  }
+                  placeholder="Describe what this template is intended to communicate."
+                />
+                <label className="ui-label" htmlFor="wa-template-parameters">
+                  Number of body parameters
+                </label>
+                <input
+                  className="ui-input"
+                  id="wa-template-parameters"
+                  type="number"
+                  min={0}
+                  max={10}
+                  step={1}
+                  value={form.parameterCount}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      parameterCount: event.target.value,
+                    }))
+                  }
+                />
+                <button
+                  className="ui-button ui-button-primary"
+                  type="submit"
+                  disabled={saving}
+                >
+                  {saving ? "Saving…" : "Save as pending review"}
+                </button>
+              </form>
+              {notice ? (
+                <p className="wa-template-success" role="status">
+                  {notice}
+                </p>
+              ) : null}
+              {error ? (
+                <p className="wa-template-error" role="alert">
+                  {error}
+                </p>
+              ) : null}
+            </section>
           ) : (
-            <section className="ui-surface wa-template-form" aria-label="Template registration permissions">
+            <section
+              className="ui-surface wa-template-form"
+              aria-label="Template registration permissions"
+            >
               <strong>Template registration is restricted</strong>
-              <p className="wa-muted">Only hotel owners and managers can register template records. You can still review the property template inventory.</p>
+              <p className="wa-muted">
+                Only hotel owners and managers can register template records.
+                You can still review the property template inventory.
+              </p>
             </section>
           )}
 

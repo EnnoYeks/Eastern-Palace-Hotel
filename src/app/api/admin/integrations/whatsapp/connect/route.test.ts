@@ -125,7 +125,9 @@ describe("POST /api/admin/integrations/whatsapp/connect", () => {
       "Bearer synthetic-meta-access-token-long-enough",
     );
     const businessCall = fetcher.mock.calls[1];
-    expect(String(businessCall[0])).toContain("graph.facebook.com/v27.0/987654321/phone_numbers");
+    expect(String(businessCall[0])).toContain(
+      "graph.facebook.com/v27.0/987654321/phone_numbers",
+    );
     expect(new Headers(businessCall[1]?.headers).get("Authorization")).toBe(
       "Bearer synthetic-meta-access-token-long-enough",
     );
@@ -146,9 +148,16 @@ describe("POST /api/admin/integrations/whatsapp/connect", () => {
   });
 
   it("rejects a phone number that is not attached to the supplied business account", async () => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ id: "123456789" }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [{ id: "different-number" }] }), { status: 200 }));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: "123456789" }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: [{ id: "different-number" }] }), {
+          status: 200,
+        }),
+      );
     vi.stubGlobal("fetch", fetcher);
     const response = await POST(request());
     expect(response.status).toBe(422);

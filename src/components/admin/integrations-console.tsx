@@ -56,7 +56,8 @@ export function IntegrationsConsole() {
   const [connectionNotice, setConnectionNotice] = useState("");
   const [whatsappAccessToken, setWhatsappAccessToken] = useState("");
   const [whatsappPhoneNumberId, setWhatsappPhoneNumberId] = useState("");
-  const [whatsappBusinessAccountId, setWhatsappBusinessAccountId] = useState("");
+  const [whatsappBusinessAccountId, setWhatsappBusinessAccountId] =
+    useState("");
   const [whatsappBusy, setWhatsappBusy] = useState(false);
   const [whatsappError, setWhatsappError] = useState("");
   const [whatsappNotice, setWhatsappNotice] = useState("");
