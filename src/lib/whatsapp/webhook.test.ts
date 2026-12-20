@@ -2,7 +2,9 @@ import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   isValidWhatsAppVerification,
+  isWhatsAppOptOutMessage,
   parseWhatsAppWebhook,
+  parseWhatsAppWebhookEvents,
   verifyWhatsAppSignature,
 } from "./webhook";
 
@@ -90,6 +92,45 @@ describe("WhatsApp webhook security", () => {
         profileName: "Guest",
       },
     ]);
+  });
+
+
+  it("parses delivery receipts without exposing provider error text", () => {
+    const body = Buffer.from(JSON.stringify({
+      object: "whatsapp_business_account",
+      entry: [{
+        changes: [{
+          field: "messages",
+          value: {
+            metadata: { phone_number_id: "123456789" },
+            statuses: [{
+              id: "wamid.synthetic_2",
+              recipient_id: "256700000000",
+              status: "failed",
+              timestamp: "1797782400",
+              errors: [{ code: 131047, title: "Private provider detail" }],
+            }],
+          },
+        }],
+      }],
+    }));
+    expect(parseWhatsAppWebhookEvents(body).statuses).toEqual([{
+      providerMessageId: "wamid.synthetic_2",
+      phoneNumberId: "123456789",
+      recipientId: "256700000000",
+      status: "failed",
+      timestamp: "1797782400",
+      errorCode: "meta_131047",
+    }]);
+    expect(parseWhatsAppWebhook(body)).toEqual([]);
+  });
+
+  it("recognizes explicit opt-out keywords only", () => {
+    expect(isWhatsAppOptOutMessage(" STOP ")).toBe(true);
+    expect(isWhatsAppOptOutMessage("unsubscribe")).toBe(true);
+    expect(isWhatsAppOptOutMessage("Please stop sending updates")).toBe(false);
+    expect(isWhatsAppOptOutMessage("hello")).toBe(false);
+    expect(isWhatsAppOptOutMessage(null)).toBe(false);
   });
 
   it("rejects malformed JSON and oversized payloads", () => {

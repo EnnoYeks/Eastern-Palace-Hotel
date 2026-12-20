@@ -53,6 +53,35 @@ function messagePayload() {
   });
 }
 
+
+function statusPayload() {
+  return JSON.stringify({
+    object: "whatsapp_business_account",
+    entry: [{
+      changes: [{
+        field: "messages",
+        value: {
+          metadata: { phone_number_id: "123456789" },
+          statuses: [{
+            id: "wamid.synthetic_outbound_1",
+            recipient_id: "256700000000",
+            status: "delivered",
+            timestamp: String(Math.floor(Date.now() / 1000)),
+          }],
+        },
+      }],
+    }],
+  });
+}
+
+function stopPayload() {
+  const payload = JSON.parse(messagePayload()) as {
+    entry: { changes: { value: { messages: { text: { body: string } }[] } }[] }[];
+  };
+  payload.entry[0].changes[0].value.messages[0].text.body = "STOP";
+  return JSON.stringify(payload);
+}
+
 describe("WhatsApp webhook route", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn());
@@ -131,6 +160,40 @@ describe("WhatsApp webhook route", () => {
       p_phone_number_id: "123456789",
       p_message_type: "text",
       p_body: "Hello, I have a question.",
+    });
+  });
+
+
+  it("records STOP opt-outs through a server-only preference RPC", async () => {
+    vi.stubEnv("WHATSAPP_WEBHOOK_ENABLED", "true");
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ status: "stored" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ status: "opted_out" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetcher);
+    const response = await POST(signedRequest(stopPayload()));
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ stored: 1, optedOut: 1 });
+    expect(String(fetcher.mock.calls[1][0])).toContain("/rpc/opt_out_whatsapp_contact");
+    expect(JSON.parse(String(fetcher.mock.calls[1][1].body))).toEqual({
+      p_property_id: PROPERTY_ID,
+      p_wa_id: "256700000000",
+    });
+  });
+
+  it("reconciles signed delivery receipts through a private RPC", async () => {
+    vi.stubEnv("WHATSAPP_WEBHOOK_ENABLED", "true");
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ status: "updated" }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetcher);
+    const response = await POST(signedRequest(statusPayload()));
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ reconciled: 1 });
+    expect(String(fetcher.mock.calls[0][0])).toContain("/rpc/reconcile_whatsapp_message_status");
+    expect(JSON.parse(String(fetcher.mock.calls[0][1].body))).toMatchObject({
+      p_property_id: PROPERTY_ID,
+      p_provider_message_id: "wamid.synthetic_outbound_1",
+      p_status: "delivered",
     });
   });
 

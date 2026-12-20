@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(170);
+select plan(176);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -1139,6 +1139,49 @@ select ok(not has_table_privilege('anon', 'public.whatsapp_messages', 'SELECT') 
 select ok(has_table_privilege('service_role', 'public.whatsapp_messages', 'SELECT') and has_table_privilege('service_role', 'public.whatsapp_messages', 'INSERT'), 'server service role can access the private WhatsApp inbox');
 select ok(not has_function_privilege('anon', 'public.ingest_whatsapp_message(uuid,text,text,text,text,text,text,timestamptz)', 'EXECUTE'), 'anonymous users cannot ingest WhatsApp messages');
 select ok(has_function_privilege('service_role', 'public.ingest_whatsapp_message(uuid,text,text,text,text,text,text,timestamptz)', 'EXECUTE'), 'only the server service role can ingest WhatsApp messages');
+
+
+select ok(
+  to_regprocedure('public.opt_out_whatsapp_contact(uuid,text)') is not null,
+  'WhatsApp inbound opt-out RPC exists'
+);
+select ok(
+  not has_function_privilege('anon', 'public.opt_out_whatsapp_contact(uuid,text)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.opt_out_whatsapp_contact(uuid,text)', 'EXECUTE')
+  and has_function_privilege('service_role', 'public.opt_out_whatsapp_contact(uuid,text)', 'EXECUTE'),
+  'only the server service role can apply WhatsApp opt-outs'
+);
+select ok(
+  position('opted_in = false' in lower(pg_get_functiondef(
+    'public.opt_out_whatsapp_contact(uuid,text)'::regprocedure
+  ))) > 0
+  and position('opted_out_at' in lower(pg_get_functiondef(
+    'public.opt_out_whatsapp_contact(uuid,text)'::regprocedure
+  ))) > 0
+  and position('whatsapp_keyword' in lower(pg_get_functiondef(
+    'public.opt_out_whatsapp_contact(uuid,text)'::regprocedure
+  ))) > 0,
+  'WhatsApp opt-out records keyword source and disables consent'
+);
+select ok(
+  to_regprocedure('public.reconcile_whatsapp_message_status(uuid,text,text,text,timestamptz)') is not null,
+  'WhatsApp delivery status reconciliation RPC exists'
+);
+select ok(
+  not has_function_privilege('anon', 'public.reconcile_whatsapp_message_status(uuid,text,text,text,timestamptz)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.reconcile_whatsapp_message_status(uuid,text,text,text,timestamptz)', 'EXECUTE')
+  and has_function_privilege('service_role', 'public.reconcile_whatsapp_message_status(uuid,text,text,text,timestamptz)', 'EXECUTE'),
+  'only the server service role can reconcile WhatsApp delivery receipts'
+);
+select ok(
+  position('delivery_status = p_status' in lower(pg_get_functiondef(
+    'public.reconcile_whatsapp_message_status(uuid,text,text,text,timestamptz)'::regprocedure
+  ))) > 0
+  and position('provider_message_id' in lower(pg_get_functiondef(
+    'public.reconcile_whatsapp_message_status(uuid,text,text,text,timestamptz)'::regprocedure
+  ))) > 0,
+  'WhatsApp status receipts update only the matching property-scoped provider message'
+);
 
 select * from finish();
 rollback;
