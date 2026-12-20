@@ -111,6 +111,41 @@ async function readRows<T>(
   return rows as T[];
 }
 
+function googleCalendarOAuthReady(): boolean {
+  const clientId = process.env.GOOGLE_CALENDAR_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CALENDAR_CLIENT_SECRET;
+  const redirectUri = process.env.GOOGLE_CALENDAR_REDIRECT_URI;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const encryptionKey = process.env.INTEGRATION_ENCRYPTION_KEY;
+  if (
+    !clientId ||
+    !clientSecret ||
+    !redirectUri ||
+    !siteUrl ||
+    !encryptionKey
+  ) {
+    return false;
+  }
+  try {
+    const callback = new URL(redirectUri);
+    const site = new URL(siteUrl);
+    const key = Buffer.from(encryptionKey, "base64");
+    return (
+      callback.origin === site.origin &&
+      callback.pathname === "/api/admin/integrations/google/callback" &&
+      !callback.search &&
+      !callback.hash &&
+      key.length === 32 &&
+      key.toString("base64") === encryptionKey &&
+      (callback.protocol === "https:" ||
+        (process.env.NODE_ENV === "development" &&
+          callback.hostname === "localhost"))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(request: Request) {
   const auth = await requireStaff(request);
   if (!auth.staff) return auth.response;
@@ -225,13 +260,7 @@ export async function GET(request: Request) {
         integrations,
         auditEvents,
         connectionActions: {
-          googleCalendarConnectReady: Boolean(
-            process.env.GOOGLE_CALENDAR_CLIENT_ID &&
-              process.env.GOOGLE_CALENDAR_CLIENT_SECRET &&
-              process.env.GOOGLE_CALENDAR_REDIRECT_URI &&
-              process.env.INTEGRATION_ENCRYPTION_KEY &&
-              process.env.NEXT_PUBLIC_SITE_URL,
-          ),
+          googleCalendarConnectReady: googleCalendarOAuthReady(),
         },
         controlsAvailable: false,
         controlsMessage:
