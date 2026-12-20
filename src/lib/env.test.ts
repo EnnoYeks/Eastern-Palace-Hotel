@@ -55,7 +55,7 @@ describe("server environment", () => {
   });
 });
 
-test("guest data collection requires explicit privacy notice approval", () => {
+it("guest data collection requires explicit privacy notice approval", () => {
   expect(getServerEnv({ NODE_ENV: "test" }).GUEST_PRIVACY_NOTICE_APPROVED).toBe(
     "false",
   );
