@@ -106,6 +106,7 @@ export async function POST(request: Request) {
 
     const result = (await response.json()) as {
       status?: unknown;
+      sync_enabled?: unknown;
       error?: unknown;
     };
     if (result.error === "not_connected") {
