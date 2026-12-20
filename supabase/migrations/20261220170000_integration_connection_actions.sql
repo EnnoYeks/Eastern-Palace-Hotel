@@ -20,6 +20,8 @@ declare
 begin
   if p_property_id is null
     or p_actor_user_id is null
+    or p_provider_key is null
+    or p_action is null
     or p_provider_key not in ('email', 'whatsapp', 'google_calendar')
     or p_action not in ('disable', 'disconnect')
   then
