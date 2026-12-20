@@ -25,7 +25,7 @@ site_url = "http://localhost:3000"
 additional_redirect_urls = ["http://localhost:3000/**"]
 jwt_expiry = 3600
 
-[local_smtp]
+[inbucket]
 enabled = false
 
 [storage]
