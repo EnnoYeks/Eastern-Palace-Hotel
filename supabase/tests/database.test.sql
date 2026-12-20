@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(43);
+select plan(49);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -260,6 +260,50 @@ select ok(
       and conname = 'stay_allocations_property_id_room_id_fkey'
   ),
   'stay allocation room references are property-scoped'
+);
+
+select ok(
+  to_regprocedure('public.process_staff_reservation_decision(uuid,uuid,uuid,text,uuid,text,jsonb,text,text,timestamptz)') is not null,
+  'staff reservation decision transaction exists'
+);
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.process_staff_reservation_decision(uuid,uuid,uuid,text,uuid,text,jsonb,text,text,timestamptz)',
+    'EXECUTE'
+  ),
+  'anonymous users cannot execute staff reservation decisions'
+);
+select ok(
+  not has_function_privilege(
+    'authenticated',
+    'public.process_staff_reservation_decision(uuid,uuid,uuid,text,uuid,text,jsonb,text,text,timestamptz)',
+    'EXECUTE'
+  ),
+  'browser-authenticated users cannot execute the service-only decision function'
+);
+select ok(
+  has_function_privilege(
+    'service_role',
+    'public.process_staff_reservation_decision(uuid,uuid,uuid,text,uuid,text,jsonb,text,text,timestamptz)',
+    'EXECUTE'
+  ),
+  'only the server service role can execute the staff decision function'
+);
+select ok(
+  position('staff_roles' in pg_get_functiondef(
+    'public.process_staff_reservation_decision(uuid,uuid,uuid,text,uuid,text,jsonb,text,text,timestamptz)'::regprocedure
+  )) > 0,
+  'the decision transaction rechecks property-scoped staff membership'
+);
+select ok(
+  position('exclusion_violation' in pg_get_functiondef(
+    'public.process_staff_reservation_decision(uuid,uuid,uuid,text,uuid,text,jsonb,text,text,timestamptz)'::regprocedure
+  )) > 0
+  and position('audit_logs' in pg_get_functiondef(
+    'public.process_staff_reservation_decision(uuid,uuid,uuid,text,uuid,text,jsonb,text,text,timestamptz)'::regprocedure
+  )) > 0,
+  'room conflicts are handled and staff decisions are audited transactionally'
 );
 
 select * from finish();
