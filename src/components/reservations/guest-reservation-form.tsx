@@ -187,11 +187,11 @@ export function GuestReservationForm({
     setSubmitError("");
     setFieldError("");
 
-    if (!dateRangeValid) {
+    if (values.fullName.trim().length < 2) {\n      setFieldError("Enter your full name.");\n      return;\n    }\n    if (values.email.trim() && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(values.email.trim())) {\n      setFieldError("Enter a valid email address.");\n      return;\n    }\n    if (values.phoneE164.trim() && !/^\\+[1-9]\\d{7,14}$/.test(values.phoneE164.trim())) {\n      setFieldError("Enter your phone number with its country code, for example +256…");\n      return;\n    }\n    if (!dateRangeValid) {
       setFieldError("Choose a valid check-in and check-out date.");
       return;
     }
-    if (!selectedRoom) {
+    if (dateRangeValid) {\n      const nights = (Date.parse(`${values.checkOut}T00:00:00.000Z`) - Date.parse(`${values.checkIn}T00:00:00.000Z`)) / 86_400_000;\n      if (nights > 365) {\n        setFieldError("Choose a stay of no more than 365 nights.");\n        return;\n      }\n    }\n    if (!selectedRoom) {
       setFieldError("Choose an available room category.");
       return;
     }
@@ -351,7 +351,7 @@ export function GuestReservationForm({
       ) : null}
 
       <form className="mt-8 space-y-9" onSubmit={handleSubmit} noValidate>
-        <fieldset disabled={!formEnabled || submitting} className="space-y-9">
+        <fieldset disabled={roomTypesState !== "ready" || !turnstileSiteKey || submitting} className="space-y-9">
           <legend className="sr-only">Your accommodation request details</legend>
 
           <div>
