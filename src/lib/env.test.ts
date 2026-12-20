@@ -85,6 +85,21 @@ describe("server environment", () => {
       }),
     ).toThrow();
   });
+  it("accepts only a 32-byte base64 integration encryption key", () => {
+    const key = Buffer.alloc(32, 7).toString("base64");
+    expect(
+      getServerEnv({
+        NODE_ENV: "test",
+        INTEGRATION_ENCRYPTION_KEY: key,
+      }).INTEGRATION_ENCRYPTION_KEY,
+    ).toBe(key);
+    expect(() =>
+      getServerEnv({
+        NODE_ENV: "test",
+        INTEGRATION_ENCRYPTION_KEY: "too-short",
+      }),
+    ).toThrow();
+  });
 });
 
 it("guest data collection requires explicit privacy notice approval", () => {

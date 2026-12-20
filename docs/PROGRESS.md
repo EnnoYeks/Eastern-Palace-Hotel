@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Current status
 
-**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and the owner/manager Integrations Hub are merged. PR #29 is merged. The provider-neutral connection registry and append-only integration audit foundation are merged in PR #30. The live registry-backed Integrations Hub and recent audit view are merged in PR #31. Recent-MFA-protected disable/disconnect workflows are being implemented on `feat/integration-connection-guardrails`.
+**Current stage:** Stage 4 — reservation request experience, staff reservation workflow, staff sign-in/MFA, notification outbox, provider-neutral delivery foundation and the owner/manager Integrations Hub are merged. PR #29 is merged. The provider-neutral connection registry and append-only integration audit foundation are merged in PR #30. The live registry-backed Integrations Hub and recent audit view are merged in PR #31. Recent-MFA-protected disable/disconnect workflows are merged in PR #32. The encrypted provider secret vault foundation is being implemented on `feat/integration-secret-vault`.
 
 The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open. No hotel operational facts, production services, provider credentials, real guest data, paid plans or domain purchases are authorised.
 
@@ -29,7 +29,8 @@ The project remains a no-cost development prototype using synthetic data only. S
 | Admin Integrations Hub | MERGED | PR #29 merged after all 16 CI stages passed on exact final head. Owner/manager-only read-only status page for email, WhatsApp Business and Google Calendar. No providers are connected or active. |
 | Integration registry and audit foundation | MERGED | PR #30 merged after all 99 pgTAP assertions and the full 16-stage CI workflow passed. Property-scoped provider metadata and append-only audit history; no secrets stored. |
 | Live Integrations Hub registry view | MERGED | PR #31 merged after full CI passed. Reads property-scoped provider state and recent safe audit events server-side. |
-| Integration disable/disconnect guardrails | IN IMPLEMENTATION | Branch `feat/integration-connection-guardrails`. Adds fresh TOTP assurance checks, owner/manager-only audited disable/disconnect RPC and management UI actions. Connect/enable and provider activation remain unavailable. |
+| Integration disable/disconnect guardrails | MERGED | PR #32 merged after full 16-stage CI passed. Fresh TOTP assurance, owner/manager-only audited disable/disconnect RPC and conditional management controls. Connect/enable remain unavailable. |
+| Encrypted provider secret vault | IN IMPLEMENTATION | Branch `feat/integration-secret-vault`. Adds AES-256-GCM envelope encryption, property/provider-bound authenticated context, a service-role-only ciphertext table and crypto tests. No key or provider credentials provisioned. |
 | Accessibility | PARTIALLY IMPLEMENTED | Semantic structure, labels, focus styles and reduced-motion support exist. Automated axe/WCAG and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | Real-device and throttled-network measurements remain outstanding. |
 | SEO | PARTIALLY IMPLEMENTED | Base/page metadata and noindex boundaries exist. Sitemap, robots and structured data remain future work. |
@@ -88,4 +89,5 @@ The project remains a no-cost development prototype using synthetic data only. S
 - PR #29: premium owner/manager Admin Integrations Hub — merged; all 16 CI stages passed on exact final head.
 - PR #30: provider connection registry and append-only integration audit foundation — merged; 99 pgTAP assertions and full CI passed.
 - PR #31: live registry-backed Integrations Hub and recent audit feed — merged; full CI passed.
-- Next: recent-MFA-protected provider disable/disconnect guardrails on `feat/integration-connection-guardrails`.
+- PR #32: recent-MFA-protected provider disable/disconnect guardrails — merged; full CI passed.
+- Next: encrypted provider secret vault foundation on `feat/integration-secret-vault`.

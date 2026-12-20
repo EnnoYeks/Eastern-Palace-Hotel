@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(108);
+select plan(117);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -52,11 +52,11 @@ select ok(
 );
 
 select ok(
-  (select count(*) = 24
+  (select count(*) = 25
    from pg_class c
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
-  'RLS is enabled on all 24 public tables'
+  'RLS is enabled on all 25 public tables'
 );
 select ok(
   (select relrowsecurity
@@ -710,6 +710,76 @@ select ok(
     'public.manage_integration_connection(uuid,uuid,text,text)'::regprocedure
   ))) > 0,
   'disconnecting an already disconnected provider is rejected without a duplicate audit action'
+);
+
+select has_table('public', 'integration_secrets', 'encrypted integration secret table exists');
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.integration_secrets'::regclass),
+  'integration secret envelopes enforce row-level security'
+);
+select ok(
+  not has_table_privilege('anon', 'public.integration_secrets', 'select')
+  and not has_table_privilege('authenticated', 'public.integration_secrets', 'select')
+  and not has_table_privilege('authenticated', 'public.integration_secrets', 'insert')
+  and not has_table_privilege('authenticated', 'public.integration_secrets', 'update'),
+  'browser roles cannot read or mutate encrypted integration secrets'
+);
+select ok(
+  has_table_privilege('service_role', 'public.integration_secrets', 'select')
+  and has_table_privilege('service_role', 'public.integration_secrets', 'insert')
+  and has_table_privilege('service_role', 'public.integration_secrets', 'update'),
+  'only the server service role can manage encrypted integration secret envelopes'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_secrets'::regclass
+      and contype = 'u'
+      and conname = 'integration_secrets_property_id_provider_key_key'
+  ),
+  'each property has at most one encrypted secret bundle per provider'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_secrets'::regclass
+      and contype = 'c'
+      and position('key_version = 1' in lower(pg_get_constraintdef(oid))) > 0
+  ),
+  'encrypted integration secrets declare a supported key version'
+);
+select ok(
+  not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'integration_secrets'
+      and column_name in ('secret_value', 'access_token', 'refresh_token', 'client_secret')
+  ),
+  'the integration secret table has no plaintext credential columns'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_secrets'::regclass
+      and contype = 'c'
+      and position('iv_base64' in lower(pg_get_constraintdef(oid))) > 0
+  )
+  and exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_secrets'::regclass
+      and contype = 'c'
+      and position('auth_tag_base64' in lower(pg_get_constraintdef(oid))) > 0
+  ),
+  'encrypted secret envelopes require encoded IV and authentication tag fields'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.integration_secrets'::regclass
+      and contype = 'c'
+      and position('provider_key' in lower(pg_get_constraintdef(oid))) > 0
+  ),
+  'encrypted secret bundles are restricted to supported provider keys'
 );
 
 select * from finish();
