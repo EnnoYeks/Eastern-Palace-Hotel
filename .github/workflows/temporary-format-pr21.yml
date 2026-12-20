@@ -1,0 +1,29 @@
+name: Temporary PR21 formatter
+on:
+  push:
+    branches:
+      - feat/stage-4-staff-console
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/stage-4-staff-console
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Format the PR files
+        run: npx prettier --write "src/**/*.{ts,tsx,css}" "*.{json,ts,mjs}" "playwright.config.ts" ".github/**/*.yml"
+      - name: Commit formatting
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "style: apply Prettier formatting to staff console"
+            git push
+          fi
