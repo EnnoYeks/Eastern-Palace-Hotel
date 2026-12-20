@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(49);
+select plan(71);
 
 select has_table('public', 'properties', 'properties table exists');
 select has_table('public', 'staff_roles', 'staff roles table exists');
@@ -52,7 +52,7 @@ select ok(
 );
 
 select ok(
-  (select count(*) = 20
+  (select count(*) = 22
    from pg_class c
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
@@ -304,6 +304,125 @@ select ok(
     'public.process_staff_reservation_decision(uuid,uuid,uuid,text,uuid,text,jsonb,text,text,timestamptz)'::regprocedure
   )) > 0,
   'room conflicts are handled and staff decisions are audited transactionally'
+);
+
+
+select has_table('public', 'notification_outbox', 'notification outbox table exists');
+select has_table('public', 'notification_deliveries', 'notification delivery table exists');
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.notification_outbox'::regclass),
+  'notification outbox enforces row-level security'
+);
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.notification_deliveries'::regclass),
+  'notification deliveries enforce row-level security'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.notification_outbox', 'select'),
+  'authenticated clients cannot read notification outbox records'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.notification_deliveries', 'select'),
+  'authenticated clients cannot read notification delivery records'
+);
+select ok(
+  not has_table_privilege('anon', 'public.notification_deliveries', 'select'),
+  'anonymous clients cannot read notification delivery records'
+);
+select ok(
+  to_regprocedure('public.claim_notification_deliveries(integer)') is not null,
+  'notification worker claim function exists'
+);
+select ok(
+  not has_function_privilege('anon', 'public.claim_notification_deliveries(integer)', 'EXECUTE'),
+  'anonymous clients cannot claim notification deliveries'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.claim_notification_deliveries(integer)', 'EXECUTE'),
+  'browser-authenticated clients cannot claim notification deliveries'
+);
+select ok(
+  has_function_privilege('service_role', 'public.claim_notification_deliveries(integer)', 'EXECUTE'),
+  'only the server service role can claim notification deliveries'
+);
+select ok(
+  to_regprocedure('public.finish_notification_delivery(uuid,uuid,text,text,text,timestamptz)') is not null,
+  'notification worker finish function exists'
+);
+select ok(
+  not has_function_privilege('anon', 'public.finish_notification_delivery(uuid,uuid,text,text,text,timestamptz)', 'EXECUTE'),
+  'anonymous clients cannot finish notification deliveries'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.finish_notification_delivery(uuid,uuid,text,text,text,timestamptz)', 'EXECUTE'),
+  'browser-authenticated clients cannot finish notification deliveries'
+);
+select ok(
+  has_function_privilege('service_role', 'public.finish_notification_delivery(uuid,uuid,text,text,text,timestamptz)', 'EXECUTE'),
+  'only the server service role can finish notification deliveries'
+);
+select ok(
+  exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.reservation_events'::regclass
+      and tgname = 'reservation_event_notification_outbox'
+      and not tgisinternal
+  ),
+  'reservation events enqueue notification records transactionally'
+);
+select ok(
+  exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.enquiries'::regclass
+      and tgname = 'enquiry_notification_outbox'
+      and not tgisinternal
+  ),
+  'new enquiries enqueue staff notification records transactionally'
+);
+select is(
+  (select count(*)::integer from public.notification_outbox
+   where property_id = '00000000-0000-4000-8000-000000000001'
+     and source_type = 'reservation_event'
+     and event_type = 'request_received'),
+  1,
+  'one outbox event is created for the committed guest request'
+);
+select is(
+  (select count(*)::integer
+   from public.notification_deliveries d
+   join public.notification_outbox o on o.id = d.outbox_id
+   where o.property_id = '00000000-0000-4000-8000-000000000001'
+     and o.event_type = 'request_received'),
+  2,
+  'guest email and staff notification deliveries are queued from available contact data'
+);
+select ok(
+  not exists (
+    select 1 from public.notification_outbox
+    where property_id = '00000000-0000-4000-8000-000000000001'
+      and payload::text like '%guest@example.com%'
+  )
+  and not exists (
+    select 1 from public.notification_outbox
+    where property_id = '00000000-0000-4000-8000-000000000001'
+      and payload::text like '%Synthetic Guest%'
+  ),
+  'outbox payloads reference records without copying guest contact details'
+);
+select ok(
+  position('skip locked' in lower(pg_get_functiondef(
+    'public.claim_notification_deliveries(integer)'::regprocedure
+  ))) > 0,
+  'notification claims use skip-locked row leasing for concurrent workers'
+);
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.notification_deliveries'::regclass
+      and conname = 'notification_deliveries_attempts_check'
+      and contype = 'c'
+  ),
+  'notification delivery attempts are bounded by a database constraint'
 );
 
 select * from finish();
