@@ -48,9 +48,11 @@ export async function POST(request: Request) {
     const factors = await factorsResponse.json() as {
       totp?: Array<{ id: string; status: string }>;
     };
+    const available = factors.totp || [];
     const factor = parsed.data.factorId
-      ? (factors.totp || []).find((item) => item.id === parsed.data.factorId && item.status === "unverified")
-      : (factors.totp || []).find((item) => item.status === "verified");
+      ? available.find((item) => item.id === parsed.data.factorId && item.status === "unverified")
+      : available.find((item) => item.status === "verified") ||
+        [...available].reverse().find((item) => item.status === "unverified");
     if (!factor) {
       return NextResponse.json({ error: "The authenticator factor is unavailable. Start setup again." }, { status: 409 });
     }
