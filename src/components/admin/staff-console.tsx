@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import type { FormEvent } from "react";
 
 type Role = "owner" | "manager" | "reception";
@@ -241,7 +242,13 @@ export function StaffConsole() {
   }, [beginEnrollment, beginMfa, loadInbox]);
 
   useEffect(() => {
-    void checkSession();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) return checkSession();
+    });
+    return () => {
+      active = false;
+    };
   }, [checkSession]);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
@@ -436,9 +443,9 @@ export function StaffConsole() {
   if (step === "sign-in") {
     return (
       <main className="staff-auth-shell">
-        <a className="staff-back-link" href="/">
+        <Link className="staff-back-link" href="/">
           ← Return to hotel website
-        </a>
+        </Link>
         <section
           className="staff-auth-card"
           aria-labelledby="staff-sign-in-title"
@@ -597,7 +604,7 @@ export function StaffConsole() {
   return (
     <main className="staff-app-shell">
       <header className="staff-topbar">
-        <a
+        <Link
           className="staff-brand-lockup"
           href="/admin"
           aria-label="Eastern Palace staff home"
@@ -609,7 +616,7 @@ export function StaffConsole() {
             <p className="eyebrow">Eastern Palace Hotel</p>
             <span>Staff workspace</span>
           </div>
-        </a>
+        </Link>
         <div className="staff-topbar-right">
           <span className="staff-role-chip">{role || "Staff"}</span>
           <button
