@@ -59,7 +59,7 @@ export function GuestStatusLookup() {
       "token",
     );
     if (!token) {
-      setState("missing");
+      queueMicrotask(() => setState("missing"));
       return;
     }
 
