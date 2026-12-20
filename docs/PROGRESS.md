@@ -4,7 +4,7 @@ Last updated: 2026-12-20
 
 ## Project status
 
-**Current stage:** Stage 4 — guest reservation experience merged; staff reservation workflow is next. PR #18 merged as `f6514bad409947f169226cc95eb2459c7d5c661a`. The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
+**Current stage:** Stage 4 — guest reservation experience merged; staff reservation workflow APIs are in progress in PR #20. PR #18 merged as `f6514bad409947f169226cc95eb2459c7d5c661a`; PR #19 documentation and verification record merged as `80f281eea424058b1b6af83502e676bd681ec207`. The project remains a no-cost development prototype using synthetic data only. Stage 0 management approvals remain open.
 
 | Area | Status | Evidence / next step |
 |---|---|---|
@@ -18,7 +18,7 @@ Last updated: 2026-12-20
 | Stage 4 pricing engine | MERGED | PR #12 added deterministic quote calculation. No rates, taxes or service charges are activated or assumed. |
 | Stage 4 guest request backend | MERGED | PR #16 added atomic Path 2 request creation, Turnstile verification, origin validation, payload-bound idempotency, keyed rate limiting, hashed guest status tokens and a minimal status API. No room is assigned or inventory held. Endpoints remain disabled until approved configuration and active room categories exist. |
 | Stage 4 guest reservation experience | MERGED; CI PASSED | PR #18 merged as `f6514bad409947f169226cc95eb2459c7d5c661a`. Adds responsive accessible manual request form, active room-category read endpoint, Turnstile integration, request acknowledgement, private status page and database-backed status lookup rate limiting. Privacy approval and required service configuration remain explicit gates. |
-| PR #18 automated verification | PASSED | CI run #108 passed local Supabase startup and database contract tests, formatting, lint, TypeScript, unit tests, Playwright E2E and production build on final PR head `146ee45a699c99385b2d50be726f67024fab630a`. |
+| PR #18 automated verification | PASSED | CI run #108 passed local Supabase startup and database contract tests, formatting, lint, TypeScript, unit tests, Playwright E2E and production build on final PR head `146ee45a699c99385b2d50be726f67024fab630a`. |\n| Stage 4 staff reservation workflow | IN PROGRESS | PR #20 adds verified property-scoped staff API authorization, owner/manager AAL2 enforcement, pending-request inbox, advisory room candidates and an atomic decision transaction with idempotency, room-conflict checks, reservation events and audit logs. Awaiting CI and security review. Staff sign-in/MFA enrollment UI and inbox interface remain outstanding. |
 | Dependency lockfile | BLOCKED | CI still generates a temporary lockfile; commit and review a package-lock.json before relying on reproducible dependency resolution. |
 | Accessibility | PARTIALLY IMPLEMENTED | Semantic navigation, labels, focus styles and reduced-motion handling exist. Automated WCAG/axe and manual assistive-technology checks remain outstanding. |
 | Performance | NOT YET AUDITED | No real-device or throttled-network measurements yet. |
@@ -60,3 +60,4 @@ Last updated: 2026-12-20
 - PR #16: atomic guest reservation request backend — merged.
 - PR #17: progress record — merged.
 - PR #18: premium guest reservation request experience — merged as `f6514bad409947f169226cc95eb2459c7d5c661a`; all 16 CI job steps passed on final PR head.
+\n- PR #19: record PR #18 merge and next steps — merged as `80f281eea424058b1b6af83502e676bd681ec207`; all CI checks passed.\n- PR #20: secure staff reservation inbox and decision workflow — open; awaiting CI.\n
