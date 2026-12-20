@@ -52,12 +52,6 @@ export function GuestStatusLookup() {
 
   useEffect(() => {
     const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
-    window.history.replaceState(
-      null,
-      "",
-      `${window.location.pathname}${window.location.search}`,
-    );
-
     if (!token) {
       setState("missing");
       return;
@@ -79,6 +73,11 @@ export function GuestStatusLookup() {
           setState("error");
           return;
         }
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}`,
+        );
         setStatus(result);
         setState("ready");
       } catch {
@@ -112,9 +111,20 @@ export function GuestStatusLookup() {
           private link shown after you submit an accommodation request. Reopen
           that link from the confirmation message you saved.
         </p>
-        <a className="ui-button ui-button-secondary mt-7" href="/accommodation">
-          Return to accommodation
-        </a>
+        <div className="mt-7 flex flex-wrap gap-3">
+          {window.location.hash.includes("token=") ? (
+            <button
+              className="ui-button ui-button-secondary"
+              onClick={() => window.location.reload()}
+              type="button"
+            >
+              Try status check again
+            </button>
+          ) : null}
+          <a className="ui-button ui-button-secondary" href="/accommodation">
+            Return to accommodation
+          </a>
+        </div>
       </div>
     );
   }
