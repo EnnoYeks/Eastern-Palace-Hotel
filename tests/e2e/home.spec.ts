@@ -106,7 +106,7 @@ test("accommodation request form stays safely unavailable until approved setup e
     page.getByRole("button", { name: /Send accommodation request/ }),
   ).toBeDisabled();
   await expect(
-    page.getByText(/No request will be collected until the hotel completes setup/),
+    page.getByText(/must approve its guest privacy notice before this form can collect personal information/),
   ).toBeVisible();
 });
 
