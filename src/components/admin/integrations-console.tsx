@@ -238,7 +238,7 @@ export function IntegrationsConsole() {
                       </div>
                       <span className="integration-state">
                         <span aria-hidden="true" />
-                        Not connected
+                        {integration.status.replaceAll("_", " ")}
                       </span>
                     </div>
                     <p className="integration-provider">
@@ -267,6 +267,27 @@ export function IntegrationsConsole() {
                   </article>
                 ))}
               </div>
+
+              <section className="integrations-audit" aria-labelledby="integrations-audit-title">
+                <div className="integrations-section-heading">
+                  <div><p className="eyebrow">SECURITY HISTORY</p><h2 id="integrations-audit-title">Recent integration activity</h2></div>
+                  <span className="integrations-count">{data.auditEvents.length} EVENTS</span>
+                </div>
+                {data.auditEvents.length ? (
+                  <ol className="integrations-audit-list">
+                    {data.auditEvents.map((event) => (
+                      <li key={event.id}>
+                        <span className={"integrations-audit-outcome is-" + event.outcome} aria-hidden="true" />
+                        <div><strong>{event.action.replaceAll("_", " ")}</strong><span>{event.provider.replaceAll("_", " ")}</span></div>
+                        <time dateTime={event.createdAt}>{new Date(event.createdAt).toLocaleString()}</time>
+                        {event.errorCode ? <code>{event.errorCode}</code> : null}
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <div className="integrations-audit-empty"><strong>No integration changes recorded</strong><p>Connection attempts and management actions will appear here as they occur.</p></div>
+                )}
+              </section>
 
               <section
                 className="integrations-guardrail"
