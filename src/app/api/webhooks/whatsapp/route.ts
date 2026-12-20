@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerEnv } from "@/lib/env";
-import { parseWhatsAppWebhook, verifyWhatsAppSignature } from "@/lib/whatsapp/webhook";
+import { isValidWhatsAppVerification, parseWhatsAppWebhook, verifyWhatsAppSignature } from "@/lib/whatsapp/webhook";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   const mode = url.searchParams.get("hub.mode");
   const token = url.searchParams.get("hub.verify_token");
   const challenge = url.searchParams.get("hub.challenge");
-  if (mode !== "subscribe" || token !== env.WHATSAPP_WEBHOOK_VERIFY_TOKEN || !challenge || challenge.length > 512) {
+  if (!isValidWhatsAppVerification({ mode, token, challenge, expectedToken: env.WHATSAPP_WEBHOOK_VERIFY_TOKEN }) || challenge.length > 512) {
     return new Response("Forbidden", { status: 403, headers: { "Cache-Control": "no-store" } });
   }
   return new Response(challenge, { status: 200, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" } });
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const env = getServerEnv();
   if (env.WHATSAPP_WEBHOOK_ENABLED !== "true") return response("WhatsApp webhook is disabled.", 404);
-  if (!env.WHATSAPP_APP_SECRET || !env.NEXT_PUBLIC_SUPABASE_URL || !env.RESERVATION_PROPERTY_ID) {
+  if (!env.WHATSAPP_APP_SECRET || !env.WHATSAPP_PHONE_NUMBER_ID || !env.NEXT_PUBLIC_SUPABASE_URL || !env.RESERVATION_PROPERTY_ID) {
     return response("WhatsApp webhook is not configured.", 503);
   }
 
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   } catch {
     return response("Webhook payload is invalid.", 400);
   }
-  if (messages.length === 0) return NextResponse.json({ received: true, stored: 0 }, { headers: { "Cache-Control": "no-store" } });
+  if (messages.some((message) => message.phoneNumberId !== env.WHATSAPP_PHONE_NUMBER_ID)) return response("Webhook phone number does not match this hotel connection.", 403);\n  if (messages.length === 0) return NextResponse.json({ received: true, stored: 0 }, { headers: { "Cache-Control": "no-store" } });
 
   const serviceKey = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
   if (!serviceKey) return response("WhatsApp webhook storage is not configured.", 503);
