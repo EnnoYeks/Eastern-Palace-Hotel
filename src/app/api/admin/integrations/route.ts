@@ -147,6 +147,26 @@ function googleCalendarOAuthReady(): boolean {
   }
 }
 
+function calendarSyncWorkerReady(): boolean {
+  const serviceKey =
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const encryptionKey = process.env.INTEGRATION_ENCRYPTION_KEY;
+  if (
+    process.env.CALENDAR_SYNC_WORKER_ENABLED !== "true" ||
+    !process.env.CALENDAR_SYNC_WORKER_SECRET ||
+    process.env.CALENDAR_SYNC_WORKER_SECRET.length < 32 ||
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !serviceKey ||
+    !process.env.GOOGLE_CALENDAR_CLIENT_ID ||
+    !process.env.GOOGLE_CALENDAR_CLIENT_SECRET ||
+    !encryptionKey
+  ) {
+    return false;
+  }
+  const key = Buffer.from(encryptionKey, "base64");
+  return key.length === 32 && key.toString("base64") === encryptionKey;
+}
+
 export async function GET(request: Request) {
   const auth = await requireStaff(request);
   if (!auth.staff) return auth.response;
@@ -263,6 +283,7 @@ export async function GET(request: Request) {
         auditEvents,
         connectionActions: {
           googleCalendarConnectReady: googleCalendarOAuthReady(),
+          calendarSyncWorkerReady: calendarSyncWorkerReady(),
         },
         controlsAvailable: false,
         controlsMessage:
