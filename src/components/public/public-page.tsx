@@ -22,26 +22,28 @@ export function PublicPage({
       </a>
       <SiteNavigation />
       <main id="main-content">
-        <header className="mx-auto max-w-7xl px-5 pb-12 pt-12 sm:px-8 sm:pb-16 sm:pt-20">
-          <p className="eyebrow mb-5">{eyebrow}</p>
-          <h1 className="max-w-4xl text-4xl font-light leading-[1.12] tracking-[-.04em] sm:text-6xl">
+        <header className="mx-auto max-w-7xl px-5 pb-10 pt-12 sm:px-8 sm:pb-12 sm:pt-16">
+          <p className="animate-enter text-xs font-medium tracking-[0.2em] text-[var(--accent)] uppercase">
+            {eyebrow}
+          </p>
+          <h1 className="font-display animate-enter-1 mt-4 max-w-4xl text-4xl font-medium leading-[1.08] tracking-[-0.02em] text-[var(--foreground)] sm:text-6xl">
             {title}
           </h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--muted)] sm:text-lg">
+          <p className="animate-enter-2 mt-5 max-w-2xl text-base leading-7 text-[var(--muted)] sm:text-[1.05rem]">
             {description}
           </p>
         </header>
         <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
+          {children}
           <StatusNotice
             title="Website in development"
             tone="warning"
-            className="mb-10 max-w-none"
+            className="mt-12 max-w-none"
           >
-            This is a development preview. Only features explicitly shown as
-            available can be used. An accommodation request is not a booking
-            until hotel staff confirm it.
+            This is a development preview with illustrative visual cards. Only
+            features explicitly shown as available can be used. An accommodation
+            request is not a booking until hotel staff confirm it.
           </StatusNotice>
-          {children}
         </div>
       </main>
       <PublicFooter />
@@ -51,15 +53,14 @@ export function PublicPage({
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-[var(--line)]">
+    <footer className="border-t border-[var(--line)] pb-24">
       <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p>
-          © {new Date().getFullYear()} Eastern Palace Hotel. Official details
-          pending management verification.
+          © {new Date().getFullYear()} Eastern Palace Hotel · Bududa, Uganda
         </p>
         <nav
           aria-label="Footer navigation"
-          className="flex flex-wrap gap-x-5 gap-y-2"
+          className="flex flex-wrap gap-x-6 gap-y-2"
         >
           <Link className="hover:text-white" href="/about">
             About
@@ -69,6 +70,9 @@ export function PublicFooter() {
           </Link>
           <Link className="hover:text-white" href="/status">
             Guest request status
+          </Link>
+          <Link className="hover:text-white" href="/admin">
+            Staff portal
           </Link>
         </nav>
       </div>

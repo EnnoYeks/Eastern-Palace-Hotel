@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { PlaceholderPanel } from "@/components/public/placeholder-panel";
 import { PublicPage } from "@/components/public/public-page";
 
@@ -13,31 +14,34 @@ export default function ContactPage() {
     <PublicPage
       eyebrow="Contact"
       title="The right contact details matter."
-      description="Official phone, email, WhatsApp and directions will be displayed here once the hotel confirms the channels it owns and wants guests to use."
+      description="Official phone, email, WhatsApp and directions will appear here once the hotel confirms the channels it owns and wants guests to use."
     >
-      <PlaceholderPanel
-        label="Contact channels"
-        title="Official details are awaiting confirmation."
-      >
-        No phone number, email address or WhatsApp link is enabled on this
-        prototype. This avoids directing visitors to an unverified or
-        third-party contact.
-      </PlaceholderPanel>
-      <PlaceholderPanel
-        label="Directions"
-        title="Verified directions will be added."
-      >
-        The official address, map coordinates and travel directions have not yet
-        been confirmed by hotel management.
-      </PlaceholderPanel>
-      <PlaceholderPanel
-        label="Enquiries"
-        title="Enquiry forms are not active yet."
-      >
-        Contact, dining and event enquiry forms will be enabled after the hotel
-        approves the receiving contacts and the privacy and retention
-        arrangements.
-      </PlaceholderPanel>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <PlaceholderPanel
+          label="Contact channels"
+          title="Official details awaiting confirmation"
+          icon={<Phone className="size-5" strokeWidth={1.7} />}
+        >
+          No phone number, email address or WhatsApp link is enabled on this
+          preview. This avoids directing visitors to an unverified contact.
+        </PlaceholderPanel>
+        <PlaceholderPanel
+          label="Directions"
+          title="Verified directions will be added"
+          icon={<MapPin className="size-5" strokeWidth={1.7} />}
+        >
+          The official street address, map coordinates and travel directions
+          have not yet been confirmed by hotel management.
+        </PlaceholderPanel>
+        <PlaceholderPanel
+          label="Enquiries"
+          title="Enquiry forms are not active yet"
+          icon={<Mail className="size-5" strokeWidth={1.7} />}
+        >
+          Contact, dining and event enquiry forms will be enabled after the
+          hotel approves receiving contacts and privacy arrangements.
+        </PlaceholderPanel>
+      </div>
     </PublicPage>
   );
 }

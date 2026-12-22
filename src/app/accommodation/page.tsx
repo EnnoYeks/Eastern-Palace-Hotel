@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { BedDouble, CalendarCheck2, ShieldCheck } from "lucide-react";
 import { GuestReservationForm } from "@/components/reservations/guest-reservation-form";
+import { InfoCard, MediaCard } from "@/components/public/media-card";
 import { PublicPage } from "@/components/public/public-page";
+import { roomCards } from "@/lib/hotel-showcase";
 
 export const metadata: Metadata = {
   title: "Accommodation",
@@ -14,9 +17,28 @@ export default function AccommodationPage() {
     <PublicPage
       eyebrow="Stay"
       title="Make space for a stay worth remembering."
-      description="Share your preferred dates and room category. The hotel team can review your request and contact you with the next steps. No room is reserved until the hotel confirms it."
+      description="Preview our illustrative suite categories below and share your preferred dates. No room is reserved until the hotel team confirms it."
     >
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+      <div className="mb-12 grid gap-6 md:grid-cols-2">
+        {roomCards.map((room) => (
+          <MediaCard
+            key={room.id}
+            image={room.image}
+            imageAlt={room.imageAlt}
+            meta={room.meta}
+            title={room.title}
+            description={room.description}
+            href="#stay-request-form"
+            actionLabel="Select below"
+            icon={<BedDouble className="size-4" strokeWidth={1.75} />}
+          />
+        ))}
+      </div>
+
+      <div
+        id="stay-request-form"
+        className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
+      >
         <GuestReservationForm
           turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
           privacyNoticeApproved={
@@ -24,9 +46,12 @@ export default function AccommodationPage() {
           }
         />
         <aside className="space-y-5 lg:sticky lg:top-8">
-          <div className="ui-surface p-6">
-            <p className="eyebrow">A clear process</p>
-            <ol className="mt-5 space-y-5">
+          <InfoCard
+            meta="A clear process"
+            title="How stay requests work"
+            icon={<CalendarCheck2 className="size-5" strokeWidth={1.7} />}
+          >
+            <ol className="mt-3 space-y-5">
               {[
                 [
                   "01",
@@ -44,32 +69,31 @@ export default function AccommodationPage() {
                   "Your stay is confirmed only after the hotel says so.",
                 ],
               ].map(([number, title, description]) => (
-                <li className="flex gap-4" key={number}>
-                  <span className="font-mono text-xs text-[var(--accent)]">
+                <li className="flex gap-3.5" key={number}>
+                  <span className="font-mono text-xs text-[var(--accent)] tabular-nums">
                     {number}
                   </span>
                   <div>
-                    <h2 className="text-sm font-semibold text-white">
+                    <h3 className="text-sm font-semibold text-[var(--foreground)]">
                       {title}
-                    </h2>
-                    <p className="mt-1 text-xs leading-6 text-[var(--muted)]">
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
                       {description}
                     </p>
                   </div>
                 </li>
               ))}
             </ol>
-          </div>
-          <div className="border-l border-[var(--accent)]/60 pl-5">
-            <p className="text-sm font-medium text-white">
-              No payment at this stage
-            </p>
-            <p className="mt-2 text-xs leading-6 text-[var(--muted)]">
-              Rates, taxes and payment arrangements are not displayed or
-              collected by this request form. The hotel must provide and confirm
-              any quote.
-            </p>
-          </div>
+          </InfoCard>
+
+          <InfoCard
+            meta="Rates & payment"
+            title="No payment at this stage"
+            icon={<ShieldCheck className="size-5" strokeWidth={1.7} />}
+          >
+            Rates, taxes and payment arrangements are not collected by this
+            request form. The hotel provides and confirms any quote directly.
+          </InfoCard>
         </aside>
       </div>
     </PublicPage>
